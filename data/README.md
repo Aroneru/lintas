@@ -1,0 +1,38 @@
+# Data
+
+## Files
+
+| File | What it is | License |
+|---|---|---|
+| `seed/campuses.csv` | Facts about the six campuses from IPB sources, with confidence levels | Coordinates, map areas and gate names: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
+| `seed/osm/` | Campus outlines, buildings, gates, paths and proposed Dramaga zones | ODbL 1.0, © OpenStreetMap contributors |
+| `seed/rooms_synthetic.csv` | 60 **invented** rooms for development | This project |
+| `seed/travel_campuses_draft.csv` | Estimated travel times between campuses | ODbL 1.0, calculated from OpenStreetMap |
+| `seed/travel_dramaga_zones_draft.csv` | Estimated walks between Dramaga zones | ODbL 1.0, calculated from OpenStreetMap |
+| `templates/` | Room data template for the academic office, in Indonesian | This project |
+| `cache/osm/` | Raw OpenStreetMap downloads from 2026-12-18 | ODbL 1.0, © OpenStreetMap contributors |
+
+Don't add real names, student numbers or real schedules to this folder.
+
+## Rebuild
+
+Run these from the project folder. They need [uv](https://docs.astral.sh/uv/).
+
+```bash
+# Download from OpenStreetMap. Skips areas that are already cached.
+uv run data/tools/fetch_osm.py data/cache/osm
+
+# Build the campus, building, gate, path and zone files.
+uv run --with shapely --with pyproj data/tools/build_seed.py data/cache/osm data/seed/osm
+
+# Estimate travel times.
+uv run --with shapely data/tools/draft_travel_times.py data/cache/osm data/seed
+
+# Draw the preview maps in docs/research/maps.
+uv run --with matplotlib --with shapely data/tools/preview_maps.py data docs/research/maps
+
+# Create the room template and the synthetic rooms.
+uv run --with openpyxl data/tools/make_rooms.py data/seed/osm/buildings.csv data/templates data/seed
+```
+
+To refresh an area, delete its file in `cache/osm` and run the first command again.

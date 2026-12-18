@@ -1,0 +1,17 @@
+campus,zone,name,osm_id,shape,status,lat,lon
+dramaga,SKHB,Sekolah Kedokteran Hewan dan Biomedis,way/1552729243,OSM faculty area,proposal,-6.557708,106.72155
+dramaga,FAPET,Fakultas Peternakan,way/1552729245,OSM faculty area,proposal,-6.557727,106.722495
+dramaga,FPIK,Fakultas Perikanan dan Ilmu Kelautan,way/1552729246,OSM faculty area,proposal,-6.558061,106.723635
+dramaga,FMIPA-B,FMIPA sisi barat,way/1552729244,OSM faculty area,proposal,-6.557515,106.724866
+dramaga,FEM,Fakultas Ekonomi dan Manajemen,way/1552742141,OSM faculty area,proposal,-6.559745,106.723398
+dramaga,AHN,Rektorat (Gedung Andi Hakim Nasoetion),way/608501850,placeholder: building + 20 m,proposal,-6.560236,106.725604
+dramaga,LSI,Perpustakaan,way/1553119519,OSM faculty area,proposal,-6.558921,106.726557
+dramaga,FTT,Fakultas Teknik dan Teknologi,way/1552745840,OSM faculty area,proposal,-6.558966,106.728219
+dramaga,FEMA,Fakultas Ekologi Manusia,way/1552745839,OSM faculty area,proposal,-6.558898,106.729345
+dramaga,FAPERTA,Fakultas Pertanian,way/1552742143,OSM faculty area,proposal,-6.558744,106.730288
+dramaga,FMIPA-T,FMIPA sisi timur,way/1552474263,OSM faculty area,proposal,-6.557957,106.730989
+dramaga,FAHUTAN,Fakultas Kehutanan dan Lingkungan,way/1552742142,OSM faculty area,proposal,-6.556849,106.729644
+dramaga,CCR,Common Class Room dan Teaching Lab,relation/8219588,placeholder: building + 20 m,proposal,-6.55641,106.731078
+dramaga,GWW,Graha Widya Wisuda,way/44354720,placeholder: building + 20 m,proposal,-6.560586,106.730704
+dramaga,GYM,Gymnasium,way/161793447,OSM faculty area,proposal,-6.5572,106.732863
+dramaga,FKGIZI,Fakultas Kedokteran dan Gizi,way/189646283,placeholder: building + 20 m,proposal,-6.555426,106.723962

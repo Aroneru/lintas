@@ -1,0 +1,61 @@
+kode_ruang,kampus,gedung,lantai,kapasitas,jenis_ruang,fasilitas,akses_kursi_roda,kode_lain,pengelola,status,catatan,sintetis,osm_building
+SIN-CLB-A1.01,Cilibende,Gedung Fiktif A,1,200,auditorium,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505700
+SIN-CLB-B1.01,Cilibende,Gedung Fiktif B,1,60,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505696
+SIN-CLB-C1.01,Cilibende,Gedung Fiktif C,1,80,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505677
+SIN-CLB-A2.02,Cilibende,Gedung Fiktif A,2,24,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505700
+SIN-CLB-B2.02,Cilibende,Gedung Fiktif B,2,30,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505696
+SIN-CLB-C2.02,Cilibende,Gedung Fiktif C,2,100,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505677
+SIN-CLB-A3.03,Cilibende,Gedung Fiktif A,3,60,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505700
+SIN-CLB-B3.03,Cilibende,Gedung Fiktif B,3,60,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505696
+SIN-CLB-C3.03,Cilibende,Gedung Fiktif C,3,80,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505677
+SIN-CLB-A1.04,Cilibende,Gedung Fiktif A,1,36,lab komputer,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505700
+SIN-CLB-B1.04,Cilibende,Gedung Fiktif B,1,40,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505696
+SIN-CLB-C1.04,Cilibende,Gedung Fiktif C,1,30,laboratorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505677
+SIN-CLB-A2.05,Cilibende,Gedung Fiktif A,2,36,lab komputer,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505700
+SIN-CLB-B2.05,Cilibende,Gedung Fiktif B,2,60,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/161505696
+SIN-GNG-A1.01,Gunung Gede,Gedung Fiktif A,1,200,auditorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947127
+SIN-GNG-B1.01,Gunung Gede,Gedung Fiktif B,1,50,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726566
+SIN-GNG-C1.01,Gunung Gede,Gedung Fiktif C,1,60,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947128
+SIN-GNG-D1.01,Gunung Gede,Gedung Fiktif D,1,50,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726567
+SIN-GNG-A2.02,Gunung Gede,Gedung Fiktif A,2,80,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947127
+SIN-GNG-B2.02,Gunung Gede,Gedung Fiktif B,2,40,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726566
+SIN-GNG-C2.02,Gunung Gede,Gedung Fiktif C,2,36,lab komputer,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947128
+SIN-GNG-D2.02,Gunung Gede,Gedung Fiktif D,2,40,lab komputer,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726567
+SIN-GNG-A3.03,Gunung Gede,Gedung Fiktif A,3,30,laboratorium,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947127
+SIN-GNG-B3.03,Gunung Gede,Gedung Fiktif B,3,24,laboratorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726566
+SIN-GNG-C3.03,Gunung Gede,Gedung Fiktif C,3,40,lab komputer,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947128
+SIN-GNG-D3.03,Gunung Gede,Gedung Fiktif D,3,100,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726567
+SIN-GNG-A1.04,Gunung Gede,Gedung Fiktif A,1,80,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947127
+SIN-GNG-B1.04,Gunung Gede,Gedung Fiktif B,1,40,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726566
+SIN-GNG-C1.04,Gunung Gede,Gedung Fiktif C,1,60,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/1947128
+SIN-GNG-D1.04,Gunung Gede,Gedung Fiktif D,1,80,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/143726567
+SIN-DRM-A1.01,Dramaga,Gedung Fiktif A,1,200,auditorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/8219588
+SIN-DRM-B1.01,Dramaga,Gedung Fiktif B,1,60,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1046430614
+SIN-DRM-C1.01,Dramaga,Gedung Fiktif C,1,40,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018427
+SIN-DRM-D1.01,Dramaga,Gedung Fiktif D,1,30,laboratorium,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018426
+SIN-DRM-A2.02,Dramaga,Gedung Fiktif A,2,50,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/8219588
+SIN-DRM-B2.02,Dramaga,Gedung Fiktif B,2,80,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1046430614
+SIN-DRM-C2.02,Dramaga,Gedung Fiktif C,2,40,lab komputer,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018427
+SIN-DRM-D2.02,Dramaga,Gedung Fiktif D,2,40,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018426
+SIN-DRM-A3.03,Dramaga,Gedung Fiktif A,3,24,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/8219588
+SIN-DRM-B3.03,Dramaga,Gedung Fiktif B,3,50,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1046430614
+SIN-DRM-C3.03,Dramaga,Gedung Fiktif C,3,60,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018427
+SIN-DRM-D3.03,Dramaga,Gedung Fiktif D,3,30,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018426
+SIN-DRM-A1.04,Dramaga,Gedung Fiktif A,1,40,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,relation/8219588
+SIN-DRM-B1.04,Dramaga,Gedung Fiktif B,1,40,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1046430614
+SIN-DRM-C1.04,Dramaga,Gedung Fiktif C,1,80,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018427
+SIN-DRM-D1.04,Dramaga,Gedung Fiktif D,1,30,laboratorium,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/187018426
+SIN-BRN-A1.01,Baranangsiang,Gedung Fiktif A,1,200,auditorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571485
+SIN-BRN-B1.01,Baranangsiang,Gedung Fiktif B,1,100,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571483
+SIN-BRN-A2.02,Baranangsiang,Gedung Fiktif A,2,50,kelas,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571485
+SIN-BRN-B2.02,Baranangsiang,Gedung Fiktif B,2,30,laboratorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571483
+SIN-BRN-A3.03,Baranangsiang,Gedung Fiktif A,3,24,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571485
+SIN-BRN-B3.03,Baranangsiang,Gedung Fiktif B,3,24,laboratorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/142571483
+SIN-SKB-A1.01,Sukabumi,Gedung Fiktif A,1,200,auditorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1124738011
+SIN-SKB-B1.01,Sukabumi,Gedung Fiktif B,1,60,kelas,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1074083656
+SIN-SKB-A2.02,Sukabumi,Gedung Fiktif A,2,36,lab komputer,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1124738011
+SIN-SKB-B2.02,Sukabumi,Gedung Fiktif B,2,30,laboratorium,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1074083656
+SIN-SKB-A3.03,Sukabumi,Gedung Fiktif A,3,30,laboratorium,"AC, proyektor",tidak tahu,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1124738011
+SIN-SKB-B3.03,Sukabumi,Gedung Fiktif B,3,80,kelas,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1074083656
+SIN-SKB-A1.04,Sukabumi,Gedung Fiktif A,1,40,lab komputer,"AC, proyektor",ya,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1124738011
+SIN-SKB-B1.04,Sukabumi,Gedung Fiktif B,1,24,laboratorium,"AC, proyektor",tidak,,,aktif,"DATA SINTETIS, bukan ruang IPB yang sebenarnya",ya,way/1074083656
