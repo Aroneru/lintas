@@ -9,6 +9,7 @@ use App\Academic\Enums\StepFree;
 use App\Academic\Models\Facility;
 use App\Academic\Models\Room;
 use App\Academic\Models\RoomBlock;
+use App\Academic\RoomCodes;
 use App\ChangeLog\ChangeLog;
 use App\Enums\Permission;
 use App\Gis\Models\Building;
@@ -138,7 +139,10 @@ class RoomController extends Controller
 
     public function destroy(Room $room): RedirectResponse
     {
-        ChangeLog::record($room, fn () => $room->delete());
+        ChangeLog::record($room, function () use ($room): void {
+            RoomCodes::lock();
+            $room->delete();
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('rooms.deleted', ['code' => $room->code])]);
 

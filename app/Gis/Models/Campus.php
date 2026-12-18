@@ -79,6 +79,17 @@ class Campus extends Model implements Recorded
         return $this->hasMany(Gate::class);
     }
 
+    /** "Kampus IPB Dramaga" is Dramaga to everyone who studies there. */
+    public function shortName(): string
+    {
+        return (string) preg_replace(['/^Kampus IPB\s+/', '/\s*\(.*\)$/'], '', $this->name);
+    }
+
+    public function recordedRelations(): array
+    {
+        return [];
+    }
+
     public function recordedValues(): array
     {
         return $this->recordedShape();

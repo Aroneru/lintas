@@ -117,6 +117,67 @@ test.describe('as a room manager', () => {
         await expect(page.getByText('Ruang GWW COBA dihapus')).toBeVisible();
     });
 
+    test('rooms from a file are checked first and saved after that', async ({
+        page,
+    }) => {
+        const csv = (name: string, room: string) => ({
+            name,
+            mimeType: 'text/csv',
+            buffer: Buffer.from(
+                `kode_ruang,kampus,gedung,lantai,kapasitas,jenis_ruang,fasilitas,akses_kursi_roda,kode_lain,pengelola,status,catatan\n${room}`,
+            ),
+        });
+
+        await page.goto('/rooms');
+        await page.getByRole('link', { name: 'Impor dari Excel' }).click();
+        const file = page.getByLabel('File ruang');
+        const check = page.getByRole('button', { name: 'Periksa file' });
+
+        await file.setInputFiles({
+            ...csv('lain.csv', ''),
+            buffer: Buffer.from('a,b'),
+        });
+        await check.click();
+        await expect(
+            page.getByText(/^lain.csv: Baris pertama harus berisi judul kolom/),
+        ).toBeVisible();
+        await expect(file).toBeFocused();
+
+        await file.setInputFiles(
+            csv('salah.csv', 'GWW IMPOR,Dramaga,GWW,1,banyak,kelas,,,,,,'),
+        );
+        await check.click();
+        const result = page.getByRole('heading', { name: /^Hasil periksa/ });
+        await expect(result).toHaveText('Hasil periksa salah.csv');
+        await expect(result).toBeFocused();
+        await expect(result).toHaveAccessibleDescription(
+            /^1 baris perlu diperbaiki/,
+        );
+        await expect(page.getByRole('row').nth(1)).toHaveText(
+            /2GWW IMPOR\s*kapasitas\s*Isi dengan angka bulat\.$/,
+        );
+        // Browsers can't send a file again once it was changed on the disk.
+        await expect(file).toHaveValue('');
+
+        await file.setInputFiles(
+            csv('benar.csv', 'GWW IMPOR,Dramaga,GWW,1,45,kelas,,,,,,'),
+        );
+        await check.click();
+        await expect(result).toHaveText('Hasil periksa benar.csv');
+        await expect(result).toBeFocused();
+        await page.getByRole('button', { name: 'Simpan 1 ruang' }).click();
+
+        await expect(page).toHaveURL('/rooms');
+        await expect(
+            page.getByText('Impor selesai: 1 ruang baru, 0 ruang diubah'),
+        ).toBeVisible();
+        await page.getByLabel('Cari kode ruang atau gedung').fill('gww impor');
+        await page.keyboard.press('Enter');
+        await expect(
+            page.getByRole('rowheader', { name: 'GWW IMPOR' }),
+        ).toBeVisible();
+    });
+
     test.describe('on a phone', () => {
         test.use({
             viewport: { width: 360, height: 740 },
@@ -124,7 +185,12 @@ test.describe('as a room manager', () => {
             isMobile: true,
         });
 
-        for (const path of ['/rooms', '/rooms/1', '/rooms/1/edit']) {
+        for (const path of [
+            '/rooms',
+            '/rooms/1',
+            '/rooms/1/edit',
+            '/rooms/import',
+        ]) {
             test(`nothing sticks out of ${path}`, async ({ page }) => {
                 await page.goto(path);
                 await expect(page.getByRole('heading').first()).toBeVisible();

@@ -64,14 +64,19 @@ class Building extends Model implements Recorded
     /**
      * For people. There is a "Wing 7" in four zones, so the zone belongs to it.
      */
-    public function label(): string
+    public function label(?string $locale = null): string
     {
-        $name = $this->name ?? $this->code ?? __('map.unnamed');
+        $name = $this->name ?? $this->code ?? __('map.unnamed', locale: $locale);
         $zone = $this->zone->code ?? Zone::WHOLE_CAMPUS;
 
         return $zone === Zone::WHOLE_CAMPUS
             ? $name
-            : __('buildings.in_zone', ['building' => $name, 'zone' => $zone]);
+            : __('buildings.in_zone', ['building' => $name, 'zone' => $zone], $locale);
+    }
+
+    public function recordedRelations(): array
+    {
+        return [];
     }
 
     public function recordedValues(): array

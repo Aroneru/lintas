@@ -1,6 +1,7 @@
-import { Maximize, TriangleAlert } from 'lucide-react';
+import { Maximize } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { Legend } from '@/components/map/legend';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import type { CampusMap } from '@/map/campus-map';
@@ -86,22 +87,16 @@ export function MapView({
                     <Legend />
                     <div role="status" className="basis-full">
                         {tilesFailed && (
-                            <p className="flex max-w-md items-start gap-2 rounded-md border border-warning-border bg-warning px-3 py-2 text-sm text-warning-foreground">
-                                <TriangleAlert
-                                    className="mt-0.5 size-4 shrink-0"
-                                    aria-hidden
-                                />
-                                <span>
-                                    {t('map.tiles_failed')}{' '}
-                                    <button
-                                        type="button"
-                                        className="font-medium underline"
-                                        onClick={() => map.retryTiles()}
-                                    >
-                                        {t('map.retry')}
-                                    </button>
-                                </span>
-                            </p>
+                            <Notice className="max-w-md">
+                                {t('map.tiles_failed')}{' '}
+                                <button
+                                    type="button"
+                                    className="font-medium underline"
+                                    onClick={() => map.retryTiles()}
+                                >
+                                    {t('map.retry')}
+                                </button>
+                            </Notice>
                         )}
                     </div>
                 </div>

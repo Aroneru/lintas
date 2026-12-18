@@ -16,13 +16,13 @@ STATUS = ["aktif", "renovasi", "tidak dipakai"]
 COLUMNS = [  # name, required, explanation, width, allowed values
     ("kode_ruang", True, "Kode ruang persis seperti yang tertulis di jadwal.", 18, None),
     ("kampus", True, "Pilih dari daftar.", 17, CAMPUSES),
-    ("gedung", True, "Nama atau kode gedung.", 24, None),
+    ("gedung", True, "Nama atau kode gedung. Kalau ada beberapa gedung dengan nama yang sama, tulis juga zonanya: Wing 7, zona FPIK.", 24, None),
     ("lantai", True, "Angka. Lantai dasar = 1, basement = -1.", 10, None),
     ("kapasitas", True, "Jumlah kursi untuk kuliah biasa, bukan kapasitas ujian.", 12, None),
     ("jenis_ruang", True, "Pilih dari daftar.", 18, TYPES),
     ("fasilitas", False, "Pisahkan dengan koma. Contoh: AC, proyektor, papan tulis.", 36, None),
     ("akses_kursi_roda", False, "Bisakah kursi roda masuk tanpa melewati tangga? Pilih dari daftar.", 19, ACCESS),
-    ("kode_lain", False, "Kode lain untuk ruang yang sama, jika ada.", 18, None),
+    ("kode_lain", False, "Kode lain untuk ruang yang sama, jika ada. Pisahkan dengan koma.", 18, None),
     ("pengelola", False, "Unit yang mengelola ruang ini.", 26, None),
     ("status", False, "Pilih dari daftar. Jika kosong, ruang dianggap aktif.", 15, STATUS),
     ("catatan", False, "Hal lain yang perlu kami ketahui.", 38, None),
@@ -32,6 +32,7 @@ EXAMPLES = [
     ["A 2.01", "Dramaga", "Gedung A", 2, 40, "lab komputer", "AC, proyektor, 40 komputer", "tidak tahu", "LAB-201", "Bagian Sarana", "aktif", "Hanya untuk praktikum"],
     ["B 1.02", "Cilibende", "Gedung B", 1, 24, "laboratorium", "wastafel, lemari asam", "tidak", "", "", "renovasi", "Dipakai lagi mulai Februari"],
 ]
+NUMBERS = ("lantai", "kapasitas")
 ROWS = 1000                  # rows prepared for input
 FAKE = {"cilibende": ("CLB", 14), "gunung-gede": ("GNG", 16), "dramaga": ("DRM", 16), "baranangsiang": ("BRN", 6), "sukabumi": ("SKB", 8)}
 FAKE_ZONES = {"CCR", "FAPERTA", "FMIPA-T", "FPIK", "FEM"}
@@ -88,6 +89,8 @@ def build_template(path):
         for c in range(1, len(COLUMNS) + 1):
             cell = rooms.cell(r, c)
             cell.font, cell.fill, cell.border = BODY, INPUT, LINE
+            if COLUMNS[c - 1][0] not in NUMBERS:
+                cell.number_format = "@"  # or Excel makes 1.1 of the code 1.10, and a date of 3-10
     lists = 0
     for c, (name, _, _, _, allowed) in enumerate(COLUMNS, 1):
         letter = get_column_letter(c)
@@ -100,7 +103,7 @@ def build_template(path):
             options.column_dimensions[source].width = 20
             rule = DataValidation(type="list", formula1=f"Pilihan!${source}$2:${source}${len(allowed) + 1}", allow_blank=True)
             rule.error = "Pilih salah satu nilai dari daftar."
-        elif name in ("lantai", "kapasitas"):
+        elif name in NUMBERS:
             low, high = (-5, 60) if name == "lantai" else (1, 5000)
             rule = DataValidation(type="whole", operator="between", formula1=str(low), formula2=str(high), allow_blank=True)
             rule.error = f"Isi dengan angka bulat antara {low} dan {high}."

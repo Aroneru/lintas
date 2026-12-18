@@ -1,4 +1,5 @@
-import { RefreshCw, TriangleAlert } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 
@@ -11,23 +12,18 @@ export function ConflictNotice({
     onReload: () => void;
 }) {
     return (
-        <div
-            role="alert"
-            className="space-y-3 rounded-md border border-warning-border bg-warning p-3 text-sm text-warning-foreground"
-        >
-            <p className="flex items-start gap-2">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {message}
-            </p>
+        <Notice role="alert">
+            <p>{message}</p>
             <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                className="my-2"
                 onClick={onReload}
             >
                 <RefreshCw aria-hidden />
                 {t('common.load_latest')}
             </Button>
-        </div>
+        </Notice>
     );
 }

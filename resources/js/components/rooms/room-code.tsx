@@ -1,3 +1,4 @@
+import { shortName } from '@/lib/campus';
 import { t } from '@/lib/i18n';
 
 /** The code of a room. Invented rooms always say what they are. */
@@ -16,6 +17,26 @@ export function RoomCode({
                     {t('rooms.synthetic')}
                 </span>
             )}
+        </span>
+    );
+}
+
+/** Where a room is, for a table. */
+export function RoomPlace({
+    building,
+    campus,
+    floor,
+}: {
+    building: string;
+    campus: string;
+    floor: number;
+}) {
+    return (
+        <span className="min-w-0">
+            {building}
+            <span className="block text-muted-foreground">
+                {t('rooms.place', { campus: shortName(campus), floor })}
+            </span>
         </span>
     );
 }

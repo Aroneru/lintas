@@ -9,6 +9,7 @@ use App\ChangeLog\Recorded;
 use App\Gis\Models\Building;
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,9 @@ use Illuminate\Support\Carbon;
  * @property bool $synthetic Invented for development, not a real IPB room
  * @property Carbon $updated_at
  * @property-read Building $building
+ * @property-read Collection<int, Facility> $facilities
+ * @property-read Collection<int, RoomAlias> $aliases
+ * @property-read Collection<int, RoomBlock> $blocks
  */
 #[UseFactory(RoomFactory::class)]
 class Room extends Model implements Recorded
@@ -41,6 +45,8 @@ class Room extends Model implements Recorded
     public const SYNTHETIC_PREFIX = 'SIN-';
 
     protected $guarded = [];
+
+    protected $attributes = ['synthetic' => false];
 
     /**
      * @return array<string, string>
@@ -79,26 +85,31 @@ class Room extends Model implements Recorded
         return $this->hasMany(RoomBlock::class)->orderBy('starts_at');
     }
 
+    public function recordedRelations(): array
+    {
+        return ['building:id,zone_id,name,code', 'building.zone:id,code', 'facilities', 'aliases', 'blocks'];
+    }
+
     /**
      * Without the note and the reasons of blocks: people may have written a
      * name there, and the log keeps everything for two years.
      */
     public function recordedValues(): array
     {
-        $building = $this->building()->first(['id', 'name', 'code']);
-
         return [
             'code' => $this->code,
-            'building' => $building->name ?? $building->code ?? "#{$this->building_id}",
+            // Buildings can share a name, and then only the number tells them apart.
+            'building' => $this->building->label(),
+            'building_id' => $this->building_id,
             'floor' => $this->floor,
             'capacity' => $this->capacity,
             'type' => $this->type->value,
             'step_free' => $this->step_free->value,
             'status' => $this->status->value,
             'managed_by' => $this->managed_by,
-            'facilities' => $this->facilities()->pluck('name')->all(),
-            'aliases' => $this->aliases()->pluck('code')->all(),
-            'blocks' => $this->blocks()->get()
+            'facilities' => $this->facilities->pluck('name')->all(),
+            'aliases' => $this->aliases->pluck('code')->all(),
+            'blocks' => $this->blocks
                 ->map(fn (RoomBlock $block): string => $block->starts_at->toIso8601String().'/'.$block->ends_at->toIso8601String())
                 ->all(),
         ];

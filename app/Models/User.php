@@ -82,6 +82,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $names;
     }
 
+    public function recordedRelations(): array
+    {
+        return [];
+    }
+
     public function recordedValues(): array
     {
         return ['roles' => $this->roleValues()];

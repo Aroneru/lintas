@@ -1,11 +1,12 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { CalendarX2, Pencil, Trash2, TriangleAlert } from 'lucide-react';
+import { CalendarX2, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import RoomBlockController from '@/actions/App/Http/Controllers/Rooms/RoomBlockController';
 import RoomController from '@/actions/App/Http/Controllers/Rooms/RoomController';
 import { Facts } from '@/components/facts';
 import { Field, FocusFirstError } from '@/components/field';
 import { placeUrl } from '@/components/map/place-link';
+import { Notice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { RoomCode, SyntheticNote } from '@/components/rooms/room-code';
 import { Button } from '@/components/ui/button';
@@ -50,13 +51,7 @@ export default function ShowRoom({ room }: { room: RoomDetails }) {
             {room.synthetic && <SyntheticNote />}
 
             {room.status !== 'active' && (
-                <p className="flex items-start gap-2 rounded-md border border-warning-border bg-warning px-3 py-2 text-sm text-warning-foreground">
-                    <TriangleAlert
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden
-                    />
-                    {t(`rooms.status_${room.status}`)}
-                </p>
+                <Notice>{t(`rooms.status_${room.status}`)}</Notice>
             )}
 
             <Facts

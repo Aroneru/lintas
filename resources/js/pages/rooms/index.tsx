@@ -1,10 +1,14 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import { DataTable } from '@/components/data-table';
 import { Field } from '@/components/field';
 import { PageHeader } from '@/components/page-header';
 import { Pagination } from '@/components/pagination';
-import { RoomCode, SyntheticNote } from '@/components/rooms/room-code';
+import {
+    RoomCode,
+    RoomPlace,
+    SyntheticNote,
+} from '@/components/rooms/room-code';
 import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +18,7 @@ import { number } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
 import type { Options, RoomRow } from '@/rooms/types';
 import { create, index, show } from '@/routes/rooms';
+import { show as importRooms } from '@/routes/rooms/import';
 import type { Paginated } from '@/types';
 
 type Props = {
@@ -48,12 +53,20 @@ export default function Rooms({
 
             <PageHeader title={t('rooms.title')}>
                 {can.manageRooms && (
-                    <Button asChild>
-                        <Link href={create()}>
-                            <Plus aria-hidden />
-                            {t('rooms.add')}
-                        </Link>
-                    </Button>
+                    <>
+                        <Button variant="secondary" asChild>
+                            <Link href={importRooms()}>
+                                <Upload aria-hidden />
+                                {t('rooms.import')}
+                            </Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href={create()}>
+                                <Plus aria-hidden />
+                                {t('rooms.add')}
+                            </Link>
+                        </Button>
+                    </>
                 )}
             </PageHeader>
 
@@ -216,17 +229,7 @@ export default function Rooms({
                             },
                             {
                                 header: t('rooms.building'),
-                                cell: (room) => (
-                                    <span className="min-w-0">
-                                        {room.building}
-                                        <span className="block text-muted-foreground">
-                                            {t('rooms.place', {
-                                                campus: shortName(room.campus),
-                                                floor: room.floor,
-                                            })}
-                                        </span>
-                                    </span>
-                                ),
+                                cell: (room) => <RoomPlace {...room} />,
                             },
                             {
                                 header: t('rooms.type'),

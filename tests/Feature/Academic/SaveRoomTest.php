@@ -115,10 +115,48 @@ it('knows a facility whatever the capitals', function () {
 it('keeps the prefix of invented rooms for invented rooms', function () {
     expect(fn () => saveRoom(['code' => 'sin-CLB-A1.01']))->toThrow(ValidationException::class);
 
-    $synthetic = app(SaveRoom::class)->handle(roomData(['code' => 'SIN-CLB-A1.01']), synthetic: true);
+    $synthetic = saveRoom(['code' => 'SIN-CLB-A1.01'], new Room(['synthetic' => true]));
     saveRoom(['code' => 'SIN-CLB-A1.01', 'capacity' => 50], $synthetic);
 
     expect($synthetic->fresh())->capacity->toBe(50)->synthetic->toBeTrue();
+});
+
+it('saves many rooms with about as many queries as one', function () {
+    $save = function (int $count): int {
+        $changes = array_map(fn (int $number): array => [
+            roomData(['code' => "R{$count}-{$number}", 'facilities' => ['AC', 'proyektor'], 'aliases' => ["A{$count}-{$number}"]]),
+            new Room,
+        ], range(1, $count));
+        app(SaveRoom::class)->all($changes);
+
+        // And again, now that they exist.
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        app(SaveRoom::class)->all(array_map(fn (array $change): array => [
+            roomData(['code' => $change[0]->code, 'capacity' => 50, 'facilities' => ['AC']]),
+            $change[1],
+        ], $changes));
+
+        return count(DB::getQueryLog());
+    };
+
+    $one = $save(1);
+    expect($save(50))->toBe($one)
+        ->and(Room::where('capacity', 50)->count())->toBe(51)
+        ->and(Activity::where('event', 'updated')->count())->toBe(51)
+        ->and(Activity::latest('id')->first()->attribute_changes['attributes'])->toEqual(['capacity' => 50, 'facilities' => ['AC'], 'aliases' => []]);
+});
+
+it('saves all rooms or none of them', function () {
+    saveRoom(['code' => 'CB 3']);
+
+    expect(fn () => app(SaveRoom::class)->all([
+        [roomData(['code' => 'CB 4']), new Room],
+        [roomData(['code' => 'cb 3']), new Room],
+    ]))->toThrow(ValidationException::class);
+
+    expect(Room::pluck('code')->all())->toBe(['CB 3'])
+        ->and(Activity::count())->toBe(1);
 });
 
 it('is backed by rules in the database', function (Closure $mistake, string $rule) {

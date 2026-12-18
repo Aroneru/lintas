@@ -8,8 +8,16 @@ namespace App\ChangeLog;
 interface Recorded
 {
     /**
-     * The current values worth keeping, read from the database. Names, emails
-     * and other personal data of people don't belong in here.
+     * The relations that recordedValues() looks at. The log loads them again
+     * before and after a change, for all subjects together.
+     *
+     * @return list<string>
+     */
+    public function recordedRelations(): array;
+
+    /**
+     * The current values worth keeping. Names, emails and other personal data
+     * of people don't belong in here.
      *
      * @return array<string, mixed>
      */

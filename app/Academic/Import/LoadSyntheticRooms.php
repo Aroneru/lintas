@@ -10,6 +10,7 @@ use App\Academic\Models\Room;
 use App\Academic\RoomData;
 use App\Gis\Models\Building;
 use App\Support\Csv;
+use App\Support\Text;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Spatie\Activitylog\Facades\Activity;
@@ -32,14 +33,14 @@ class LoadSyntheticRooms
         return $this->quietly(function () use ($file): int {
             $known = Room::where('synthetic', true)->pluck('code')->all();
             $buildings = Building::whereNotNull('osm_id')->pluck('id', 'osm_id');
-            $added = 0;
+            $changes = [];
 
             foreach (Csv::read($file) as $row) {
                 if (in_array($row['kode_ruang'], $known, true)) {
                     continue;
                 }
 
-                $this->saveRoom->handle(new RoomData(
+                $changes[] = [new RoomData(
                     code: $row['kode_ruang'],
                     buildingId: $buildings[$row['osm_building']] ?? throw new RuntimeException("Building {$row['osm_building']} of room {$row['kode_ruang']} isn't loaded."),
                     floor: (int) $row['lantai'],
@@ -47,13 +48,14 @@ class LoadSyntheticRooms
                     type: RoomType::fromWord($row['jenis_ruang']) ?? throw new RuntimeException("Unknown room type {$row['jenis_ruang']}."),
                     stepFree: StepFree::fromWord($row['akses_kursi_roda']) ?? StepFree::Unknown,
                     status: RoomStatus::fromWord($row['status']) ?? RoomStatus::Active,
-                    facilities: array_map(trim(...), explode(',', $row['fasilitas'])),
+                    facilities: Text::split($row['fasilitas']),
                     note: $row['catatan'],
-                ), synthetic: true);
-                $added++;
+                ), new Room(['synthetic' => true])];
             }
 
-            return $added;
+            $this->saveRoom->all($changes);
+
+            return count($changes);
         });
     }
 

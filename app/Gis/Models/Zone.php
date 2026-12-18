@@ -62,6 +62,11 @@ class Zone extends Model implements Recorded
         return $this->hasMany(Building::class);
     }
 
+    public function recordedRelations(): array
+    {
+        return [];
+    }
+
     public function recordedValues(): array
     {
         return ['code' => $this->code, 'name' => $this->name, ...$this->recordedShape()];

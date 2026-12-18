@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, Pencil, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import { useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import BuildingController from '@/actions/App/Http/Controllers/Map/BuildingController';
@@ -7,6 +7,7 @@ import ZoneController from '@/actions/App/Http/Controllers/Map/ZoneController';
 import { Facts } from '@/components/facts';
 import { DeletePlace } from '@/components/map/delete-place';
 import { PlaceLink } from '@/components/map/place-link';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { useArrive } from '@/hooks/use-arrive';
 import { area } from '@/lib/format';
@@ -129,13 +130,7 @@ export function ZoneDetails({ zone, ...shared }: Shared & { zone: Zone }) {
         >
             <p className="text-sm text-muted-foreground">{t('zones.about')}</p>
             {zone.shape_source === 'estimate' && (
-                <p className="flex items-start gap-2 rounded-md border border-warning-border bg-warning px-3 py-2 text-sm text-warning-foreground">
-                    <TriangleAlert
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden
-                    />
-                    {t('zones.estimate_note')}
-                </p>
+                <Notice>{t('zones.estimate_note')}</Notice>
             )}
             <Facts
                 rows={[

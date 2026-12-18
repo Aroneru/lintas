@@ -9,6 +9,7 @@ use App\Http\Controllers\Map\MapDataController;
 use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
+use App\Http\Controllers\Rooms\RoomImportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('rooms', [RoomController::class, 'index'])->name('rooms.index');
     Route::middleware('can:'.Permission::ManageRooms->value)->group(function () {
+        // Before rooms/{room}, or "import" would be a room.
+        Route::prefix('rooms/import')->name('rooms.import.')->controller(RoomImportController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/', 'store')->name('store');
+            Route::put('/', 'update')->name('update');
+            Route::delete('/', 'destroy')->name('destroy');
+            Route::get('template.{format}', 'template')->whereIn('format', ['xlsx', 'csv'])->name('template');
+        });
+
         Route::resource('rooms', RoomController::class)->except(['index', 'show'])->missing(function (): RedirectResponse {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('common.gone')]);
 

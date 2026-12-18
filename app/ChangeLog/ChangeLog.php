@@ -3,8 +3,13 @@
 namespace App\ChangeLog;
 
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Activitylog\Support\ActivityBuffer;
+use Spatie\Activitylog\Support\ActivityLogStatus;
+use Spatie\Activitylog\Support\CauserResolver;
 
 final class ChangeLog
 {
@@ -17,44 +22,94 @@ final class ChangeLog
      */
     public static function record(Model&Recorded $subject, Closure $change, array $details = []): void
     {
-        DB::transaction(function () use ($subject, $change, $details): void {
-            $before = self::state($subject);
+        self::recordAll([$subject], $change, $details);
+    }
 
-            $change();
+    /**
+     * The same for many subjects of one kind, with an entry for each. It takes
+     * about as many queries as for one, so a long file is saved in seconds.
+     *
+     * @param  list<Model&Recorded>  $subjects
+     * @param  array<string, mixed>  $details
+     */
+    public static function recordAll(array $subjects, Closure $change, array $details = []): void
+    {
+        DB::transaction(function () use ($subjects, $change, $details): void {
+            if (app(ActivityLogStatus::class)->disabled()) {
+                $change();
 
-            $after = self::state($subject);
-            $changes = self::differences($before['values'] ?? [], $after['values'] ?? []);
-
-            if ($changes === []) {
                 return;
             }
 
-            $event = match (true) {
-                $before === null => 'created',
-                $after === null => 'deleted',
-                default => 'updated',
-            };
+            $before = self::states($subjects);
 
-            activity()
-                ->performedOn($subject)
-                ->event($event)
-                ->withChanges($changes)
-                ->withProperties(array_filter(
-                    ['name' => $after['name'] ?? $before['name'] ?? null, ...$details],
-                    fn (mixed $value): bool => $value !== null,
-                ))
-                ->log($event);
+            $change();
+
+            $after = self::states($subjects);
+            $entries = new ActivityBuffer;
+
+            foreach ($subjects as $index => $subject) {
+                $entry = self::entry($subject, $before[$index], $after[$index], $details);
+
+                if ($entry !== null) {
+                    $entries->add($entry);
+                }
+            }
+
+            $entries->flush();
         });
     }
 
     /**
-     * @return array{name: ?string, values: array<string, mixed>}|null Null while it doesn't exist
+     * @param  list<Model&Recorded>  $subjects
+     * @return list<array{name: ?string, values: array<string, mixed>}|null> Null while it doesn't exist
      */
-    private static function state(Model&Recorded $subject): ?array
+    private static function states(array $subjects): array
     {
-        return $subject->exists
+        $existing = array_values(array_filter($subjects, fn (Model $subject): bool => $subject->exists));
+
+        if ($existing !== []) {
+            (new Collection($existing))->load($existing[0]->recordedRelations());
+        }
+
+        return array_map(fn (Model&Recorded $subject): ?array => $subject->exists
             ? ['name' => $subject->recordedName(), 'values' => $subject->recordedValues()]
-            : null;
+            : null, $subjects);
+    }
+
+    /**
+     * @param  array{name: ?string, values: array<string, mixed>}|null  $before
+     * @param  array{name: ?string, values: array<string, mixed>}|null  $after
+     * @param  array<string, mixed>  $details
+     * @return Activity|null Null if nothing changed
+     */
+    private static function entry(Model $subject, ?array $before, ?array $after, array $details): ?Activity
+    {
+        $changes = self::differences($before['values'] ?? [], $after['values'] ?? []);
+
+        if ($changes === []) {
+            return null;
+        }
+
+        $event = match (true) {
+            $before === null => 'created',
+            $after === null => 'deleted',
+            default => 'updated',
+        };
+
+        $entry = new Activity([
+            'description' => $event,
+            'event' => $event,
+            'attribute_changes' => $changes,
+            'properties' => array_filter(
+                ['name' => $after['name'] ?? $before['name'] ?? null, ...$details],
+                fn (mixed $value): bool => $value !== null,
+            ),
+        ]);
+        $entry->subject()->associate($subject);
+        $entry->causer()->associate(app(CauserResolver::class)->resolve());
+
+        return $entry;
     }
 
     /**
