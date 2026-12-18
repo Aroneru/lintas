@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Academic\Models\Room;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Gate;
@@ -74,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
             'zone' => Zone::class,
             'building' => Building::class,
             'gate' => Gate::class,
+            'room' => Room::class,
         ]);
 
         Model::shouldBeStrict(! app()->isProduction());

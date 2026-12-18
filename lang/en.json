@@ -107,6 +107,8 @@
     "roles.student_hint": "Sees the map, rooms and their own schedule",
     "roles.super_admin": "Super admin",
     "roles.super_admin_hint": "Manages accounts and sees the change log",
+    "rooms.code_taken": ":code is already used by room :room.",
+    "rooms.synthetic_prefix": "Codes that start with :prefix are only for example rooms. Use another code.",
     "security.current": "Current password",
     "security.hide_password": "Hide password",
     "security.new": "New password",

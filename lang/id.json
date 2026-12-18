@@ -107,6 +107,8 @@
     "roles.student_hint": "Melihat peta, ruang, dan jadwalnya sendiri",
     "roles.super_admin": "Super admin",
     "roles.super_admin_hint": "Mengurus akun dan melihat catatan perubahan",
+    "rooms.code_taken": ":code sudah dipakai oleh ruang :room.",
+    "rooms.synthetic_prefix": "Kode yang diawali :prefix hanya untuk ruang contoh. Pakai kode lain.",
     "security.current": "Kata sandi sekarang",
     "security.hide_password": "Sembunyikan kata sandi",
     "security.new": "Kata sandi baru",

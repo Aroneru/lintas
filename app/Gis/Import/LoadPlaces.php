@@ -5,6 +5,7 @@ namespace App\Gis\Import;
 use App\Gis\Actions\AssignZones;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
+use App\Support\Csv;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -51,7 +52,7 @@ class LoadPlaces
         }
 
         $rows = [];
-        foreach ($this->csv("{$folder}/campuses.csv") as $index => $row) {
+        foreach (Csv::read("{$folder}/campuses.csv") as $index => $row) {
             $rows[] = [
                 ...$row,
                 'sort_order' => $index + 1,
@@ -217,19 +218,5 @@ class LoadPlaces
     private function features(string $path): array
     {
         return File::json($path, JSON_THROW_ON_ERROR)['features'];
-    }
-
-    /**
-     * @return list<array<string, string>>
-     */
-    private function csv(string $path): array
-    {
-        $lines = array_map(
-            fn (string $line): array => str_getcsv($line, escape: ''),
-            file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [],
-        );
-        $header = array_shift($lines) ?? [];
-
-        return array_map(fn (array $line): array => array_combine($header, $line), $lines);
     }
 }
