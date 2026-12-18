@@ -1,0 +1,26 @@
+# PostgreSQL with PostGIS, for development and tests.
+# Start it with: docker compose up -d --wait
+name: lintas
+
+services:
+  db:
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-lintas}
+      POSTGRES_USER: ${DB_USERNAME:-lintas}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-lintas}
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:${DB_PORT:-5440}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/db/20-test-database.sql:/docker-entrypoint-initdb.d/20-test-database.sql:ro
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d lintas_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  db-data:
