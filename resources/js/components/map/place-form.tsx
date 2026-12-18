@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
-import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
 import BuildingController from '@/actions/App/Http/Controllers/Map/BuildingController';
 import CampusShapeController from '@/actions/App/Http/Controllers/Map/CampusShapeController';
 import ZoneController from '@/actions/App/Http/Controllers/Map/ZoneController';
+import { ConflictNotice } from '@/components/conflict-notice';
 import { Field, FocusFirstError } from '@/components/field';
 import { OutlineField } from '@/components/map/outline-field';
 import { Button } from '@/components/ui/button';
@@ -196,27 +196,7 @@ export function PlaceForm({
             </h2>
 
             {errors.version && (
-                <div
-                    role="alert"
-                    className="space-y-3 rounded-md border border-warning-border bg-warning p-3 text-sm text-warning-foreground"
-                >
-                    <p className="flex items-start gap-2">
-                        <TriangleAlert
-                            className="mt-0.5 size-4 shrink-0"
-                            aria-hidden
-                        />
-                        {errors.version}
-                    </p>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={onReload}
-                    >
-                        <RefreshCw aria-hidden />
-                        {t('map.load_latest')}
-                    </Button>
-                </div>
+                <ConflictNotice message={errors.version} onReload={onReload} />
             )}
 
             {start.subject.kind === 'zone' && (

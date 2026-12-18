@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
 use App\Notifications\AccountCreated;
+use App\Support\Text;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,11 +23,11 @@ class UserController extends Controller
 {
     public function index(Request $request): Response|RedirectResponse
     {
-        $search = $request->string('search')->trim()->limit(100, '')->toString();
+        $search = Text::clean($request->query('search'));
 
         $users = User::query()
             ->with('roles:id,name')
-            ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'email'], 'ilike', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'email'], 'ilike', Text::containing($search)))
             ->orderBy('name')
             ->paginate(50)
             ->withQueryString()

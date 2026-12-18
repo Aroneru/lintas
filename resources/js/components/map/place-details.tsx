@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { ArrowLeft, Pencil, TriangleAlert } from 'lucide-react';
 import { useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
@@ -18,6 +19,7 @@ import type {
     ShapeSource,
     Zone,
 } from '@/map/types';
+import { index as roomList } from '@/routes/rooms';
 
 type Shared = {
     campus: string;
@@ -78,9 +80,18 @@ export function BuildingDetails({
                     },
                     {
                         label: t('buildings.rooms'),
-                        value: rooms
-                            ? tn('rooms.count', rooms)
-                            : t('buildings.no_rooms'),
+                        value: rooms ? (
+                            <Link
+                                href={roomList({
+                                    query: { building: building.id },
+                                })}
+                                className="underline underline-offset-4"
+                            >
+                                {tn('rooms.count', rooms)}
+                            </Link>
+                        ) : (
+                            t('buildings.no_rooms')
+                        ),
                     },
                     { label: t('buildings.levels'), value: building.levels },
                     { label: t('map.area'), value: area(building.area_m2) },

@@ -206,7 +206,7 @@ it('refuses a change when someone else was first', function () {
     $this->patch("/map/buildings/{$this->building->id}", ['version' => $seen, 'name' => 'Yang pertama'])->assertSessionHasNoErrors();
 
     $this->patch("/map/buildings/{$this->building->id}", ['version' => $seen, 'name' => 'Yang kedua', 'shape' => Square::geoJson(40)])
-        ->assertSessionHasErrors(['version' => 'Orang lain baru saja mengubah data ini, jadi perubahanmu belum disimpan. Muat data terbaru, lalu ulangi.']);
+        ->assertSessionHasErrors(['version' => 'Orang lain baru saja mengubah data ini, jadi perubahan Anda belum disimpan. Muat data terbaru, lalu ulangi.']);
     $this->patch("/map/buildings/{$this->building->id}", ['name' => 'Tanpa versi'])->assertSessionHasErrors('version');
 
     expect($this->building->fresh())->name->toBe('Yang pertama')->shape->toEqual($this->building->shape)

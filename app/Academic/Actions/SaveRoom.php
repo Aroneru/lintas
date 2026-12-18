@@ -7,6 +7,8 @@ use App\Academic\Models\Room;
 use App\Academic\Models\RoomAlias;
 use App\Academic\RoomData;
 use App\ChangeLog\ChangeLog;
+use App\Support\Version;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,19 +23,25 @@ class SaveRoom
     private const LOCK = 7_200_501;
 
     /**
+     * @param  CarbonInterface|null  $version  The "updated_at" that the person saw, to not overwrite a newer change
      * @param  bool  $synthetic  Invented rooms, only for the seed data
      * @param  array<string, mixed>  $logDetails  For example that it came from an import
      *
      * @throws ValidationException
      */
-    public function handle(RoomData $data, ?Room $room = null, bool $synthetic = false, array $logDetails = []): Room
+    public function handle(RoomData $data, ?Room $room = null, ?CarbonInterface $version = null, bool $synthetic = false, array $logDetails = []): Room
     {
         $room ??= new Room(['synthetic' => $synthetic]);
 
-        ChangeLog::record($room, function () use ($data, $room): void {
+        ChangeLog::record($room, function () use ($data, $room, $version): void {
             // One save at a time. A code may be in use as another room's former
             // code, and a unique index can't look at two tables.
             DB::select('select pg_advisory_xact_lock(?)', [self::LOCK]);
+
+            if ($version !== null) {
+                Version::check($room, $version);
+            }
+
             $this->checkCodes($data, $room);
 
             $room->fill([

@@ -61,6 +61,19 @@ class Building extends Model implements Recorded
         return $this->belongsTo(Zone::class);
     }
 
+    /**
+     * For people. There is a "Wing 7" in four zones, so the zone belongs to it.
+     */
+    public function label(): string
+    {
+        $name = $this->name ?? $this->code ?? __('map.unnamed');
+        $zone = $this->zone->code ?? Zone::WHOLE_CAMPUS;
+
+        return $zone === Zone::WHOLE_CAMPUS
+            ? $name
+            : __('buildings.in_zone', ['building' => $name, 'zone' => $zone]);
+    }
+
     public function recordedValues(): array
     {
         return [

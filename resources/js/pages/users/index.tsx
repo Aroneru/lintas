@@ -7,6 +7,7 @@ import { CheckboxGroup, Field, FocusFirstError } from '@/components/field';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
 import { Pagination } from '@/components/pagination';
+import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -64,33 +65,29 @@ export default function Users({ users, search, roles }: Props) {
                 </Button>
             </PageHeader>
 
-            <search>
-                <Form
-                    key={search}
-                    {...index.form()}
-                    options={{ preserveState: true }}
-                    className="flex max-w-md items-end gap-2"
-                >
-                    <Field label={t('users.search')} className="flex-1">
-                        {(control) => (
-                            <Input
-                                {...control}
-                                type="search"
-                                name="search"
-                                defaultValue={search}
-                                autoComplete="off"
-                                autoCapitalize="none"
-                                spellCheck={false}
-                                enterKeyHint="search"
-                            />
-                        )}
-                    </Field>
-                    <Button type="submit" variant="secondary">
-                        <Search aria-hidden />
-                        {t('common.search')}
-                    </Button>
-                </Form>
-            </search>
+            <SearchForm
+                action={index.url()}
+                className="flex max-w-md items-end gap-2"
+            >
+                <Field label={t('users.search')} className="flex-1">
+                    {(control) => (
+                        <Input
+                            {...control}
+                            type="search"
+                            name="search"
+                            defaultValue={search}
+                            autoComplete="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            enterKeyHint="search"
+                        />
+                    )}
+                </Field>
+                <Button type="submit" variant="secondary">
+                    <Search aria-hidden />
+                    {t('common.search')}
+                </Button>
+            </SearchForm>
 
             <div className="space-y-3">
                 <p role="status" className="text-sm text-muted-foreground">

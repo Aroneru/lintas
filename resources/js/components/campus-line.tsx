@@ -1,14 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
+import { shortName } from '@/lib/campus';
 import { number } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { CampusStop } from '@/map/types';
 import { map } from '@/routes';
-
-/** "Kampus IPB Dramaga" is Dramaga to everyone who studies there. */
-const shortName = (name: string): string =>
-    name.replace(/^Kampus IPB\s+/, '').replace(/\s*\(.*\)$/, '');
 
 /**
  * All campuses as stops on one line, with the distance between them. How far

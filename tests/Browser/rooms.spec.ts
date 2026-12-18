@@ -1,0 +1,140 @@
+import { expect, test } from './app';
+
+test.describe('as a student', () => {
+    test.use({ person: 'mahasiswa' });
+
+    test('searching keeps the filters and the place on the page', async ({
+        page,
+    }) => {
+        await page.goto('/rooms');
+        const search = page.getByLabel('Cari kode ruang atau gedung');
+        await page.getByText('Saringan lain').click();
+        await page.getByLabel('Jenis ruang').selectOption('Auditorium');
+        await search.fill('sin-');
+        await search.press('Enter');
+
+        await expect(page).toHaveURL(/\?search=sin-&type=auditorium$/);
+        await expect(page.getByRole('status')).toHaveText(/^\d+ ruang$/);
+        await expect(search).toBeFocused();
+        await expect(page.getByLabel('Jenis ruang')).toHaveValue('auditorium');
+
+        await page.getByRole('link', { name: 'Tampilkan semua ruang' }).click();
+        await expect(page).toHaveURL('/rooms');
+        await expect(search).toHaveValue('');
+    });
+
+    test('the map leads to the rooms of a building and back', async ({
+        page,
+    }) => {
+        await page.goto('/map/dramaga');
+        await page.getByRole('link', { name: /^Gedung CCR .*ruang$/ }).click();
+        await page.getByRole('link', { name: /^\d+ ruang$/ }).click();
+        await expect(
+            page.getByText(/^Hanya ruang di Gedung CCR/),
+        ).toBeVisible();
+
+        await page
+            .getByRole('rowheader')
+            .first()
+            .getByRole('link', { name: /Ruang contoh$/ })
+            .click();
+        await expect(page.getByRole('link', { name: 'Ubah' })).toBeHidden();
+        await page.getByRole('link', { name: 'Lihat di peta' }).click();
+        await expect(
+            page.getByRole('heading', { name: /^Gedung CCR/ }),
+        ).toBeVisible();
+    });
+});
+
+test.describe('as a room manager', () => {
+    test.use({ person: 'ruang' });
+
+    test('a room can be added, closed, changed and deleted', async ({
+        page,
+    }) => {
+        await page.goto('/rooms');
+        await page.getByRole('link', { name: 'Tambah ruang' }).click();
+        await expect(
+            page.getByRole('heading', { name: 'Ruang baru' }),
+        ).toBeVisible();
+        await page.getByLabel('Kode ruang').fill('SIN-COBA');
+        await page
+            .getByRole('combobox', { name: 'Gedung' })
+            .selectOption('Graha Widya Wisuda, zona GWW');
+        await page.getByLabel('Lantai').fill('1');
+        await page.getByLabel('Kapasitas').fill('80');
+        await page.getByLabel('proyektor').check();
+        await page.getByLabel('Fasilitas lain').fill('Papan tulis');
+        await page.getByRole('button', { name: 'Simpan' }).click();
+
+        // This start of a code is only for the invented rooms.
+        await expect(
+            page.getByText('Kode yang diawali SIN- hanya untuk ruang contoh.'),
+        ).toBeVisible();
+        await expect(page.getByLabel('Kode ruang')).toBeFocused();
+        await page.getByLabel('Kode ruang').fill('GWW COBA');
+        await page.getByRole('button', { name: 'Simpan' }).click();
+
+        await expect(
+            page.getByRole('heading', { name: 'GWW COBA' }),
+        ).toBeVisible();
+        await expect(page.getByText('Papan tulis, proyektor')).toBeVisible();
+
+        await page
+            .getByRole('button', { name: 'Tutup untuk sementara' })
+            .click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByLabel('Mulai').fill('2031-01-06T07:00');
+        await dialog.getByLabel('Sampai').fill('2031-01-05T17:00');
+        await dialog.getByLabel('Alasan').fill('Pengecatan');
+        await dialog.getByRole('button', { name: 'Tutup ruang' }).click();
+        await expect(
+            dialog.getByText('Waktu selesai harus setelah waktu mulai.'),
+        ).toBeVisible();
+        await dialog.getByLabel('Sampai').fill('2031-01-07T17:00');
+        await dialog.getByRole('button', { name: 'Tutup ruang' }).click();
+        await expect(dialog).toBeHidden();
+        await expect(page.getByText('Pengecatan')).toBeVisible();
+        await page.getByRole('button', { name: /^Buka lagi/ }).click();
+        await expect(page.getByText('Pengecatan')).toBeHidden();
+
+        await page.getByRole('link', { name: 'Ubah' }).click();
+        await page.getByLabel('Kapasitas').fill('90');
+        const questions: string[] = [];
+        page.once('dialog', (dialog) => {
+            questions.push(dialog.message());
+            void dialog.dismiss();
+        });
+        await page.getByRole('link', { name: 'Batal' }).click();
+        await expect(page.getByLabel('Kapasitas')).toHaveValue('90');
+        expect(questions).toHaveLength(1);
+        await page.getByRole('button', { name: 'Simpan' }).click();
+        await expect(page.getByText('90 orang')).toBeVisible();
+
+        await page.getByRole('button', { name: 'Hapus' }).click();
+        await dialog.getByRole('button', { name: 'Hapus ruang' }).click();
+        await expect(page).toHaveURL('/rooms');
+        await expect(page.getByText('Ruang GWW COBA dihapus')).toBeVisible();
+    });
+
+    test.describe('on a phone', () => {
+        test.use({
+            viewport: { width: 360, height: 740 },
+            hasTouch: true,
+            isMobile: true,
+        });
+
+        for (const path of ['/rooms', '/rooms/1', '/rooms/1/edit']) {
+            test(`nothing sticks out of ${path}`, async ({ page }) => {
+                await page.goto(path);
+                await expect(page.getByRole('heading').first()).toBeVisible();
+                const tooWide = await page.evaluate(
+                    () =>
+                        document.documentElement.scrollWidth >
+                        document.documentElement.clientWidth,
+                );
+                expect(tooWide).toBe(false);
+            });
+        }
+    });
+});
