@@ -137,6 +137,13 @@ test.describe('changing the map', () => {
         ).toBeVisible();
 
         await expect(page.getByText('0 titik sejauh ini')).toBeVisible();
+        // A point can also be on a place that is already there.
+        await clickMap(page, 0, 0);
+        await expect(page.getByText('1 titik sejauh ini')).toBeVisible();
+        await page
+            .getByRole('button', { name: 'Hapus titik terakhir' })
+            .click();
+        await expect(page.getByText('0 titik sejauh ini')).toBeVisible();
         await clickMap(page, 120, 60);
         await clickMap(page, 200, 60);
         await clickMap(page, 200, 120);

@@ -369,8 +369,11 @@ export class CampusMap {
             pmIgnore: true,
             title,
         } as L.PolylineOptions).on('click', (event) => {
-            L.DomEvent.stopPropagation(event);
-            this.click(selection);
+            // While someone draws, a click on a shape is a point of the drawing.
+            if (!this.editor) {
+                L.DomEvent.stopPropagation(event);
+                this.click(selection);
+            }
         });
     }
 
