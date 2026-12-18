@@ -12,18 +12,24 @@ use RuntimeException;
 
 /**
  * Loads campuses, zones, buildings and gates from data/seed. Running it again
- * brings in newer files. Whatever people changed in Lintas stays as it is.
+ * brings in newer files. Whatever people changed in Lintas stays as it is, and
+ * what they deleted stays away.
  */
 class LoadPlaces
 {
     public function __construct(private AssignZones $assignZones) {}
 
     /**
-     * @param  bool  $resetShapes  Also replace the shapes that people drew
+     * @param  bool  $resetShapes  Back to OpenStreetMap: also replace the shapes that people
+     *                             corrected, and bring back the places that they deleted
      */
     public function handle(string $folder, bool $resetShapes = false): LoadReport
     {
         return DB::transaction(function () use ($folder, $resetShapes): LoadReport {
+            if ($resetShapes) {
+                DB::table('removed_places')->delete();
+            }
+
             $tables = [
                 'campuses' => $this->campuses($folder, $resetShapes),
                 'zones' => $this->zones($folder, $resetShapes),
@@ -84,7 +90,7 @@ class LoadPlaces
      */
     private function zones(string $folder, bool $resetShapes): array
     {
-        return $this->upsert('zones', ['osm_id'], $this->features("{$folder}/osm/zones.geojson"), [
+        return $this->upsert('zones', ['osm_id'], $this->notRemoved($this->features("{$folder}/osm/zones.geojson")), [
             'campus_id' => "(select id from campuses where code = item->'properties'->>'campus')",
             'osm_id' => "item->'properties'->>'osm_id'",
             'code' => "item->'properties'->>'zone'",
@@ -99,7 +105,7 @@ class LoadPlaces
      */
     private function buildings(string $folder, bool $resetShapes): array
     {
-        return $this->upsert('buildings', ['osm_id'], $this->features("{$folder}/osm/buildings.geojson"), [
+        return $this->upsert('buildings', ['osm_id'], $this->notRemoved($this->features("{$folder}/osm/buildings.geojson")), [
             'campus_id' => "(select id from campuses where code = item->'properties'->>'campus')",
             'osm_id' => "item->'properties'->>'osm_id'",
             'name' => "item->'properties'->>'name'",
@@ -218,5 +224,19 @@ class LoadPlaces
     private function features(string $path): array
     {
         return File::json($path, JSON_THROW_ON_ERROR)['features'];
+    }
+
+    /**
+     * @param  list<array{properties: array<string, mixed>, geometry: array<string, mixed>}>  $features
+     * @return list<array{properties: array<string, mixed>, geometry: array<string, mixed>}>
+     */
+    private function notRemoved(array $features): array
+    {
+        $removed = DB::table('removed_places')->pluck('osm_id')->flip();
+
+        return array_values(array_filter(
+            $features,
+            fn (array $feature): bool => ! $removed->has($feature['properties']['osm_id']),
+        ));
     }
 }

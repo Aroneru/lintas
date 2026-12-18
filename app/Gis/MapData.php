@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Gis;
+
+use App\Gis\Models\Campus;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Shapes for the map. PostGIS writes the GeoJSON itself, with six decimals
+ * (11 cm), so hundreds of buildings don't have to become PHP objects first.
+ */
+class MapData
+{
+    /**
+     * Every campus from west to east, with the straight distance to the next one.
+     *
+     * @return list<array{code: string, name: string, city: string, next_km: float|null}>
+     */
+    public function campuses(): array
+    {
+        return $this->json(<<<'SQL'
+            select json_agg(json_build_object('code', code, 'name', name, 'city', city, 'next_km', next_km) order by sort_order)
+            from (
+                select *, round((ST_Distance(centre, lead(centre) over (order by sort_order)) / 1000)::numeric, 1) as next_km
+                from (select *, ST_Centroid(shape)::geography as centre from campuses) as campuses
+            ) as campuses
+            SQL);
+    }
+
+    /**
+     * @return array{shape: array<string, mixed>, area_m2: int}
+     */
+    public function outline(Campus $campus): array
+    {
+        return $this->json(<<<'SQL'
+            select json_build_object(
+                'shape', ST_AsGeoJSON(shape, 6)::json,
+                'area_m2', round(ST_Area(ST_Transform(shape, 32748)))
+            )
+            from campuses
+            where id = ?
+            SQL, $campus->id);
+    }
+
+    /**
+     * Empty values are left out, because most buildings have neither a name
+     * nor a code.
+     *
+     * @return array{zones: list<array<string, mixed>>, buildings: list<array<string, mixed>>, gates: list<array<string, mixed>>}
+     */
+    public function places(Campus $campus): array
+    {
+        return [
+            'zones' => $this->json(<<<'SQL'
+                select coalesce(json_agg(json_build_object(
+                    'id', id,
+                    'code', code,
+                    'name', name,
+                    'area_m2', round(ST_Area(ST_Transform(shape, 32748))),
+                    'shape_source', shape_source,
+                    'updated_at', updated_at::text,
+                    'shape', ST_AsGeoJSON(shape, 6)::json
+                ) order by code), '[]')
+                from zones
+                where campus_id = ?
+                SQL, $campus->id),
+            'buildings' => $this->json(<<<'SQL'
+                select coalesce(json_agg(json_strip_nulls(json_build_object(
+                    'id', id,
+                    'zone_id', zone_id,
+                    'name', name,
+                    'code', code,
+                    'other_names', other_names,
+                    'levels', levels,
+                    'area_m2', round(ST_Area(ST_Transform(shape, 32748))),
+                    'shape_source', shape_source,
+                    'updated_at', updated_at::text,
+                    'shape', ST_AsGeoJSON(shape, 6)::json
+                )) order by name, code, id), '[]')
+                from buildings
+                where campus_id = ?
+                SQL, $campus->id),
+            'gates' => $this->json(<<<'SQL'
+                select coalesce(json_agg(json_strip_nulls(json_build_object(
+                    'id', id,
+                    'name', name,
+                    'kind', kind,
+                    'position', position,
+                    'location', ST_AsGeoJSON(location, 6)::json->'coordinates'
+                )) order by name, id), '[]')
+                from gates
+                where campus_id = ?
+                SQL, $campus->id),
+        ];
+    }
+
+    /**
+     * Everything that came from OpenStreetMap, including corrections made here,
+     * as one GeoJSON file. Its license (ODbL) asks us to share it alike.
+     */
+    public function export(): string
+    {
+        return DB::scalar(<<<'SQL'
+            select json_build_object(
+                'type', 'FeatureCollection',
+                'license', 'Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/',
+                'attribution', '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright',
+                'features', json_agg(json_build_object(
+                    'type', 'Feature',
+                    'geometry', geometry,
+                    'properties', json_strip_nulls(properties)
+                ) order by campus_order, kind_order, id)
+            )::text
+            from (
+                select sort_order as campus_order, 1 as kind_order, id, ST_AsGeoJSON(shape, 7)::json as geometry,
+                    json_build_object('kind', 'campus', 'campus', code, 'name', name, 'shape_source', shape_source) as properties
+                from campuses
+                union all
+                select campuses.sort_order, 2, zones.id, ST_AsGeoJSON(zones.shape, 7)::json,
+                    json_build_object('kind', 'zone', 'campus', campuses.code, 'code', zones.code, 'name', zones.name,
+                        'osm_id', zones.osm_id, 'shape_source', zones.shape_source)
+                from zones join campuses on campuses.id = zones.campus_id
+                union all
+                select campuses.sort_order, 3, buildings.id, ST_AsGeoJSON(buildings.shape, 7)::json,
+                    json_build_object('kind', 'building', 'campus', campuses.code, 'zone', zones.code, 'name', buildings.name,
+                        'code', buildings.code, 'other_names', buildings.other_names, 'levels', buildings.levels,
+                        'osm_id', buildings.osm_id, 'shape_source', buildings.shape_source)
+                from buildings join campuses on campuses.id = buildings.campus_id left join zones on zones.id = buildings.zone_id
+                union all
+                select campuses.sort_order, 4, gates.id, ST_AsGeoJSON(gates.location, 7)::json,
+                    json_build_object('kind', 'gate', 'campus', campuses.code, 'name', gates.name, 'gate', gates.kind,
+                        'position', gates.position, 'osm_id', gates.osm_id)
+                from gates join campuses on campuses.id = gates.campus_id
+            ) as places
+            SQL);
+    }
+
+    /**
+     * The one JSON value that a query returns, as PHP arrays.
+     */
+    private function json(string $query, int ...$bindings): mixed
+    {
+        return json_decode(DB::scalar($query, $bindings), true, flags: JSON_THROW_ON_ERROR);
+    }
+}

@@ -9,7 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('lintas:seed
-    {--reset-shapes : Also replace shapes that people drew or corrected}
+    {--reset-shapes : Also replace shapes that people corrected, and bring back places they deleted}
     {--no-rooms : Leave out the invented rooms, and remove them if they are there}')]
 #[Description('Load campuses, zones, buildings, gates and invented rooms from data/seed')]
 class LoadSeedData extends Command

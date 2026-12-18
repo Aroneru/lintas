@@ -5,6 +5,7 @@
     "description": "Course scheduling with travel times between campuses. An independent prototype.",
     "require": {
         "php": "^8.4",
+        "ext-intl": "*",
         "clickbar/laravel-magellan": "^2.3",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.45.0",
