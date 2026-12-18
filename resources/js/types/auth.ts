@@ -2,16 +2,20 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
     email_verified_at: string | null;
-    two_factor_enabled?: boolean;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
+};
+
+/** What the current user may do, decided on the server in app/Enums/Role.php. */
+export type Can = {
+    editShapes: boolean;
+    manageRooms: boolean;
+    manageUsers: boolean;
+    viewChangeLog: boolean;
 };
 
 export type Auth = {
     user: User;
+    can: Can;
 };
 
 export type Passkey = {

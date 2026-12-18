@@ -1,9 +1,8 @@
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
-import InputError from '@/components/input-error';
+import { Field } from '@/components/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
 
 type Props = {
@@ -76,27 +75,21 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     }
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
-        >
-            <div className="grid gap-2">
-                <Label htmlFor="passkey-name">{t('passkeys.name')}</Label>
-                <Input
-                    id="passkey-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={t('passkeys.name_example')}
-                    className="mt-1 block w-full border-foreground/20"
-                    autoFocus
-                />
-                <p className="text-xs text-muted-foreground">
-                    {t('passkeys.name_hint')}
-                </p>
-            </div>
-
-            {error && <InputError message={error} />}
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <Field
+                label={t('passkeys.name')}
+                hint={t('passkeys.name_hint')}
+                error={error ?? undefined}
+            >
+                {(control) => (
+                    <Input
+                        {...control}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        autoFocus
+                    />
+                )}
+            </Field>
 
             <div className="flex gap-2">
                 <Button type="submit" disabled={isLoading || !name.trim()}>

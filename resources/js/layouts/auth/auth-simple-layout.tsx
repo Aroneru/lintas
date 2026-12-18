@@ -22,7 +22,7 @@ export default function AuthSimpleLayout({
             <main className="mx-auto w-full max-w-sm flex-1 px-4 py-10 sm:py-16">
                 <h1 className="text-2xl font-semibold">{title}</h1>
                 <p className="mt-1 mb-8 text-muted-foreground">{description}</p>
-                {children}
+                <div className="space-y-6">{children}</div>
             </main>
         </div>
     );

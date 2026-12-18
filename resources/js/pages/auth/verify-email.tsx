@@ -1,11 +1,11 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
+import { StatusMessage } from '@/components/status-message';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
-import { t } from '@/lib/i18n';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
@@ -13,28 +13,23 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title={t('verify.title')} />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {t('verify.sent')}
-                </div>
+                <StatusMessage>{t('verify.sent')}</StatusMessage>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} className="grid">
                 {({ processing }) => (
-                    <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            {t('verify.resend')}
-                        </Button>
-
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
-                        >
-                            {t('nav.logout')}
-                        </TextLink>
-                    </>
+                    <Button type="submit" disabled={processing}>
+                        {processing && <Spinner />}
+                        {t('verify.resend')}
+                    </Button>
                 )}
             </Form>
+
+            <p className="text-center text-sm">
+                <TextLink href={logout()} as="button">
+                    {t('nav.logout')}
+                </TextLink>
+            </p>
         </>
     );
 }

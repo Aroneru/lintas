@@ -1,66 +1,50 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import InputError from '@/components/input-error';
+import { Field, FocusFirstError } from '@/components/field';
+import { StatusMessage } from '@/components/status-message';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/i18n';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
-import { t } from '@/lib/i18n';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
             <Head title={t('forgot.title')} />
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            {status && <StatusMessage>{status}</StatusMessage>}
 
-            <div className="space-y-6">
-                <Form {...email.form()}>
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    {t('login.email')}
-                                </Label>
+            <Form {...email.form()} className="grid gap-6">
+                {({ processing, errors }) => (
+                    <>
+                        <FocusFirstError errors={errors} />
+
+                        <Field label={t('login.email')} error={errors.email}>
+                            {(control) => (
                                 <Input
-                                    id="email"
+                                    {...control}
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    required
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    autoComplete="username"
                                 />
+                            )}
+                        </Field>
 
-                                <InputError message={errors.email} />
-                            </div>
+                        <Button type="submit" disabled={processing}>
+                            {processing && <Spinner />}
+                            {t('forgot.submit')}
+                        </Button>
+                    </>
+                )}
+            </Form>
 
-                            <div className="my-6 flex items-center justify-start">
-                                <Button
-                                    className="w-full"
-                                    disabled={processing}
-                                    data-test="email-password-reset-link-button"
-                                >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    {t('forgot.submit')}
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-
-                <p className="text-center text-sm">
-                    <TextLink href={login()}>{t('forgot.back')}</TextLink>
-                </p>
-            </div>
+            <p className="text-center text-sm">
+                <TextLink href={login()}>{t('forgot.back')}</TextLink>
+            </p>
         </>
     );
 }

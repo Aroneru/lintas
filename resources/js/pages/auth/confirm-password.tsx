@@ -1,20 +1,19 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
 import {
     index as confirmOptions,
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
+import { Field, FocusFirstError } from '@/components/field';
 import PasskeyVerify from '@/components/passkey-verify';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/i18n';
+import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
     return (
-        <>
+        <div>
             <Head title={t('confirm.title')} />
 
             <PasskeyVerify
@@ -27,38 +26,38 @@ export default function ConfirmPassword() {
                 separator={t('confirm.or')}
             />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                className="grid gap-6"
+            >
                 {({ processing, errors }) => (
-                    <div className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">
-                                {t('login.password')}
-                            </Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                placeholder={t('login.password')}
-                                autoComplete="current-password"
-                                autoFocus
-                            />
+                    <>
+                        <FocusFirstError errors={errors} />
 
-                            <InputError message={errors.password} />
-                        </div>
+                        <Field
+                            label={t('login.password')}
+                            error={errors.password}
+                        >
+                            {(control) => (
+                                <PasswordInput
+                                    {...control}
+                                    name="password"
+                                    required
+                                    autoComplete="current-password"
+                                    autoFocus
+                                />
+                            )}
+                        </Field>
 
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                {t('confirm.title')}
-                            </Button>
-                        </div>
-                    </div>
+                        <Button type="submit" disabled={processing}>
+                            {processing && <Spinner />}
+                            {t('confirm.title')}
+                        </Button>
+                    </>
                 )}
             </Form>
-        </>
+        </div>
     );
 }
 

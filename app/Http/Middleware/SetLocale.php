@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetLocale
 {
+    public const DEFAULT = 'id';
+
     /** @var list<string> */
     public const LOCALES = ['id', 'en'];
 

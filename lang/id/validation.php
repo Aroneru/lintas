@@ -163,5 +163,7 @@ return [
         'password' => 'kata sandi',
         'code' => 'kode',
         'recovery_code' => 'kode pemulihan',
+        'roles' => 'peran',
+        'roles.*' => 'peran',
     ],
 ];

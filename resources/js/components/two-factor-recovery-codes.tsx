@@ -1,17 +1,11 @@
 import { Form } from '@inertiajs/react';
-import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { regenerateRecoveryCodes } from '@/routes/two-factor';
+import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/i18n';
+import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
 type Props = {
     recoveryCodesList: string[];
@@ -24,135 +18,75 @@ export default function TwoFactorRecoveryCodes({
     fetchRecoveryCodes,
     errors,
 }: Props) {
-    const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
-    const codesSectionRef = useRef<HTMLDivElement | null>(null);
-    const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
-
-    const toggleCodesVisibility = useCallback(async () => {
-        if (!codesAreVisible && !recoveryCodesList.length) {
-            await fetchRecoveryCodes();
-        }
-
-        setCodesAreVisible(!codesAreVisible);
-
-        if (!codesAreVisible) {
-            setTimeout(() => {
-                codesSectionRef.current?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'nearest',
-                });
-            });
-        }
-    }, [codesAreVisible, recoveryCodesList.length, fetchRecoveryCodes]);
+    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        if (!recoveryCodesList.length) {
+        if (recoveryCodesList.length === 0) {
             void fetchRecoveryCodes();
         }
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
 
-    const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
-
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex gap-3">
-                    <LockKeyhole className="size-4" aria-hidden="true" />
-                    {t('recovery.title')}
-                </CardTitle>
-                <CardDescription>{t('recovery.intro')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between">
-                    <Button
-                        onClick={toggleCodesVisibility}
-                        className="w-fit"
-                        aria-expanded={codesAreVisible}
-                        aria-controls="recovery-codes-section"
-                    >
-                        <RecoveryCodeIconComponent
-                            className="size-4"
-                            aria-hidden="true"
-                        />
-                        {codesAreVisible
-                            ? t('recovery.hide')
-                            : t('recovery.show')}
-                    </Button>
+        <section className="space-y-3">
+            <h4 className="font-medium">{t('recovery.title')}</h4>
+            <p className="text-sm text-muted-foreground">
+                {t('recovery.intro')}
+            </p>
 
-                    {canRegenerateCodes && (
-                        <Form
-                            {...regenerateRecoveryCodes.form()}
-                            options={{ preserveScroll: true }}
-                            onSuccess={fetchRecoveryCodes}
-                        >
-                            {({ processing }) => (
-                                <Button
-                                    variant="secondary"
-                                    type="submit"
-                                    disabled={processing}
-                                    aria-describedby="regenerate-warning"
-                                >
-                                    <RefreshCw /> {t('recovery.regenerate')}
-                                </Button>
-                            )}
-                        </Form>
-                    )}
-                </div>
-                <div
-                    id="recovery-codes-section"
-                    className={`relative overflow-hidden transition-all duration-300 ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
-                    aria-hidden={!codesAreVisible}
+            <div className="flex flex-wrap gap-2">
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setVisible(!visible)}
+                    aria-expanded={visible}
                 >
-                    <div className="mt-3 space-y-3">
-                        {errors?.length ? (
-                            <AlertError errors={errors} />
-                        ) : (
-                            <>
-                                <div
-                                    ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
-                                    role="list"
-                                    aria-label={t('recovery.title')}
-                                >
-                                    {recoveryCodesList.length ? (
-                                        recoveryCodesList.map((code, index) => (
-                                            <div
-                                                key={index}
-                                                role="listitem"
-                                                className="select-text"
-                                            >
-                                                {code}
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div
-                                            className="space-y-2"
-                                            aria-label={t('recovery.loading')}
-                                        >
-                                            {Array.from(
-                                                { length: 8 },
-                                                (_, index) => (
-                                                    <div
-                                                        key={index}
-                                                        className="h-4 animate-pulse rounded bg-muted-foreground/20"
-                                                        aria-hidden="true"
-                                                    />
-                                                ),
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
+                    {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+                    {visible ? t('recovery.hide') : t('recovery.show')}
+                </Button>
 
-                                <div className="text-xs text-muted-foreground select-none">
-                                    <p id="regenerate-warning">
-                                        {t('recovery.note')}
-                                    </p>
-                                </div>
-                            </>
+                {visible && recoveryCodesList.length > 0 && (
+                    <Form
+                        {...regenerateRecoveryCodes.form()}
+                        options={{ preserveScroll: true }}
+                        onSuccess={fetchRecoveryCodes}
+                    >
+                        {({ processing }) => (
+                            <Button
+                                type="submit"
+                                variant="secondary"
+                                disabled={processing}
+                            >
+                                <RefreshCw aria-hidden />
+                                {t('recovery.regenerate')}
+                            </Button>
                         )}
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
+                    </Form>
+                )}
+            </div>
+
+            {visible && errors.length > 0 && <AlertError errors={errors} />}
+
+            {visible &&
+                errors.length === 0 &&
+                (recoveryCodesList.length > 0 ? (
+                    <>
+                        <ul
+                            aria-label={t('recovery.title')}
+                            className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                        >
+                            {recoveryCodesList.map((code) => (
+                                <li key={code}>{code}</li>
+                            ))}
+                        </ul>
+                        <p className="text-sm text-muted-foreground">
+                            {t('recovery.note')}
+                        </p>
+                    </>
+                ) : (
+                    <p className="flex items-center gap-2 text-sm">
+                        <Spinner /> {t('recovery.loading')}
+                    </p>
+                ))}
+        </section>
     );
 }

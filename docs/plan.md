@@ -11,7 +11,7 @@ Background: [campuses](research/01-campuses.md) · [map data](research/02-map-da
 
 ## 1. Decisions
 
-You decided numbers 1 to 3 on 2026-12-18. For the others I use the recommendation until you or IPB say otherwise.
+You decided numbers 1 to 3 on 2026-12-18 and asked IPB about Saturday (number 7). For the others I use the recommendation until you or IPB say otherwise.
 
 | # | Decision | Outcome | Needed for |
 |---|---|---|---|
@@ -21,7 +21,7 @@ You decided numbers 1 to 3 on 2026-12-18. For the others I use the recommendatio
 | 4 | The travel mode that sets the hard limit | The faster of walking and ojol, so nobody needs their own vehicle ([ADR 0004](decisions/0004-travel-time-matrix.md)) | Milestone 2 |
 | 5 | The pilot | Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi | Milestone 3 |
 | 6 | When a two-unit class ends | 09:40, as in PPKU's published schedule, not 09:50. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
-| 7 | Breaks and Saturday | Daily 12:00–13:00, Friday 11:30–13:00, no Saturday, until IPB confirms | Milestone 3 |
+| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Still open: which programs use Saturday, and at what hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
 | 8 | Real room data | Send the template or ask for an export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
 
 Where to host it, and for how much, can wait until Milestone 7.

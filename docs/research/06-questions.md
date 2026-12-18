@@ -10,7 +10,7 @@ These eight answers change the design. The rest can wait until Milestone 3.
 |---|---|---|
 | 1 | Kelas 2 SKS berlangsung pukul 08.00–09.40 atau 08.00–09.50? Apakah sama di semua fakultas dan Sekolah Vokasi? | The time grid. PPKU's published schedule has 09.00–09.50 for one unit and 08.00–09.40 for two |
 | 2 | Pada jam berapa tidak boleh ada kuliah, termasuk istirahat siang dan salat Jumat? | Daily and Friday breaks |
-| 3 | Apakah hari Sabtu dipakai untuk kuliah atau praktikum? Untuk program apa? | Days in the grid |
+| 3 | ~~Apakah hari Sabtu dipakai?~~ **Ya, ada jadwal di hari Sabtu** (konfirmasi IPB, 18 Desember 2026). Masih perlu: untuk program apa, dan dari pukul berapa sampai pukul berapa? | Days in the grid: six. The follow-up decides who can get a Saturday class, and when |
 | 4 | Jika satu kelas diajar beberapa dosen, apakah semua hadir di setiap pertemuan atau bergantian per minggu? | Whether team teaching blocks every lecturer every week |
 | 5 | Berapa jeda minimum yang dianggap wajar untuk pindah kampus, dan dengan kendaraan apa? | Which travel mode sets the hard limit |
 | 6 | Bolehkah kami mendapat ekspor resmi data ruang (kode, gedung, lantai, kapasitas, jenis)? Siapa pengelolanya? | Real room data instead of synthetic rooms |

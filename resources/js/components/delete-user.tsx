@@ -1,8 +1,7 @@
 import { Form } from '@inertiajs/react';
-import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import { Field, FocusFirstError } from '@/components/field';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,105 +13,75 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
 
 export default function DeleteUser() {
-    const passwordInput = useRef<HTMLInputElement>(null);
-
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <Heading
                 variant="small"
                 title={t('delete_account.title')}
                 description={t('delete_account.intro')}
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">{t('delete_account.warning')}</p>
-                    <p className="text-sm">
-                        {t('delete_account.warning_text')}
-                    </p>
-                </div>
 
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button
-                            variant="destructive"
-                            data-test="delete-user-button"
-                        >
-                            {t('delete_account.title')}
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogTitle>
-                            {t('delete_account.question')}
-                        </DialogTitle>
-                        <DialogDescription>
-                            {t('delete_account.details')}
-                        </DialogDescription>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="destructive">
+                        {t('delete_account.title')}
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogTitle>{t('delete_account.question')}</DialogTitle>
+                    <DialogDescription>
+                        {t('delete_account.details')}
+                    </DialogDescription>
 
-                        <Form
-                            {...ProfileController.destroy.form()}
-                            options={{
-                                preserveScroll: true,
-                            }}
-                            onError={() => passwordInput.current?.focus()}
-                            resetOnSuccess
-                            className="space-y-6"
-                        >
-                            {({ resetAndClearErrors, processing, errors }) => (
-                                <>
-                                    <div className="grid gap-2">
-                                        <Label
-                                            htmlFor="password"
-                                            className="sr-only"
-                                        >
-                                            {t('login.password')}
-                                        </Label>
+                    <Form
+                        {...ProfileController.destroy.form()}
+                        options={{ preserveScroll: true }}
+                        resetOnSuccess
+                        className="grid gap-6"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <FocusFirstError errors={errors} />
 
+                                <Field
+                                    label={t('login.password')}
+                                    error={errors.password}
+                                >
+                                    {(control) => (
                                         <PasswordInput
-                                            id="password"
+                                            {...control}
                                             name="password"
-                                            ref={passwordInput}
-                                            placeholder={t('login.password')}
+                                            required
                                             autoComplete="current-password"
                                         />
+                                    )}
+                                </Field>
 
-                                        <InputError message={errors.password} />
-                                    </div>
-
-                                    <DialogFooter className="gap-2">
-                                        <DialogClose asChild>
-                                            <Button
-                                                variant="secondary"
-                                                onClick={() =>
-                                                    resetAndClearErrors()
-                                                }
-                                            >
-                                                {t('common.cancel')}
-                                            </Button>
-                                        </DialogClose>
-
+                                <DialogFooter>
+                                    <DialogClose asChild>
                                         <Button
-                                            variant="destructive"
-                                            disabled={processing}
-                                            asChild
+                                            type="button"
+                                            variant="secondary"
                                         >
-                                            <button
-                                                type="submit"
-                                                data-test="confirm-delete-user-button"
-                                            >
-                                                {t('delete_account.title')}
-                                            </button>
+                                            {t('common.cancel')}
                                         </Button>
-                                    </DialogFooter>
-                                </>
-                            )}
-                        </Form>
-                    </DialogContent>
-                </Dialog>
-            </div>
+                                    </DialogClose>
+                                    <Button
+                                        type="submit"
+                                        variant="destructive"
+                                        disabled={processing}
+                                    >
+                                        {t('delete_account.title')}
+                                    </Button>
+                                </DialogFooter>
+                            </>
+                        )}
+                    </Form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

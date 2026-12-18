@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Actions\KeepOneSuperAdmin;
+use App\ChangeLog\ChangeLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -38,7 +40,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('profile.updated')]);
 
         return to_route('profile.edit');
     }
@@ -46,13 +48,14 @@ class ProfileController extends Controller
     /**
      * Delete the user's profile.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    public function destroy(ProfileDeleteRequest $request, KeepOneSuperAdmin $superAdmins): RedirectResponse
     {
-        $user = $request->user();
+        // A fresh copy, because logging out still saves the loaded account.
+        $user = $request->user()->fresh();
+
+        $superAdmins->handle('password', fn () => ChangeLog::record($user, fn () => $user->delete()));
 
         Auth::logout();
-
-        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

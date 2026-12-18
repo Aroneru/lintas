@@ -2,9 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureModels();
+        $this->configureEmails();
     }
 
     /**
@@ -46,5 +56,49 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Short names in the database instead of class names, and errors instead
+     * of silent mistakes while developing.
+     */
+    protected function configureModels(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+        ]);
+
+        Model::shouldBeStrict(! app()->isProduction());
+    }
+
+    /**
+     * Emails in the person's own language, with the same layout.
+     */
+    protected function configureEmails(): void
+    {
+        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)
+            ->subject(__('mail.reset.subject'))
+            ->markdown('mail.action', [
+                'intro' => __('mail.reset.intro'),
+                'button' => __('mail.reset.button'),
+                'url' => route('password.reset', ['token' => $token, 'email' => $user->email]),
+                'outro' => __('mail.reset.outro', ['minutes' => config('auth.passwords.users.expire')]),
+            ]));
+
+        VerifyEmail::toMailUsing(fn (User $user, string $url): MailMessage => (new MailMessage)
+            ->subject(__('mail.verify.subject'))
+            ->markdown('mail.action', [
+                'intro' => __('mail.verify.intro'),
+                'button' => __('mail.verify.button'),
+                'url' => $url,
+                'outro' => __('mail.verify.outro'),
+            ]));
+
+        // The link was only sent to this address, so using it proves the address too.
+        Event::listen(function (PasswordReset $event): void {
+            if ($event->user instanceof User && ! $event->user->hasVerifiedEmail()) {
+                $event->user->markEmailAsVerified();
+            }
+        });
     }
 }

@@ -1,33 +1,23 @@
 import { Form, Head } from '@inertiajs/react';
-import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import { Field, FocusFirstError } from '@/components/field';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
+import { edit } from '@/routes/security';
 
-// oxfmt-ignore
-type Props = {
-    passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
+type Props = ManagePasskeysProps &
+    ManageTwoFactorProps & { passwordRules: string };
 
 export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
-
     return (
         <>
             <Head title={t('settings.security')} />
-
-            <h1 className="sr-only">{t('settings.security')}</h1>
 
             <div className="space-y-6">
                 <Heading
@@ -38,90 +28,70 @@ export default function Security(props: Props) {
 
                 <Form
                     {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
+                    options={{ preserveScroll: true }}
                     resetOnError={[
                         'password',
                         'password_confirmation',
                         'current_password',
                     ]}
                     resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
+                    className="grid gap-6"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    {t('security.current')}
-                                </Label>
+                            <FocusFirstError errors={errors} />
 
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder={t('security.current')}
-                                />
+                            <Field
+                                label={t('security.current')}
+                                error={errors.current_password}
+                            >
+                                {(control) => (
+                                    <PasswordInput
+                                        {...control}
+                                        name="current_password"
+                                        required
+                                        autoComplete="current-password"
+                                    />
+                                )}
+                            </Field>
 
-                                <InputError message={errors.current_password} />
-                            </div>
+                            <Field
+                                label={t('security.new')}
+                                error={errors.password}
+                            >
+                                {(control) => (
+                                    <PasswordInput
+                                        {...control}
+                                        name="password"
+                                        required
+                                        autoComplete="new-password"
+                                        passwordrules={props.passwordRules}
+                                    />
+                                )}
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {t('security.new')}
-                                </Label>
+                            <Field
+                                label={t('security.repeat')}
+                                error={errors.password_confirmation}
+                            >
+                                {(control) => (
+                                    <PasswordInput
+                                        {...control}
+                                        name="password_confirmation"
+                                        required
+                                        autoComplete="new-password"
+                                        passwordrules={props.passwordRules}
+                                    />
+                                )}
+                            </Field>
 
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={t('security.new')}
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    {t('security.repeat')}
-                                </Label>
-
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={t('security.repeat')}
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    {t('common.save')}
-                                </Button>
-                            </div>
+                            <Button
+                                type="submit"
+                                disabled={processing}
+                                className="justify-self-start"
+                            >
+                                {t('security.password_title')}
+                            </Button>
                         </>
                     )}
                 </Form>
@@ -142,10 +112,5 @@ export default function Security(props: Props) {
 }
 
 Security.layout = () => ({
-    breadcrumbs: [
-        {
-            title: t('settings.security'),
-            href: edit(),
-        },
-    ],
+    breadcrumbs: [{ title: t('settings.security'), href: edit() }],
 });
