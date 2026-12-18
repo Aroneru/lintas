@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
 
 class MapController extends Controller
 {
@@ -19,6 +20,7 @@ class MapController extends Controller
         }
 
         $locale = app()->getLocale();
+        $outline = $map->outline($campus);
 
         return Inertia::render('map/index', [
             'campuses' => Inertia::once(fn (): array => $map->campuses()),
@@ -28,12 +30,15 @@ class MapController extends Controller
                 'main_units' => $campus->main_units[$locale],
                 'current_use' => $campus->current_use[$locale],
                 'updated_at' => $campus->updated_at->toDateTimeString(),
-                ...$map->outline($campus),
+                'shape' => $outline->shape,
+                'area_m2' => $outline->area_m2,
             ],
-            'places' => Inertia::defer(fn (): array => [
-                ...$map->places($campus),
-                'rooms' => $this->roomsPerBuilding($campus),
-            ]),
+            'places' => Inertia::defer(function () use ($map, $campus): stdClass {
+                $places = $map->places($campus);
+                $places->rooms = (object) $this->roomsPerBuilding($campus);
+
+                return $places;
+            }),
         ]);
     }
 

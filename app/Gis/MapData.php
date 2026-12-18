@@ -4,17 +4,22 @@ namespace App\Gis;
 
 use App\Gis\Models\Campus;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Shapes for the map. PostGIS writes the GeoJSON itself, with six decimals
- * (11 cm), so hundreds of buildings don't have to become PHP objects first.
+ * (11 cm), so hundreds of buildings don't have to become models first.
+ *
+ * Shapes are plain objects, never arrays. Inertia looks inside every array for
+ * values that load later, and with tens of thousands of coordinates that made
+ * the page wait for seconds.
  */
 class MapData
 {
     /**
      * Every campus from west to east, with the straight distance to the next one.
      *
-     * @return list<array{code: string, name: string, city: string, next_km: float|null}>
+     * @return list<object{code: string, name: string, city: string, next_km: float|null}&stdClass>
      */
     public function campuses(): array
     {
@@ -28,9 +33,9 @@ class MapData
     }
 
     /**
-     * @return array{shape: array<string, mixed>, area_m2: int}
+     * @return object{shape: stdClass, area_m2: int}&stdClass
      */
-    public function outline(Campus $campus): array
+    public function outline(Campus $campus): stdClass
     {
         return $this->json(<<<'SQL'
             select json_build_object(
@@ -46,11 +51,11 @@ class MapData
      * Empty values are left out, because most buildings have neither a name
      * nor a code.
      *
-     * @return array{zones: list<array<string, mixed>>, buildings: list<array<string, mixed>>, gates: list<array<string, mixed>>}
+     * @return object{zones: list<stdClass>, buildings: list<stdClass>, gates: list<stdClass>}&stdClass
      */
-    public function places(Campus $campus): array
+    public function places(Campus $campus): stdClass
     {
-        return [
+        return (object) [
             'zones' => $this->json(<<<'SQL'
                 select coalesce(json_agg(json_build_object(
                     'id', id,
@@ -136,10 +141,10 @@ class MapData
     }
 
     /**
-     * The one JSON value that a query returns, as PHP arrays.
+     * The one JSON value that a query returns.
      */
     private function json(string $query, int ...$bindings): mixed
     {
-        return json_decode(DB::scalar($query, $bindings), true, flags: JSON_THROW_ON_ERROR);
+        return json_decode(DB::scalar($query, $bindings), flags: JSON_THROW_ON_ERROR);
     }
 }

@@ -1,0 +1,301 @@
+import L from 'leaflet';
+import {
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vite-plus/test';
+import { CampusMap } from '@/map/campus-map';
+import type { Building, Campus, Places, Shape, Zone } from '@/map/types';
+import { pretendToDraw } from '@/test/canvas';
+
+const square = (west: number, south: number, size = 0.001): Shape => ({
+    type: 'Polygon',
+    coordinates: [
+        [
+            [west, south],
+            [west + size, south],
+            [west + size, south + size],
+            [west, south + size],
+            [west, south],
+        ],
+    ],
+});
+
+const campus = {
+    code: 'contoh',
+    shape: square(106.8, -6.6, 0.01),
+} as Campus;
+
+const places: Places = {
+    zones: [
+        {
+            id: 1,
+            code: 'A',
+            name: 'Zona A',
+            shape: square(106.801, -6.599, 0.004),
+            shape_source: 'osm',
+        } as Zone,
+    ],
+    buildings: [
+        {
+            id: 2,
+            name: '<img src=x onerror=alert(1)>',
+            shape: square(106.802, -6.598),
+        } as Building,
+        { id: 3, shape: square(106.807, -6.592) } as Building,
+    ],
+    gates: [
+        { id: 4, kind: 'gate', position: 'boundary', location: [106.8, -6.6] },
+    ],
+    rooms: { 2: 5 },
+};
+
+const tiles = {
+    url: 'https://tiles.example.test/{z}/{x}/{y}.png',
+    attribution: '© Penyedia Contoh',
+    max_zoom: 19,
+};
+
+let element: HTMLElement;
+const onSelect = vi.fn();
+const onTilesFailed = vi.fn();
+
+const open = (options = {}): CampusMap => {
+    const map = new CampusMap(element, {
+        tiles,
+        onSelect,
+        onTilesFailed,
+        ...options,
+    });
+    map.showCampus(campus);
+    map.showPlaces(places);
+
+    return map;
+};
+
+/** The Leaflet map inside, to play the part of a mouse. */
+const leaflet = (map: CampusMap): L.Map => (map as never as { map: L.Map }).map;
+
+const shapesOn = (map: CampusMap): number => {
+    let count = 0;
+    leaflet(map).eachLayer((layer) => {
+        count += layer instanceof L.Polygon ? 1 : 0;
+    });
+
+    return count;
+};
+
+const clickOn = (map: CampusMap, title: string): void => {
+    leaflet(map).eachLayer((layer) => {
+        if ((layer.options as { title?: string }).title === title) {
+            layer.fire('click', {
+                originalEvent: new MouseEvent('click'),
+                latlng: L.latLng(-6.6, 106.8),
+            });
+        }
+    });
+};
+
+beforeAll(pretendToDraw);
+
+beforeEach(() => {
+    document.body.replaceChildren();
+    element = document.body.appendChild(document.createElement('div'));
+    onSelect.mockReset();
+    onTilesFailed.mockReset();
+});
+
+describe('CampusMap', () => {
+    it('always names OpenStreetMap, also with tiles from someone else', () => {
+        open();
+        const credit = element.querySelector('.leaflet-control-attribution');
+
+        expect(credit).toHaveTextContent('Penyedia Contoh');
+        expect(
+            credit?.querySelector(
+                '[href="https://www.openstreetmap.org/copyright"]',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('names OpenStreetMap only once with its own tiles', () => {
+        open({
+            tiles: {
+                ...tiles,
+                attribution:
+                    '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            },
+        });
+
+        expect(
+            element.querySelectorAll(
+                '[href="https://www.openstreetmap.org/copyright"]',
+            ),
+        ).toHaveLength(1);
+    });
+
+    it('says when the background fails, and keeps the shapes', () => {
+        const map = open();
+        const before = shapesOn(map);
+        const images = element.querySelectorAll('.leaflet-tile-pane img');
+        expect(images.length).toBeGreaterThan(0);
+
+        images.forEach((image) => image.dispatchEvent(new Event('error')));
+
+        expect(onTilesFailed).toHaveBeenLastCalledWith(true);
+        expect(shapesOn(map)).toBe(before);
+        expect(before).toBe(4);
+    });
+
+    it('stays quiet when only some tiles are missing', () => {
+        open();
+        element
+            .querySelectorAll('.leaflet-tile-pane img')
+            .forEach((image, index) =>
+                image.dispatchEvent(new Event(index === 0 ? 'load' : 'error')),
+            );
+
+        expect(onTilesFailed).toHaveBeenLastCalledWith(false);
+    });
+
+    it('tells which place was clicked, or that nothing was', () => {
+        const map = open();
+
+        clickOn(map, 'Zona A');
+        expect(onSelect).toHaveBeenLastCalledWith({ type: 'zone', id: 1 });
+
+        leaflet(map).fire('click', { latlng: L.latLng(0, 0) });
+        expect(onSelect).toHaveBeenLastCalledWith(null);
+    });
+
+    it('moves to a place from the list, but not to one that was clicked', () => {
+        const map = open();
+        leaflet(map).setZoom(13, { animate: false });
+        const move = vi.spyOn(leaflet(map), 'fitBounds');
+
+        clickOn(map, 'Zona A');
+        map.select({ type: 'zone', id: 1 });
+        expect(move).not.toHaveBeenCalled();
+
+        map.select({ type: 'building', id: 3 });
+        expect(move).toHaveBeenCalledOnce();
+
+        // The same place again, for example because the data was refreshed.
+        map.select({ type: 'building', id: 3 });
+        expect(move).toHaveBeenCalledOnce();
+    });
+
+    it('never reads a name as HTML', () => {
+        const map = open();
+        leaflet(map).eachLayer((layer) => {
+            if (
+                (layer.options as { title?: string }).title?.startsWith('<img')
+            ) {
+                layer.fire(
+                    'mouseover',
+                    { latlng: L.latLng(-6.598, 106.802) },
+                    true,
+                );
+            }
+        });
+
+        const tooltip = element.querySelector('.leaflet-tooltip');
+        expect(tooltip).toHaveTextContent('<img src=x onerror=alert(1)>');
+        expect(tooltip?.querySelector('img')).toBeNull();
+    });
+
+    it('shows codes of zones on the map, and leaves out an undivided campus', () => {
+        const map = open();
+        expect(element.querySelector('.map-label')).toHaveTextContent('A');
+
+        map.showPlaces({
+            ...places,
+            zones: [
+                { ...places.zones[0], code: 'KAMPUS', shape_source: 'campus' },
+            ],
+        });
+        expect(element.querySelector('.map-label')).toBeNull();
+    });
+});
+
+describe('editing an outline', () => {
+    const handlers = () => ({
+        onShape: vi.fn(),
+        onDrawing: vi.fn(),
+        onCrossing: vi.fn(),
+        onFailed: vi.fn(),
+    });
+
+    const corners = () =>
+        element.querySelectorAll<HTMLElement>(
+            '.marker-icon:not(.marker-icon-middle)',
+        );
+
+    it('shows the points, and takes them away again without a change', async () => {
+        const map = open();
+        const before = shapesOn(map);
+        const events = handlers();
+
+        map.edit(places.buildings[1].shape, events);
+        await vi.waitFor(() => expect(corners()).toHaveLength(4));
+        expect(shapesOn(map)).toBe(before + 1);
+
+        map.stopEditing();
+        expect(corners()).toHaveLength(0);
+        expect(shapesOn(map)).toBe(before);
+        expect(events.onShape).not.toHaveBeenCalled();
+    });
+
+    it('selects nothing while someone is editing', async () => {
+        const map = open();
+        map.edit(places.buildings[1].shape, handlers());
+
+        clickOn(map, 'Zona A');
+        expect(onSelect).not.toHaveBeenCalled();
+
+        map.stopEditing();
+        clickOn(map, 'Zona A');
+        expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    it('reports the outline after a point is removed', async () => {
+        const map = open();
+        const events = handlers();
+        map.edit(places.buildings[1].shape, events);
+        await vi.waitFor(() => expect(corners()).toHaveLength(4));
+
+        corners()[0].dispatchEvent(
+            new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+        );
+
+        await vi.waitFor(() => expect(events.onShape).toHaveBeenCalled());
+        const [shape] = events.onShape.mock.lastCall as [Shape];
+        expect(shape.type).toBe('Polygon');
+        expect(shape.coordinates[0]).toHaveLength(4);
+    });
+
+    it('shows an outline that was typed instead of drawn', async () => {
+        const map = open();
+        const editor = map.edit(null, handlers());
+        await vi.waitFor(() =>
+            expect(element).toHaveClass('geoman-draw-cursor'),
+        );
+
+        editor.replace(square(106.805, -6.595));
+        expect(corners()).toHaveLength(4);
+    });
+
+    it('does nothing if the person already left when the tools arrive', async () => {
+        const map = open();
+        const events = handlers();
+        map.edit(null, events);
+        map.stopEditing();
+        await import('@geoman-io/leaflet-geoman-free');
+        await Promise.resolve();
+
+        expect(events.onDrawing).not.toHaveBeenCalled();
+    });
+});

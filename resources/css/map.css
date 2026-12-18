@@ -1,0 +1,176 @@
+/*
+ * The map in our own colors. Loaded together with Leaflet, only on pages with
+ * a map. The shapes are drawn on a canvas, which reads these variables.
+ */
+:root {
+    --map-campus: #0b4636;
+    --map-zone: #0f5c47;
+    --map-building: #4c5f62;
+    --map-building-fill: #7c8f91;
+    --map-rooms: #0b4636;
+    --map-rooms-fill: #0f5c47;
+    --map-selected: #1a1500;
+    --map-selected-fill: #ffc933;
+    --map-gate: #15272a;
+    --map-gate-fill: #ffffff;
+    --map-problem: #b3261e;
+}
+
+.dark {
+    --map-campus: #b5ecd7;
+    --map-zone: #63cba6;
+    --map-building: #a2b5b6;
+    --map-building-fill: #647d80;
+    --map-rooms: #b5ecd7;
+    --map-rooms-fill: #63cba6;
+    --map-selected: #fff4cf;
+    --map-selected-fill: #ffc933;
+    --map-gate: #e7efed;
+    --map-gate-fill: #0e1a1d;
+    --map-problem: #f2857a;
+}
+
+.leaflet-container {
+    font: inherit;
+    background: var(--muted);
+}
+
+/* The whole container shows focus, so the ring has to be on the inside. */
+.leaflet-container:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+}
+
+/* OpenStreetMap has no dark tiles. This turns the light ones around. */
+.dark .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.9);
+}
+
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+    overflow: hidden;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover,
+.leaflet-bar a.leaflet-disabled {
+    border-color: var(--border);
+    background: var(--background);
+    color: var(--foreground);
+}
+
+.leaflet-bar a:hover {
+    background: var(--accent);
+}
+
+.leaflet-bar a.leaflet-disabled {
+    color: var(--muted-foreground);
+}
+
+.leaflet-bar a:focus-visible {
+    outline-offset: -3px;
+}
+
+@media (pointer: coarse) {
+    .leaflet-touch .leaflet-bar a {
+        width: 44px;
+        height: 44px;
+        line-height: 44px;
+    }
+}
+
+.leaflet-container .leaflet-control-attribution,
+.leaflet-container .leaflet-control-scale-line {
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    color: var(--foreground);
+    text-shadow: none;
+}
+
+.leaflet-container .leaflet-control-scale-line {
+    border-color: var(--foreground);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.leaflet-tooltip {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--popover);
+    box-shadow: none;
+    color: var(--popover-foreground);
+    font-size: 0.875rem;
+}
+
+.leaflet-tooltip::before {
+    display: none;
+}
+
+/* Codes of zones. Far away they would cover each other. */
+.map-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+}
+
+.map-far .map-label {
+    display: none;
+}
+
+/* Points of an outline that someone is changing. */
+.marker-icon {
+    width: 14px !important;
+    height: 14px !important;
+    margin: -7px 0 0 -7px !important;
+    border: 2px solid var(--map-selected);
+    border-radius: 50%;
+    background: var(--map-gate-fill);
+}
+
+.marker-icon-middle {
+    width: 10px !important;
+    height: 10px !important;
+    margin: -5px 0 0 -5px !important;
+    opacity: 0.75;
+}
+
+@media (pointer: coarse) {
+    .marker-icon {
+        width: 26px !important;
+        height: 26px !important;
+        margin: -13px 0 0 -13px !important;
+    }
+
+    .marker-icon-middle {
+        width: 18px !important;
+        height: 18px !important;
+        margin: -9px 0 0 -9px !important;
+    }
+}
+
+.cursor-marker {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cursor-marker.visible {
+    opacity: 1;
+}
+
+.geoman-draw-cursor,
+.geoman-draw-cursor .leaflet-interactive {
+    cursor: crosshair;
+}
+
+/* Where an outline crosses itself. */
+.map-problem {
+    border: 3px solid var(--map-problem);
+    border-radius: 50%;
+}

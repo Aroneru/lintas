@@ -2,6 +2,7 @@
 
 use App\Academic\Models\Room;
 use App\Enums\Role;
+use App\Gis\MapData;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Gate;
@@ -66,6 +67,15 @@ it('sends the places after the page, with only what the map needs', function () 
             ->missing('places.buildings.1.name')
             ->where('places.gates.0.location', [106.8, -6.6])
             ->where('places.rooms', [$building->id => 2])));
+});
+
+it('never hands shapes to Inertia as arrays, which made the map seconds slower', function () {
+    Building::factory()->for($this->campus)->create();
+    $map = app(MapData::class);
+
+    expect($map->outline($this->campus)->shape)->toBeInstanceOf(stdClass::class)
+        ->and($map->places($this->campus))->toBeInstanceOf(stdClass::class)
+        ->and($map->places($this->campus)->buildings[0]->shape)->toBeInstanceOf(stdClass::class);
 });
 
 it('measures the distance between campuses in a straight line', function () {
