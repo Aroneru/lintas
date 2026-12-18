@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Gis\Models;
+
+use App\ChangeLog\Recorded;
+use App\Gis\Enums\ShapeSource;
+use Clickbar\Magellan\Data\Geometries\MultiPolygon;
+use Database\Factories\ZoneFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A part of a campus that counts as one place for travel times.
+ *
+ * @property int $id
+ * @property int $campus_id
+ * @property string $code
+ * @property string $name
+ * @property string|null $osm_id
+ * @property MultiPolygon $shape
+ * @property ShapeSource $shape_source
+ * @property bool $details_edited
+ * @property Carbon $updated_at
+ * @property-read Campus $campus
+ */
+#[UseFactory(ZoneFactory::class)]
+class Zone extends Model implements Recorded
+{
+    /** @use HasFactory<ZoneFactory> */
+    use HasFactory, HasShape;
+
+    /** The zone of a campus that isn't divided. */
+    public const WHOLE_CAMPUS = 'KAMPUS';
+
+    protected $guarded = [];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'shape' => MultiPolygon::class,
+            'shape_source' => ShapeSource::class,
+            'details_edited' => 'boolean',
+        ];
+    }
+
+    /** @return BelongsTo<Campus, $this> */
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
+    }
+
+    /** @return HasMany<Building, $this> */
+    public function buildings(): HasMany
+    {
+        return $this->hasMany(Building::class);
+    }
+
+    public function recordedValues(): array
+    {
+        return ['code' => $this->code, 'name' => $this->name, ...$this->recordedShape()];
+    }
+
+    public function recordedName(): string
+    {
+        return "{$this->code} {$this->name}";
+    }
+}

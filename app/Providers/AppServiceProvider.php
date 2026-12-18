@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Gis\Models\Building;
+use App\Gis\Models\Campus;
+use App\Gis\Models\Gate;
+use App\Gis\Models\Zone;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\PasswordReset;
@@ -66,6 +70,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::enforceMorphMap([
             'user' => User::class,
+            'campus' => Campus::class,
+            'zone' => Zone::class,
+            'building' => Building::class,
+            'gate' => Gate::class,
         ]);
 
         Model::shouldBeStrict(! app()->isProduction());
