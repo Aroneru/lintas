@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# Lintas as it runs on a server: Laravel Octane with FrankenPHP. Also used to
-# measure speed, because the development server is much slower than this.
+# Lintas as it runs on a server: the app (Laravel Octane with FrankenPHP), and a
+# small Node program that draws the first view of pages. Also used to measure
+# speed, because the development server is much slower than this.
 #
 #   docker compose --profile app up -d --build --wait
 
@@ -25,11 +26,22 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN composer dump-autoload --no-dev --optimize \
     && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/ \
-    && npm run build \
+    && npm run build:ssr \
+    && node docker/app/compress.mjs \
     && rm -rf node_modules
 
-# --- What runs on the server --------------------------------------------
-FROM base
+# --- Draws the first view of pages, see docs/decisions/0011 -------------
+FROM node:24-trixie-slim AS ssr
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/package.json ./
+COPY --from=build /app/bootstrap/ssr bootstrap/ssr
+USER node
+EXPOSE 13714
+CMD ["node", "bootstrap/ssr/app.js"]
+
+# --- The app ------------------------------------------------------------
+FROM base AS app
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/app/php.ini "$PHP_INI_DIR/conf.d/99-lintas.ini"
 COPY --from=build /app /app

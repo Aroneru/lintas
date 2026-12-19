@@ -9,9 +9,11 @@ import type { Selection, Tiles } from '@/map/types';
 
 const loadMap = () => import('@/map/campus-map');
 
-// Leaflet downloads after the code of the page, so it doesn't hold up the list
-// of places, but already while React draws that list. MapView handles failures.
-void loadMap().catch(() => {});
+// Already while React is busy with the page. MapView handles failures. The
+// server draws the rest of the page, Leaflet only works in a browser.
+if (!import.meta.env.SSR) {
+    void loadMap().catch(() => {});
+}
 
 /** The place on the page where the map goes. */
 export function MapView({

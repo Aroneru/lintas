@@ -2,9 +2,9 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from './app';
 
 /**
- * On a server the app stays in memory between requests (Laravel Octane), so
- * nothing of one person may show up for the next one. That only means
- * something against the app in Docker:
+ * On a server the app stays in memory between requests (Laravel Octane), and so
+ * does the program that draws pages. Nothing of one person may show up for the
+ * next one. That only means something against the app in Docker:
  *
  *   BASE_URL=http://127.0.0.1:8080 npx playwright test isolation
  */
@@ -60,11 +60,17 @@ test.describe('people never see something of each other', () => {
             async () => {
                 const page = await read(englishPage.request, '/login');
                 expect(page).toContain('<html lang="en"');
+                expect(page).toContain('Log in to your account');
             },
             // Pages for guests, also when something is wrong.
-            ...['/login', '/', '/tidak-ada'].map((path) => async () => {
+            ...[
+                ['/login', 'Masuk ke akun Anda'],
+                ['/', 'Jadwal kuliah yang sempat dijalani'],
+                ['/tidak-ada', 'Halaman ini tidak ada'],
+            ].map(([path, drawn]) => async () => {
                 const page = await read(guest, path);
                 expect(page).toContain('<html lang="id"');
+                expect(page).toContain(drawn);
                 expect(page).not.toContain('@example.test');
                 expect(page).not.toContain('"manageUsers":true');
             }),

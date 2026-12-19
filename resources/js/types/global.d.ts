@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
 import type { FlashToast } from '@/types/ui';
 
@@ -12,6 +13,7 @@ declare module '@inertiajs/core' {
         flashDataType: { toast?: FlashToast };
         sharedPageProps: {
             name: string;
+            locale: Locale;
             auth: Auth;
             menuNarrow: boolean;
             [key: string]: unknown;

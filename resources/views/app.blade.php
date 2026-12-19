@@ -42,7 +42,8 @@
         @fonts
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/i18n/'.app()->getLocale().'.ts', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{-- Also what a page only asks for later, so the browser can download everything at once --}}
+        @vite(['resources/css/app.css', 'resources/js/i18n/'.app()->getLocale().'.ts', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx", ...$extraScripts ?? []])
         <x-inertia::head>
             <title>{{ config('app.name') }}</title>
         </x-inertia::head>

@@ -34,7 +34,11 @@ it('shows a page when an address does not exist', function () {
 it('uses the language of the reader', function () {
     $this->actingAs(User::factory()->create(['locale' => 'en']));
 
-    $this->get('/not-there')->assertNotFound()->assertSee('<html lang="en"', false);
+    // The server needs to know it too, to draw the page.
+    $this->get('/not-there')
+        ->assertNotFound()
+        ->assertSee('<html lang="en"', false)
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('locale', 'en'));
     // Laravel looks up the room before most of our own code runs.
     $this->get('/rooms/999999')
         ->assertNotFound()

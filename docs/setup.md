@@ -65,10 +65,11 @@ This builds an image with the code and starts it at <http://localhost:8080>. The
 
 - Laravel Octane with FrankenPHP keeps the app in memory between requests, which makes it much faster ([why only in Docker](decisions/0009-queue-and-octane.md)).
 - It runs as in production, so errors show a friendly page without details. Read the details with `docker compose --profile app logs app`. Emails appear there too.
-- A second container deletes old change log entries every day, and room files that nobody saved every hour.
+- A second container draws the first view of every page, so people see it before the scripts have arrived ([why](decisions/0011-server-draws-first-view.md)).
+- A third container deletes old change log entries every day, and room files that nobody saved every hour.
 - Changed code only counts after you run the command again.
 
-It uses the settings in your `.env` and the same database as `composer dev`. Stop it with `docker compose --profile app stop app scheduler`.
+It uses the settings in your `.env` and the same database as `composer dev`. Stop it with `docker compose --profile app stop app ssr scheduler`.
 
 This isn't ready for the internet yet. HTTPS, backups, email and a server near Indonesia belong to Milestone 7.
 
@@ -78,12 +79,22 @@ This isn't ready for the internet yet. HTTPS, backups, email and a server near I
 |---|---|---|
 | `composer check` | Style (Pint, Oxfmt), common mistakes (Oxlint), types (Larastan, TypeScript), tests of the server (Pest) and of the pages (Vitest) | The database |
 | `npm run size` | No page without the map loads more than 200 KB of compressed JavaScript | `npm run build` |
-| `npm run test:browser` | The map, forms, keyboard and small screens in a real Chrome (Playwright) | `npm run build` and the database |
+| `npm run test:browser` | The map, forms, keyboard and small screens in a real Chrome (Playwright) | `npm run build:ssr` and the database |
 | `npm run taps` | On a mid-range phone, the screen reacts to every tap within 200 ms | The app in Docker |
-| `npm run lighthouse` | How fast key pages open on a mid-range phone with slow 4G, and accessibility | The app in Docker |
+| `npm run lighthouse` | How fast key pages open on a mid-range phone with slow 4G, and accessibility | The app in Docker, with tiles for tests |
 | `BASE_URL=http://127.0.0.1:8080 npx playwright test isolation` | Nobody ever gets something that belongs to somebody else, although the app stays in memory | The app in Docker |
 
 In PowerShell, the last one is `$env:BASE_URL='http://127.0.0.1:8080'; npx playwright test isolation`. Close that window afterwards, or the other browser tests will also use that address.
+
+OpenStreetMap's tiles aren't there for automatic tests, so `npm run lighthouse` brings its own. Start the app like this first, in PowerShell:
+
+```powershell
+$env:MAP_TILE_URL='http://127.0.0.1:8090/{z}/{x}/{y}.png'
+docker compose --profile app up -d --build --wait
+npm run lighthouse
+```
+
+Run the second command again in a new window to get the real map back.
 
 - Tests only use the database `lintas_test`, never your own data. `composer check` and `npm run test:browser` share it, so don't run them at the same time.
 - Close other programs before `npm run taps` and `npm run lighthouse`. Both first measure how fast your computer is and then slow it down to a mid-range phone, but a computer that is busy with something else still gives worse numbers.

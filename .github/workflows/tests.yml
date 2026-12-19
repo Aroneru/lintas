@@ -61,7 +61,7 @@ jobs:
           npm ci
 
       - name: Build
-        run: npm run build
+        run: npm run build:ssr
 
       - name: Run every check
         run: composer check
@@ -107,12 +107,14 @@ jobs:
       - name: Start the app with demo data
         run: |
           sed "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env.example > .env
-          docker compose --profile app build app
+          docker compose --profile app build
           docker compose --profile app run --rm -e APP_ENV=local --entrypoint php app artisan migrate --seed --force
           docker compose --profile app up -d --wait
+        env:
+          MAP_TILE_URL: http://127.0.0.1:8090/{z}/{x}/{y}.png
 
       - name: Check that people never see something of each other
-        run: npx playwright test isolation
+        run: npx playwright test isolation server-drawn
         env:
           BASE_URL: http://127.0.0.1:8080
 
@@ -124,7 +126,7 @@ jobs:
 
       - name: Show what the app wrote in its log
         if: failure()
-        run: docker compose --profile app logs app | tail -100
+        run: docker compose --profile app logs app ssr | tail -100
 
       - name: Keep the Lighthouse reports
         if: always()

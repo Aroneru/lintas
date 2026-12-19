@@ -12,8 +12,19 @@ return [
     'caddy' => [
         'env' => [
             // Built files get another name when they change, so browsers may
-            // keep them and don't have to ask again.
-            'CADDY_SERVER_EXTRA_DIRECTIVES' => 'header /build/assets/* Cache-Control "public, max-age=31536000, immutable"',
+            // keep them. Most are already compressed, see docker/app/compress.mjs.
+            'CADDY_SERVER_EXTRA_DIRECTIVES' => <<<'CADDY'
+                @built {
+                    path /build/assets/*
+                    file
+                }
+                handle @built {
+                    header Cache-Control "public, max-age=31536000, immutable"
+                    file_server {
+                        precompressed br
+                    }
+                }
+                CADDY,
         ],
     ],
 

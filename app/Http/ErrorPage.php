@@ -48,7 +48,7 @@ class ErrorPage
             }
 
             $page = $error
-                ->render('error', ['status' => $status, 'signedIn' => Auth::hasUser()])
+                ->render('error', ['status' => $status, 'signedIn' => Auth::hasUser(), 'locale' => app()->getLocale()])
                 ->toResponse($request);
 
             if ($answer->headers->has('Retry-After')) {

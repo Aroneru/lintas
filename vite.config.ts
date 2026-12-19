@@ -22,6 +22,7 @@ export default defineConfig({
                           'resources/js/i18n/en.ts',
                           'resources/js/app.tsx',
                       ],
+                      ssr: 'resources/js/app.tsx',
                       refresh: true,
                       // Our own files. With the plugin's bunny(), browsers
                       // download every font twice, as .woff2 and as .woff.
@@ -31,6 +32,9 @@ export default defineConfig({
                                   src: `resources/fonts/barlow-${weight}.woff2`,
                                   weight,
                               })),
+                              // Most text uses this one. The others may come a
+                              // moment later, or they would hold up the page.
+                              preload: [{ weight: 400 }],
                           }),
                           local('Barlow Semi Condensed', {
                               variants: [
@@ -39,10 +43,18 @@ export default defineConfig({
                                       weight: 600,
                                   },
                               ],
+                              preload: false,
                           }),
                       ],
                   }),
                   inertia(),
+                  {
+                      // So the program that draws pages on the server works
+                      // without node_modules.
+                      name: 'server-bundle-with-packages',
+                      config: (_, { isSsrBuild }) =>
+                          isSsrBuild ? { ssr: { noExternal: true } } : null,
+                  },
                   react({ compiler: true }),
                   tailwindcss(),
                   wayfinder({

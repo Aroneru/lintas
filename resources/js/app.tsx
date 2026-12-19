@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/toaster';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { setLanguage } from '@/i18n/server';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -22,7 +23,11 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
+    withApp(app, { page }) {
+        if (import.meta.env.SSR) {
+            setLanguage(page.props.locale);
+        }
+
         return (
             <>
                 {app}

@@ -5,6 +5,7 @@ import { KeyRound } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { usePasskeySupport } from '@/hooks/use-passkey-support';
 import { t } from '@/lib/i18n';
 
 type Props = {
@@ -23,7 +24,8 @@ export default function PasskeyVerify({
     loadingLabel,
     separator,
 }: Props = {}) {
-    const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+    const isSupported = usePasskeySupport();
+    const { verify, isLoading, error } = usePasskeyVerify({
         ...(routes && {
             routes: {
                 options: routes.options.url,

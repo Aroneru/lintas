@@ -262,7 +262,7 @@ For the first class of the day, the student can pick a starting point. The app n
 | Valid slots appear within 50 ms | Benchmark with the pilot data |
 | 2,000 sessions audited within 5 s | Benchmark in the test suite |
 
-The other frontend and backend rules in [your specification](spec.md) apply as written: React Compiler, server rendering for student and lecturer pages, split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
+The other frontend and backend rules in [your specification](spec.md) apply as written: React Compiler, server rendering ([for every page](decisions/0011-server-draws-first-view.md)), split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
 
 One limit: the offline schedule can't include OpenStreetMap tiles, because their policy forbids storing them. It shows a simple campus outline of our own.
 
@@ -294,7 +294,8 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | Small problems with a known best answer | pytest |
 | Each role sees only what it may see | Pest |
 | Map and editor with mouse and keyboard, small screens, offline schedule | Vitest, Playwright |
-| Nothing of one person reaches another while Octane keeps the app in memory | Playwright against the app in Docker |
+| Nothing of one person reaches another while the app and the program that draws pages stay in memory | Playwright against the app in Docker |
+| People see a page before its scripts have arrived | Playwright, with scripts turned off |
 | Style, types and speed | Pint, Larastan, TypeScript, Oxlint, Oxfmt, ruff, mypy, Lighthouse CI, size-limit |
 
 I run all of them after each milestone, fix what fails, and list anything I couldn't check.
@@ -355,7 +356,7 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 | Backend | PHP 8.5, Laravel 13.48, Octane 2.28, laravel-magellan 2.3, Spatie permission 8.6 and activitylog 5.1, OpenSpout 5.16 |
 | Frontend | Inertia 3.12, React 19.3 with React Compiler, TypeScript 5.9, Tailwind CSS 4.3, Vite+ 1.8, which brings Vite 8, Vitest, Oxlint and Oxfmt |
 | Map | Leaflet 1.9, Leaflet-Geoman 2.20 (free version) |
-| Services | PostGIS image 18-3.7, FrankenPHP image 1-php8.5 |
+| Services | PostGIS image 18-3.7, FrankenPHP image 1-php8.5, Node image 24 |
 | Tests | Pest 5.4, Vitest 5.1, Playwright 1.66, Lighthouse CI 0.18, size-limit 14.3 |
 
 Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.

@@ -7,18 +7,26 @@ return [
     | Server Side Rendering
     |--------------------------------------------------------------------------
     |
-    | These options configures if and how Inertia uses Server Side Rendering
-    | to pre-render each initial request made to your application's pages
-    | so that server rendered HTML is delivered for the user's browser.
+    | The server draws the first view of every page, so people don't have to
+    | wait for the scripts (docs/decisions/0011). A small Node program does
+    | that, which runs next to the app in Docker and in the browser tests.
+    | Without it, or when it fails, the browser draws the page itself.
     |
     | See: https://inertiajs.com/server-side-rendering
     |
     */
 
     'ssr' => [
-        'enabled' => env('INERTIA_SSR_ENABLED', false),
-        'url' => 'http://127.0.0.1:13714',
-        // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
+
+        'enabled' => (bool) env('INERTIA_SSR_ENABLED', false),
+
+        'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
+
+        // In seconds. Nobody waits longer than this when the program hangs.
+        'timeout' => 2,
+
+        // For tests: show an error instead of leaving it to the browser.
+        'throw_on_error' => (bool) env('INERTIA_SSR_THROW_ON_ERROR', false),
 
     ],
 

@@ -39,7 +39,10 @@ class MapController extends Controller
 
                 return $places;
             }),
-        ])->withViewData('tileServer', $this->tileServer());
+        ])->withViewData([
+            'tileServer' => $this->tileServer(),
+            'extraScripts' => ['resources/js/map/campus-map.ts'],
+        ]);
     }
 
     /**

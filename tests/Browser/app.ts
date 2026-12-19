@@ -43,7 +43,10 @@ export const test = base.extend<
 
     storageState: async ({ browser, baseURL, cookies, person }, use) => {
         if (person && !cookies.has(person)) {
-            const page = await browser.newPage({ baseURL });
+            const page = await browser.newPage({
+                baseURL,
+                javaScriptEnabled: true,
+            });
             cookies.set(person, await signIn(page, person));
         }
 

@@ -19,9 +19,11 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Inertia\Ssr\SsrRenderFailed;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +44,13 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
         $this->configureEmails();
         Inertia::handleExceptionsUsing(new ErrorPage);
+
+        // The browser draws the page then, so people only notice that it's slow.
+        // The data of the page stays out of the log, it can be personal.
+        Event::listen(fn (SsrRenderFailed $failed) => Log::warning('The server could not draw a page.', [
+            'page' => $failed->component(),
+            'error' => $failed->error,
+        ]));
     }
 
     /**

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Field } from '@/components/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { usePasskeySupport } from '@/hooks/use-passkey-support';
 import { t } from '@/lib/i18n';
 
 type Props = {
@@ -35,7 +36,8 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     });
 
     const [showForm, setShowForm] = useState(false);
-    const { register, isLoading, error, isSupported } = usePasskeyRegister({
+    const isSupported = usePasskeySupport();
+    const { register, isLoading, error } = usePasskeyRegister({
         onSuccess: () => {
             setName('');
             setShowForm(false);
