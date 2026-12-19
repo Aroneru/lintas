@@ -39,7 +39,12 @@ class RoomImportController extends Controller
     {
         $request->validate(
             ['file' => ['bail', 'required', 'file', 'extensions:xlsx,csv', 'max:5120']],
-            ['file.extensions' => __('import.wrong_type'), 'file.max' => __('import.too_big')],
+            [
+                'file.extensions' => __('import.wrong_type'),
+                'file.max' => __('import.too_big'),
+                // PHP has its own limit, which can be lower on some servers.
+                'file.uploaded' => __('import.not_uploaded'),
+            ],
         );
 
         $upload = $request->file('file');

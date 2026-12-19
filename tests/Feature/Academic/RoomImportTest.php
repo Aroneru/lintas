@@ -353,6 +353,10 @@ it('explains why a file can\'t be used at all', function (Closure $file, string 
         fn () => UploadedFile::fake()->create('ruang.csv', 5121),
         'File ini terlalu besar. Paling besar 5 MB.',
     ],
+    'refused by PHP' => [
+        fn () => new UploadedFile(__FILE__, 'ruang.csv', error: UPLOAD_ERR_INI_SIZE, test: true),
+        'File tidak berhasil diunggah. Mungkin terlalu besar, paling besar 5 MB.',
+    ],
     'with a password' => [
         fn () => UploadedFile::fake()->createWithContent('ruang.xlsx', "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1".str_repeat("\0", 600)),
         'File ini dikunci dengan sandi atau memakai format Excel lama. Simpan sebagai .xlsx tanpa sandi, lalu unggah lagi.',

@@ -147,6 +147,7 @@
     "import.more": "and :count more",
     "import.new_facilities": "These facilities haven't been used before, so check the spelling: :names.",
     "import.no_sheet": "This file has no sheet called \"Ruang\". Use the template without changing the names of its sheets.",
+    "import.not_uploaded": "The file couldn't be uploaded. It may be too big, the limit is 5 MB.",
     "import.nothing": "There is nothing to save. Every room in this file already matches what is saved.",
     "import.old_excel": "This file has a password or uses the old Excel format. Save it as .xlsx without a password, then upload it again.",
     "import.other_file": "Choose another file",

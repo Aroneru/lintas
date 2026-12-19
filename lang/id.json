@@ -147,6 +147,7 @@
     "import.more": "dan :count lagi",
     "import.new_facilities": "Fasilitas ini belum pernah dipakai, jadi periksa ejaannya: :names.",
     "import.no_sheet": "Lembar \"Ruang\" tidak ada di file ini. Pakai template tanpa mengubah nama lembarnya.",
+    "import.not_uploaded": "File tidak berhasil diunggah. Mungkin terlalu besar, paling besar 5 MB.",
     "import.nothing": "Tidak ada yang perlu disimpan. Semua ruang di file ini sudah sama dengan yang tersimpan.",
     "import.old_excel": "File ini dikunci dengan sandi atau memakai format Excel lama. Simpan sebagai .xlsx tanpa sandi, lalu unggah lagi.",
     "import.other_file": "Pilih file lain",
