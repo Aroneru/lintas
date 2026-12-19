@@ -24,7 +24,7 @@ class MapData
     public function campuses(): array
     {
         return $this->json(<<<'SQL'
-            select json_agg(json_build_object('code', code, 'name', name, 'city', city, 'next_km', next_km) order by sort_order)
+            select coalesce(json_agg(json_build_object('code', code, 'name', name, 'city', city, 'next_km', next_km) order by sort_order), '[]')
             from (
                 select *, round((ST_Distance(centre, lead(centre) over (order by sort_order)) / 1000)::numeric, 1) as next_km
                 from (select *, ST_Centroid(shape)::geography as centre from campuses) as campuses

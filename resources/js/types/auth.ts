@@ -5,6 +5,15 @@ export type User = {
     email_verified_at: string | null;
 };
 
+/** See app/Enums/Role.php. */
+export type Role =
+    | 'student'
+    | 'lecturer'
+    | 'department_admin'
+    | 'scheduler'
+    | 'room_manager'
+    | 'super_admin';
+
 /** What the current user may do, decided on the server in app/Enums/Role.php. */
 export type Can = {
     editShapes: boolean;

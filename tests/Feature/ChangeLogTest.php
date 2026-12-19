@@ -3,6 +3,8 @@
 use App\ChangeLog\ChangeLog;
 use App\Enums\Role;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
@@ -49,4 +51,12 @@ it('removes entries after two years', function () {
     $this->artisan('activitylog:clean', ['--force' => true])->assertSuccessful();
 
     expect(Activity::count())->toBe(1);
+});
+
+it('does that every day', function () {
+    $jobs = collect(app(Schedule::class)->events())
+        ->mapWithKeys(fn (Event $job): array => [$job->getSummaryForDisplay() => $job->expression]);
+
+    expect($jobs->first(fn (string $when, string $job): bool => str_contains($job, 'activitylog:clean')))->toBe('0 0 * * *')
+        ->and($jobs['forget-old-room-files'])->toBe('0 * * * *');
 });

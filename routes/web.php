@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\ChangeLogController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Map\BuildingController;
 use App\Http\Controllers\Map\CampusShapeController;
@@ -19,7 +21,7 @@ Route::inertia('/', 'welcome')->name('home');
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('map/data', MapDataController::class)->name('map.data');
     Route::get('map/{campus?}', MapController::class)->name('map');
@@ -60,6 +62,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('can:'.Permission::ManageUsers->value)->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
     });
+
+    Route::get('change-log', ChangeLogController::class)
+        ->middleware('can:'.Permission::ViewChangeLog->value)
+        ->name('change-log');
 });
 
 require __DIR__.'/settings.php';

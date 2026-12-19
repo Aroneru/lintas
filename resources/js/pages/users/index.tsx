@@ -20,15 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { t, tn } from '@/lib/i18n';
 import { index } from '@/routes/users';
-import type { Paginated } from '@/types';
-
-type Role =
-    | 'student'
-    | 'lecturer'
-    | 'department_admin'
-    | 'scheduler'
-    | 'room_manager'
-    | 'super_admin';
+import type { Paginated, Role } from '@/types';
 
 type Account = {
     id: number;

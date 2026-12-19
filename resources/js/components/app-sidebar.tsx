@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { DoorOpen, House, Map, Users } from 'lucide-react';
+import { DoorOpen, History, House, Map, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,7 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { t } from '@/lib/i18n';
-import { dashboard, map } from '@/routes';
+import { changeLog, dashboard, map } from '@/routes';
 import { index as rooms } from '@/routes/rooms';
 import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
@@ -28,6 +28,9 @@ export function AppSidebar() {
 
     if (can.manageUsers) {
         items.push({ title: t('nav.users'), href: users(), icon: Users });
+    }
+    if (can.viewChangeLog) {
+        items.push({ title: t('log.title'), href: changeLog(), icon: History });
     }
 
     return (

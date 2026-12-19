@@ -12,10 +12,11 @@ import { RoomCode, RoomPlace } from '@/components/rooms/room-code';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { changesInWords } from '@/lib/changes';
+import type { Change } from '@/lib/changes';
 import { number } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
-import { roomChange } from '@/rooms/changes';
-import type { RoomChange } from '@/rooms/changes';
+import { roomFields } from '@/rooms/fields';
 import type { Room } from '@/rooms/types';
 import { index } from '@/routes/rooms';
 import { show, template } from '@/routes/rooms/import';
@@ -37,7 +38,7 @@ type CheckedFile = {
         building: string;
         campus: string;
     })[];
-    changes: (Pick<Room, 'code' | 'synthetic'> & { changes: RoomChange[] })[];
+    changes: (Pick<Room, 'code' | 'synthetic'> & { changes: Change[] })[];
 };
 
 export default function ImportRooms({ file }: { file: CheckedFile | null }) {
@@ -348,7 +349,9 @@ function ChangedRooms({ file }: { file: CheckedFile }) {
                     {
                         header: t('import.changes'),
                         cell: ({ changes }) => (
-                            <ChangeList changes={changes.map(roomChange)} />
+                            <ChangeList
+                                changes={changesInWords(roomFields, changes)}
+                            />
                         ),
                     },
                 ]}
