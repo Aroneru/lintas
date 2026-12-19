@@ -39,7 +39,17 @@ class MapController extends Controller
 
                 return $places;
             }),
-        ]);
+        ])->withViewData('tileServer', $this->tileServer());
+    }
+
+    /**
+     * Where the background of the map comes from. Null for our own server.
+     */
+    private function tileServer(): ?string
+    {
+        $address = str_replace('{s}', 'a', config('lintas.map.tiles.url'));
+
+        return preg_match('~^https?://[^/]+~', $address, $server) === 1 ? $server[0] : null;
     }
 
     /**

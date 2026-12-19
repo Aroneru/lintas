@@ -34,6 +34,11 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        {{-- Saves time when the map asks for its first tiles --}}
+        @isset($tileServer)
+            <link rel="preconnect" href="{{ $tileServer }}">
+        @endisset
+
         @fonts
 
         @viteReactRefresh

@@ -43,6 +43,20 @@ it('shows a campus in the language of the page', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page->where('campus.main_units', 'Example Faculty'));
 });
 
+it('lets the browser connect to the tile server early', function (string $tiles, ?string $server) {
+    config(['lintas.map.tiles.url' => $tiles]);
+
+    $page = $this->actingAs($this->student)->get('/map/contoh')->assertOk();
+
+    $server === null
+        ? $page->assertDontSee('rel="preconnect"', false)
+        : $page->assertSee("<link rel=\"preconnect\" href=\"{$server}\">", false);
+})->with([
+    'one server' => ['https://tile.example.test/{z}/{x}/{y}.png', 'https://tile.example.test'],
+    'several servers' => ['https://{s}.example.test:8443/{z}/{x}/{y}.png', 'https://a.example.test:8443'],
+    'our own server' => ['/tiles/{z}/{x}/{y}.png', null],
+]);
+
 it('sends the places after the page, with only what the map needs', function () {
     $zone = Zone::factory()->for($this->campus)->create(['code' => 'A', 'name' => 'Zona A']);
     $building = Building::factory()->for($this->campus)->for($zone)->create(['name' => 'Gedung Satu', 'osm_id' => 'way/1']);

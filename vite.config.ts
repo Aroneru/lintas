@@ -3,7 +3,7 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { local } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -23,9 +23,23 @@ export default defineConfig({
                           'resources/js/app.tsx',
                       ],
                       refresh: true,
+                      // Our own files. With the plugin's bunny(), browsers
+                      // download every font twice, as .woff2 and as .woff.
                       fonts: [
-                          bunny('Barlow', { weights: [400, 500, 600] }),
-                          bunny('Barlow Semi Condensed', { weights: [600] }),
+                          local('Barlow', {
+                              variants: [400, 500, 600].map((weight) => ({
+                                  src: `resources/fonts/barlow-${weight}.woff2`,
+                                  weight,
+                              })),
+                          }),
+                          local('Barlow Semi Condensed', {
+                              variants: [
+                                  {
+                                      src: 'resources/fonts/barlow-semi-condensed-600.woff2',
+                                      weight: 600,
+                                  },
+                              ],
+                          }),
                       ],
                   }),
                   inertia(),
@@ -88,6 +102,7 @@ export default defineConfig({
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.github/**',
+            'README.md',
             'compose.yaml',
             'composer.json',
             'data/**',

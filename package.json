@@ -50,6 +50,7 @@
         "@types/geojson": "^7946.0.16",
         "@types/leaflet": "^1.9.23",
         "@types/node": "^22.13.5",
+        "fontaine": "^1.1.1",
         "jsdom": "^31.3.0",
         "oxc-transform-react": "^0.156.0",
         "size-limit": "^14.3.0",

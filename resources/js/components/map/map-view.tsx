@@ -7,10 +7,13 @@ import { t } from '@/lib/i18n';
 import type { CampusMap } from '@/map/campus-map';
 import type { Selection, Tiles } from '@/map/types';
 
-/**
- * The place on the page where the map goes. Leaflet is downloaded after the
- * page shows, so the list of places can be used right away.
- */
+const loadMap = () => import('@/map/campus-map');
+
+// Leaflet downloads after the code of the page, so it doesn't hold up the list
+// of places, but already while React draws that list. MapView handles failures.
+void loadMap().catch(() => {});
+
+/** The place on the page where the map goes. */
 export function MapView({
     label,
     tiles,
@@ -35,7 +38,7 @@ export function MapView({
         let created: CampusMap | null = null;
         let left = false;
 
-        import('@/map/campus-map')
+        loadMap()
             .then(({ CampusMap }) => {
                 if (!left && element.current) {
                     created = new CampusMap(element.current, {

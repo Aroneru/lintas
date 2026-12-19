@@ -6,14 +6,18 @@
 
 /*
  * Barlow was inspired by car plates and road signs. The narrower cut is for
- * building and room codes, and later for blocks in the timetable.
+ * building and room codes, and later for blocks in the timetable. The build
+ * makes the "fallback" fonts: Arial, adjusted to the size of Barlow, so nothing
+ * moves when Barlow arrives late.
  */
 @theme {
     --font-sans:
-        'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Barlow', 'Barlow fallback', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
     --font-plate:
-        'Barlow Semi Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+        'Barlow Semi Condensed', 'Barlow Semi Condensed fallback',
+        ui-sans-serif, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 1px);
