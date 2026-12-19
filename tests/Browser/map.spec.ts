@@ -75,7 +75,7 @@ test.describe('looking around', () => {
 
         await expect(page).toHaveURL('/map/sukabumi');
         await expect(
-            page.getByRole('heading', { name: 'Kampus IPB Sukabumi' }),
+            page.getByRole('heading', { level: 1, name: /Sukabumi/ }),
         ).toBeVisible();
         await expect(page.getByText(/^\d+ gedung, 1 zona/)).toBeVisible();
     });

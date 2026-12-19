@@ -3,6 +3,7 @@ import AppLogo from '@/components/app-logo';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrototypeNotice } from '@/components/prototype-notice';
 import { Button } from '@/components/ui/button';
+import { useFocusTitle } from '@/hooks/use-focus-title';
 import { t } from '@/lib/i18n';
 import { dashboard, login } from '@/routes';
 
@@ -41,6 +42,7 @@ function GapExample() {
 
 export default function Welcome() {
     const { auth } = usePage().props;
+    useFocusTitle();
 
     return (
         <div className="flex min-h-svh flex-col">
@@ -53,7 +55,10 @@ export default function Welcome() {
                 <LanguageSwitcher />
             </header>
             <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 sm:py-20">
-                <h1 className="max-w-xl text-4xl leading-tight font-semibold sm:text-5xl">
+                <h1
+                    tabIndex={-1}
+                    className="max-w-xl text-4xl leading-tight font-semibold sm:text-5xl"
+                >
                     {t('welcome.heading')}
                 </h1>
                 <p className="mt-5 max-w-prose text-lg text-muted-foreground">

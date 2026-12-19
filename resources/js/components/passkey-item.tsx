@@ -62,7 +62,7 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
             </div>
 
             <Dialog>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                     <Button
                         variant="ghost"
                         size="sm"
@@ -78,7 +78,7 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                         {t('passkeys.remove_confirm', { name: passkey.name })}
                     </DialogDescription>
                     <DialogFooter className="gap-2">
-                        <DialogClose asChild>
+                        <DialogClose>
                             <Button variant="secondary">
                                 {t('common.cancel')}
                             </Button>

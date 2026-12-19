@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@import 'tw-animate-css';
-
 @source '../views';
 
 @custom-variant dark (&:is(.dark *));
@@ -174,6 +172,18 @@
 :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+}
+
+/*
+ * Scrolling inside a dialog, or next to it, doesn't move the page behind it.
+ */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
 
 /* Building and room codes, drawn like a public-transport plate. */

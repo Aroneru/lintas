@@ -68,4 +68,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('change-log');
 });
 
+// Every other address. In the "web" group, so the page knows who is reading and
+// in what language. Route::fallback() would answer 405 to anything but GET.
+Route::any('{address}', fn () => abort(404))->where('address', '.*')->fallback();
+
 require __DIR__.'/settings.php';

@@ -26,7 +26,6 @@ export default function Profile({
 
             <div className="space-y-6">
                 <Heading
-                    variant="small"
                     title={t('settings.profile')}
                     description={t('profile.intro')}
                 />

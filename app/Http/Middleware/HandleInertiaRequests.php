@@ -50,7 +50,7 @@ class HandleInertiaRequests extends Middleware
                     'viewChangeLog' => (bool) $user?->can(Permission::ViewChangeLog),
                 ],
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'menuNarrow' => $request->cookie('menu_narrow') === 'true',
         ];
     }
 }

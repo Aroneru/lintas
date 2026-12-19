@@ -25,13 +25,14 @@ async function signIn(page: Page, person: Person): Promise<Cookies> {
 
 /**
  * Use `test.use({ person: 'admin' })` to be signed in. Every test also fails
- * when the browser reports an error.
+ * when the browser reports an error, unless `expectedError` matches it.
  */
 export const test = base.extend<
-    { person: Person | undefined },
+    { person: Person | undefined; expectedError: RegExp | undefined },
     { cookies: Map<Person, Cookies> }
 >({
     person: [undefined, { option: true }],
+    expectedError: [undefined, { option: true }],
 
     // Signing in once per person is faster, and stays under the login limit.
     cookies: [
@@ -49,11 +50,14 @@ export const test = base.extend<
         await use(person && cookies.get(person));
     },
 
-    page: async ({ page }, use) => {
+    page: async ({ page, expectedError }, use) => {
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(String(error)));
         page.on('console', (message) => {
-            if (message.type() === 'error') {
+            if (
+                message.type() === 'error' &&
+                !expectedError?.test(message.text())
+            ) {
                 errors.push(message.text());
             }
         });

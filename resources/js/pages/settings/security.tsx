@@ -21,7 +21,6 @@ export default function Security(props: Props) {
 
             <div className="space-y-6">
                 <Heading
-                    variant="small"
                     title={t('security.password_title')}
                     description={t('security.password_intro')}
                 />

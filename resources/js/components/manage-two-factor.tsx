@@ -48,7 +48,6 @@ export default function ManageTwoFactor(props: Props) {
     return (
         <div className="space-y-6">
             <Heading
-                variant="small"
                 title={t('two_factor.title')}
                 description={t('two_factor.intro')}
             />

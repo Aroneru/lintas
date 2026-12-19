@@ -280,7 +280,7 @@ function AccountForm({
                     />
 
                     <DialogFooter>
-                        <DialogClose asChild>
+                        <DialogClose>
                             <Button type="button" variant="secondary">
                                 {t('common.cancel')}
                             </Button>
@@ -318,7 +318,7 @@ function DeleteAccount({
                     <>
                         <InputError message={errors.user} role="alert" />
                         <DialogFooter>
-                            <DialogClose asChild>
+                            <DialogClose>
                                 <Button type="button" variant="secondary">
                                     {t('common.cancel')}
                                 </Button>

@@ -7,6 +7,7 @@ use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Gate;
 use App\Gis\Models\Zone;
+use App\Http\ErrorPage;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\PasswordReset;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureModels();
         $this->configureEmails();
+        Inertia::handleExceptionsUsing(new ErrorPage);
     }
 
     /**

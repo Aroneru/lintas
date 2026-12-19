@@ -150,7 +150,7 @@ export default function ShowRoom({ room }: { room: RoomDetails }) {
 function DeleteRoom({ room }: { room: RoomDetails }) {
     return (
         <Dialog>
-            <DialogTrigger asChild>
+            <DialogTrigger>
                 <Button variant="ghost">
                     <Trash2 aria-hidden />
                     {t('common.delete')}
@@ -164,7 +164,7 @@ function DeleteRoom({ room }: { room: RoomDetails }) {
                 <Form {...RoomController.destroy.form(room.id)}>
                     {({ processing }) => (
                         <DialogFooter>
-                            <DialogClose asChild>
+                            <DialogClose>
                                 <Button type="button" variant="secondary">
                                     {t('common.cancel')}
                                 </Button>
@@ -212,7 +212,7 @@ function CloseRoom({ room }: { room: RoomDetails }) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+            <DialogTrigger>
                 <Button variant="outline">
                     <CalendarX2 aria-hidden />
                     {t('rooms.block_add')}
@@ -276,7 +276,7 @@ function CloseRoom({ room }: { room: RoomDetails }) {
                                 )}
                             </Field>
                             <DialogFooter>
-                                <DialogClose asChild>
+                                <DialogClose>
                                     <Button type="button" variant="secondary">
                                         {t('common.cancel')}
                                     </Button>

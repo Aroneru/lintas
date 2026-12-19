@@ -6,8 +6,9 @@ export type AppLayoutProps = {
     breadcrumbs?: BreadcrumbItem[];
 };
 
+/** A short message from the server, sent with Inertia::flash('toast', …). */
 export type FlashToast = {
-    type: 'success' | 'info' | 'warning' | 'error';
+    type: 'success' | 'error';
     message: string;
 };
 

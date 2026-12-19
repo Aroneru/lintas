@@ -10,13 +10,8 @@ function initials(name: string): string {
         .toUpperCase();
 }
 
-export function UserInfo({
-    user,
-    showEmail = false,
-}: {
-    user: User;
-    showEmail?: boolean;
-}) {
+/** Initials in a circle, with the name next to it when there is room. */
+export function UserInfo({ user }: { user: User }) {
     return (
         <>
             <span
@@ -25,13 +20,8 @@ export function UserInfo({
             >
                 {initials(user.name)}
             </span>
-            <span className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                {showEmail && (
-                    <span className="truncate text-xs text-muted-foreground">
-                        {user.email}
-                    </span>
-                )}
+            <span className="min-w-0 flex-1 truncate text-sm font-medium group-data-narrow/menu:sr-only">
+                {user.name}
             </span>
         </>
     );

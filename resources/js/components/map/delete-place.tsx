@@ -48,7 +48,7 @@ export function DeletePlace({
                 setError(undefined);
             }}
         >
-            <DialogTrigger asChild>
+            <DialogTrigger>
                 <Button variant="ghost" size="sm">
                     <Trash2 aria-hidden />
                     {button}
@@ -61,7 +61,7 @@ export function DeletePlace({
                     <InputError message={error} />
                 </div>
                 <DialogFooter>
-                    <DialogClose asChild>
+                    <DialogClose>
                         <Button variant="secondary">
                             {t('common.cancel')}
                         </Button>

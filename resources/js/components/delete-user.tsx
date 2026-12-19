@@ -19,13 +19,12 @@ export default function DeleteUser() {
     return (
         <div className="space-y-4">
             <Heading
-                variant="small"
                 title={t('delete_account.title')}
                 description={t('delete_account.intro')}
             />
 
             <Dialog>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                     <Button variant="destructive">
                         {t('delete_account.title')}
                     </Button>
@@ -61,7 +60,7 @@ export default function DeleteUser() {
                                 </Field>
 
                                 <DialogFooter>
-                                    <DialogClose asChild>
+                                    <DialogClose>
                                         <Button
                                             type="button"
                                             variant="secondary"
