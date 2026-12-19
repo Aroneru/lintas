@@ -12,7 +12,12 @@ export const channel = process.env.CI ? undefined : 'chrome';
 export async function slowdown() {
     const browser = await chromium.launch({ channel });
     const page = await browser.newPage();
-    const score = Math.round(await page.evaluate(processorScore));
+    const scores = [];
+    // Anything else that runs makes a score too low, so the best one counts.
+    for (let i = 0; i < 5; i++) {
+        scores.push(await page.evaluate(processorScore));
+    }
+    const score = Math.round(Math.max(...scores));
     await browser.close();
 
     const factor = Number(scale(score).toFixed(1));
