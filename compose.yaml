@@ -22,5 +22,52 @@ services:
       timeout: 3s
       retries: 60
 
+  # The app as on a server, see docker/app/Dockerfile. Only starts when asked:
+  # docker compose --profile app up -d --build --wait
+  app:
+    profiles: [app]
+    image: lintas-app
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    init: true
+    env_file: .env
+    environment: &app-environment
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${APP_PORT:-8080}
+      DB_HOST: db
+      DB_PORT: 5432
+      LOG_CHANNEL: stderr
+    depends_on: &app-depends-on
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8000"
+    volumes: &app-volumes
+      - app-files:/app/storage/app
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/up"]
+      interval: 2s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+
+  # Deletes old entries of the change log and uploads nobody finished.
+  scheduler:
+    profiles: [app]
+    image: lintas-app
+    command: ["php", "artisan", "schedule:work"]
+    init: true
+    env_file: .env
+    environment: *app-environment
+    depends_on: *app-depends-on
+    volumes: *app-volumes
+    mem_limit: 256m
+    healthcheck:
+      disable: true
+
 volumes:
   db-data:
+  app-files:

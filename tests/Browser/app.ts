@@ -50,6 +50,16 @@ export const test = base.extend<
         await use(person && cookies.get(person));
     },
 
+    // No internet needed, and no load on OpenStreetMap. This is for all pages of
+    // a test: the test server answers one request at a time, so real requests
+    // for tiles would hold up everything else.
+    context: async ({ context }, use) => {
+        await context.route('**/test-tiles/**', (route) =>
+            route.fulfill({ contentType: 'image/png', body: BLANK_TILE }),
+        );
+        await use(context);
+    },
+
     page: async ({ page, expectedError }, use) => {
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(String(error)));
@@ -61,11 +71,6 @@ export const test = base.extend<
                 errors.push(message.text());
             }
         });
-
-        // No internet needed, and no load on OpenStreetMap.
-        await page.route('**/test-tiles/**', (route) =>
-            route.fulfill({ contentType: 'image/png', body: BLANK_TILE }),
-        );
 
         await use(page);
         expect(errors).toEqual([]);

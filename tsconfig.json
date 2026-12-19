@@ -118,6 +118,7 @@
         "resources/js/**/*.d.ts",
         "resources/js/**/*.tsx",
         "tests/Browser/**/*.ts",
+        "tests/Speed/**/*.ts",
         "playwright.config.ts"
     ]
 }
