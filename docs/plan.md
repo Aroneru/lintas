@@ -113,6 +113,7 @@ OSRM runs only while the travel matrix is calculated.
 | `app/Gis` | Campus, building, gate and zone shapes, OpenStreetMap import |
 | `app/Travel` | Travel matrix, manual values, the OSRM command |
 | `app/Academic` | Terms, courses, groups, lecturers, rooms, imports |
+| `app/ChangeLog` | Who changed what |
 | `app/Validation` | The scheduling rules |
 | `app/Solver` | Sends problems to the solver, keeps results, runs the benchmark |
 | `app/Scheduling` | Schedule versions, audits, change requests, publishing |
@@ -136,7 +137,7 @@ Rules between the parts:
 
 | Area | Tables |
 |---|---|
-| Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates` |
+| Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates`, and `removed_places`, so loading the files again doesn't bring back what someone deleted |
 | Rooms | `rooms`, `room_aliases`, `facilities`, `room_blocks` |
 | Travel | `travel_times`, `peak_hours` |
 | Calendar | `terms`, `time_grids`, `breaks`, `holidays` |
@@ -292,8 +293,9 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | Random schedules: the fast validator must match a slow, simple one | Pest |
 | Small problems with a known best answer | pytest |
 | Each role sees only what it may see | Pest |
-| Editor with mouse and keyboard, offline schedule | Vitest, Pest browser tests |
-| Style, types and speed | Pint, Larastan, TypeScript, ESLint, ruff, mypy, Lighthouse CI, size-limit |
+| Map and editor with mouse and keyboard, small screens, offline schedule | Vitest, Playwright |
+| Nothing of one person reaches another while Octane keeps the app in memory | Playwright against the app in Docker |
+| Style, types and speed | Pint, Larastan, TypeScript, Oxlint, Oxfmt, ruff, mypy, Lighthouse CI, size-limit |
 
 I run all of them after each milestone, fix what fails, and list anything I couldn't check.
 
@@ -346,16 +348,25 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 
 ## 17. Versions
 
-Latest stable versions on 2026-12-18. I haven't installed them together yet. If two don't work together, I use the newest pair that does and tell you.
+**Installed in Milestone 1**, and they work together:
 
 | Part | Versions |
 |---|---|
 | Backend | PHP 8.5, Laravel 13.48, Octane 2.28, laravel-magellan 2.3, Spatie permission 8.6 and activitylog 5.1, OpenSpout 5.16 |
-| Frontend | Inertia 3, React 19.3 with React Compiler 1.0, TypeScript 7.1, Tailwind CSS 4.3, Vite 8.4 |
-| Map and editor | Leaflet 1.9, Leaflet-Geoman 2.20 (free version), Pragmatic drag and drop 4.0, TanStack Virtual 3.15 |
-| Solver | Python 3.13, FastAPI 0.168, OR-Tools 9.15 |
-| Services | PostGIS image 18-3.7, OSRM 26.11 |
-| Tests | Pest 5.4, Vitest 5.1, pytest 9.2, Lighthouse CI 0.18, size-limit 14.3 |
+| Frontend | Inertia 3.12, React 19.3 with React Compiler, TypeScript 5.9, Tailwind CSS 4.3, Vite+ 1.8, which brings Vite 8, Vitest, Oxlint and Oxfmt |
+| Map | Leaflet 1.9, Leaflet-Geoman 2.20 (free version) |
+| Services | PostGIS image 18-3.7, FrankenPHP image 1-php8.5 |
+| Tests | Pest 5.4, Vitest 5.1, Playwright 1.66, Lighthouse CI 0.18, size-limit 14.3 |
+
+Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.
+
+**Planned**, the latest stable versions on 2026-12-18:
+
+| Part | Versions |
+|---|---|
+| Editor | Pragmatic drag and drop 4.0, TanStack Virtual 3.15 |
+| Solver | Python 3.13, FastAPI 0.168, OR-Tools 9.15, pytest 9.2 |
+| Services | OSRM 26.11 |
 
 ## 18. Not verified
 

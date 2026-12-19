@@ -1,0 +1,187 @@
+# Lintas
+
+Lintas finds, explains and prevents class schedules that people can't physically follow between the campuses of IPB University.
+
+> **This is an independent prototype, not an official system of IPB University.** All people and rooms in it are invented. Room codes that start with `SIN-` don't exist.
+
+## The problem
+
+IPB University teaches at several campuses in and around Bogor. Suppose a class ends at 15:50 at Kampus Cilibende and the next one for the same students starts at 16:00 at Kampus Baranangsiang. Both rooms are free and nobody is booked twice, so a normal check for clashes finds nothing wrong. Still, nobody can be on time.
+
+Lintas treats the way between two classes as part of the schedule. It will:
+
+- **find** every pair of classes with too little time in between, next to the usual clashes of rooms, lecturers and student groups
+- **explain** each one: who, which classes, how long the gap is, how long the trip takes and how many minutes are missing
+- **prevent** them while someone makes a schedule
+- **fix** them by moving as few classes as possible
+
+## What works now
+
+| Milestone | What it adds | Status |
+|---|---|---|
+| 1 | Campus map, rooms, roles, change log | **Ready to try** |
+| 2 | Travel times between campuses, and between zones of one campus | Next |
+| 3 | Importing a schedule and checking it | Planned |
+| 4 | Pages for students and lecturers, timetable editor | Planned |
+| 5 | Making a schedule automatically | Planned |
+| 6 | Change requests, approval, publishing | Planned |
+| 7 | Reports and a public server | Planned |
+
+So Lintas doesn't check schedules yet. Milestone 1 is the data that needs to be right first:
+
+- **Campus map.** Six campuses with 940 buildings, 21 zones and 59 gates. A list next to the map shows the same places, for people who use a keyboard or a screen reader. Those who are allowed to can draw, change and delete outlines. A line that crosses itself or swapped coordinates are explained, not only refused.
+- **Rooms.** Search, filter, add, change, and close a room for some time. Or import up to 5,000 rooms from Excel or CSV: you first see what would change and every mistake with its row, and nothing is saved until you agree.
+- **Roles.** Students, lecturers, department admins, schedulers, room managers and super admins each see and change only what they need.
+- **Change log.** Who changed what and when, with the old and the new value. Entries are deleted after two years.
+- **Indonesian and English**, light and dark, on phones and large screens.
+
+<!-- Screenshots: add the files to docs/images, then remove these comment marks.
+![The campus map with a building selected](docs/images/map.png)
+![Checking a file with rooms before importing it](docs/images/import.png)
+![The app on a phone](docs/images/phone.png)
+Later: the timetable editor (Milestone 4), a problem with its explanation (Milestone 3), the report (Milestone 7).
+-->
+
+## Try it
+
+You need:
+
+- PHP 8.4 or newer with the extensions `intl`, `pdo_pgsql` and `zip`
+- Composer 2
+- Node.js 22.22, 24.15 or 26, or a newer version of one of these
+- Docker with Compose, for the database. It brings its own PostgreSQL with PostGIS
+
+Start Docker, then run this in the project folder:
+
+```bash
+composer setup
+```
+
+It installs everything, creates `.env` with a new key, starts the database, and fills it with the map, invented rooms and demo accounts. After that, this starts the app at <http://localhost:8000>:
+
+```bash
+composer dev
+```
+
+Log in with one of these accounts. The password is always `password`.
+
+| Email | Role | What to try |
+|---|---|---|
+| `admin@example.test` | Super admin, scheduler and room manager | Everything |
+| `superadmin@example.test` | Super admin | Accounts, change log, outlines on the map |
+| `penjadwal@example.test` | Scheduler | Outlines on the map |
+| `ruang@example.test` | Room manager | Rooms, importing rooms, outlines |
+| `prodi@example.test`, `dosen@example.test`, `mahasiswa@example.test` | Department admin, lecturer, student | Looking at the map and rooms |
+
+Emails aren't sent. They are written to `storage/logs/laravel.log`.
+
+[docs/setup.md](docs/setup.md) explains each step, what to do when something goes wrong, and how to run the app as on a server.
+
+## Settings
+
+All settings are environment variables. [.env.example](.env.example) lists and explains every one, and works as it is on your own computer. These are the ones you are most likely to change:
+
+| Variable | What it is for |
+|---|---|
+| `APP_KEY` | Encrypts sessions. `composer setup` creates it. Keep it secret |
+| `APP_URL` | The address of the app, used in emails |
+| `APP_LOCALE` | Language for new visitors, `id` or `en` |
+| `DB_PORT` | Port of the database, 5440 by default so it doesn't get in the way of another PostgreSQL |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database and account |
+| `MAIL_MAILER`, `MAIL_HOST` and the other `MAIL_` variables | How emails are sent. `log` only writes them to a file |
+| `MAP_TILE_URL`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | Where the background of the map comes from, and whom to credit for it |
+| `APP_PORT` | Port of the app in Docker, 8080 by default |
+
+## How it works
+
+```
+Browser: React pages, map with Leaflet
+      |
+      v
+Laravel app ------------> PostgreSQL + PostGIS
+      |                          ^
+      v                          |
+Queue worker --------------------+      (from Milestone 3)
+      |
+      v
+Solver in Python, OR-Tools CP-SAT       (from Milestone 5)
+```
+
+| Folder | What it does |
+|---|---|
+| `app/Gis` | Campuses, zones, buildings and gates: loading them from OpenStreetMap files, checking and saving outlines |
+| `app/Academic` | Rooms, and importing them from files |
+| `app/ChangeLog` | Writes down who changed what |
+| `app/Http` | Connects the parts above to pages. No rules live here |
+| `resources/js` | Pages and components in React. The map and its drawing tools only load when someone needs them |
+| `data` | Seed data, the room template, and the scripts that made them |
+
+`app/Gis` doesn't know about rooms, and neither part knows about web pages. A test fails when that changes.
+
+### Algorithms
+
+**In use now: places and distances**
+
+- Outlines are stored as longitude and latitude, which is what maps use. A degree isn't a distance, though, so areas and metres are calculated in UTM zone 48S, a flat grid in metres that fits western Java.
+- Every outline has a spatial index. It lets PostGIS look only at places nearby instead of comparing with all of them.
+- A building belongs to the smallest zone that contains its middle. If none does, it gets the nearest zone within 40 metres. Zones matter because travel times will go from zone to zone, not from room to room. This is calculated again whenever an outline changes, so the map and the zones can't disagree.
+
+**Designed, not built yet**
+
+- **Travel times.** OSRM, a routing program, calculates the trips between all zones once, on roads and paths from OpenStreetMap. The results are stored in a table where people can correct them. No page ever waits for a routing service. [Why](docs/decisions/0004-travel-time-matrix.md)
+- **Checking.** For each lecturer and each student group, sort the classes of a day by time and compare every class with the next one. The gap must be at least the travel time plus a buffer. One validator decides this for imports, the editor and generated schedules. [Why](docs/decisions/0002-one-validator.md)
+- **Generating.** CP-SAT, a constraint solver, places each class at a time and in a room so that no hard rule is broken, then improves softer goals such as fewer campus changes and fewer gaps. A simple greedy method is the baseline to compare it with. [Why](docs/decisions/0001-cp-sat-generator.md)
+- **Repairing.** When a room closes, free only the classes that are affected, then their neighbours, until everything fits again. Each moved class has a cost.
+
+The full design is in [docs/plan.md](docs/plan.md), and the research behind it in [docs/research](docs/research/05-algorithms.md).
+
+## Data and licenses
+
+| Data | Source | License |
+|---|---|---|
+| Outlines of campuses and buildings, gates, paths | [OpenStreetMap](https://www.openstreetmap.org/copyright), downloaded on 18 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors |
+| Zones in Dramaga | Drawn for this project from OpenStreetMap shapes | ODbL 1.0 |
+| Facts about the campuses | Public pages of IPB University, each with its link and a confidence level in [campuses.csv](data/seed/campuses.csv) | Facts, with their source |
+| Rooms and people | Invented | None needed |
+| Map background | OpenStreetMap's tile server by default, within its [usage policy](https://operations.osmfoundation.org/policies/tiles/) | © OpenStreetMap contributors |
+| The font Barlow | [The Barlow Project Authors](https://github.com/jpt/barlow), kept in [resources/fonts](resources/fonts) | [SIL Open Font License 1.1](resources/fonts/OFL.txt) |
+
+Data from OpenStreetMap is kept in its own tables, apart from rooms and people, because its license also applies to databases made from it. Every map shows the credit, and anyone who is logged in can download the outlines, including corrections, as GeoJSON. [Why](docs/decisions/0006-osm-data-license.md)
+
+Nothing was taken from SIMAK or any other system behind a login. [data/README.md](data/README.md) tells how to rebuild the files.
+
+The code has no license yet. Until it does, please ask before using it.
+
+## Checks
+
+```bash
+composer check        # style, types and all PHP and JavaScript tests
+npm run test:browser  # in a real Chrome, after "npm run build"
+npm run size          # JavaScript per page, after "npm run build"
+```
+
+GitHub runs all of these on every push, and also starts the app as on a server to measure its speed. [docs/setup.md](docs/setup.md#checks) has the details.
+
+## Performance
+
+PERFORMANCE_RESULTS
+
+## Evaluation
+
+There are no results yet. Milestone 3 checks an invented schedule with known mistakes in it, to see whether Lintas finds all of them and nothing else. Milestone 5 compares schedules from the greedy method and from CP-SAT with the one they started from: broken rules, impossible trips, campus changes, gaps and time needed. Because that data is invented too, it can show that the method works, but not how much IPB University would gain.
+
+## Limitations
+
+- Schedules, travel times and the pages for students and lecturers don't exist yet.
+- Nobody at IPB University has checked the data. The rooms are invented, and zones in Dramaga are a proposal.
+- OpenStreetMap has no building names for Cilibende, Taman Kencana and Sukabumi, and hardly any for Gunung Gede. Its outline of Gunung Gede is 4 hectares smaller than the area IPB University gives.
+- Facts about the campuses come from search results of official pages, because the websites didn't respond while this was made. Each one needs a second look before it is quoted.
+- The map background needs an internet connection. Without it, outlines and lists still work.
+- The speed above is a lab result. How fast it is for real people can only be measured with real people.
+
+## More
+
+- [Plan](docs/plan.md), and the [original specification](docs/spec.md)
+- [Decisions](docs/decisions), each with the options that were considered
+- [Research](docs/research) about campuses, maps, rooms, travel times and algorithms, with [sources](docs/research/sources.md)
+- [Questions for IPB University](docs/research/06-questions.md), in Indonesian

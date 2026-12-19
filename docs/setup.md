@@ -1,38 +1,97 @@
-# Setup check
+# Setup
 
-Checked on this computer on 2026-12-18. Nothing was installed or changed.
+How to run Lintas on your own computer, how to run it as on a server, and how to check it. Tested on Windows 11 with PHP 8.5, Node.js 26 and Docker Desktop. GitHub runs the same checks on Ubuntu with PHP 8.5 and Node.js 24.
 
-| Tool | Found | Status |
+## What you need
+
+| Tool | Version | Good to know |
 |---|---|---|
-| PHP | 8.5.13 from Laragon, with the PostgreSQL extensions | Ready |
-| Composer, Laravel installer | 2.10.3, 5.13.0 | Ready |
-| Node.js, npm | 26.14.0, 11.21.3 | Ready |
-| Python | 3.10.6 by default. 3.13.1 and 3.14.6 through uv 0.11.23 | Ready. FastAPI needs 3.11 or newer, so the solver uses uv |
-| PostgreSQL with PostGIS | 16.4 on port 5432 and 18.4 on port 5434, **both without PostGIS** | Use Docker instead |
-| Docker Desktop | 29.6.1 with Compose 5.2.0, **not running** | Start it |
-| Git, GitHub CLI | 2.56.0, 2.105.0 | Ready. This folder isn't a repository yet |
-| Memory | 15.7 GB, 2.6 GB free at the time | Tight. See step 1 |
-| Disk | 28.6 GB free on C:, 82.2 GB on D: | Enough |
+| PHP | 8.4 or newer | With the extensions `intl`, `pdo_pgsql` and `zip`. `php -m` shows what you have. On Windows, `php --ini` names the settings file. Remove the `;` before `extension=intl` there, and the same for the others |
+| Composer | 2 | |
+| Node.js | 22.22.2, 24.15 or 26, or newer within these | |
+| Docker with Compose | A recent one | Docker Desktop has to be running |
+| Google Chrome | A recent one | Only for the tests in a real browser |
 
-## Before Milestone 1
+You don't need PostgreSQL, PostGIS or Redis. The database runs in Docker on port 5440, so it doesn't touch a PostgreSQL you already have. Waiting jobs are kept in the database.
 
-**1. Limit Docker's memory.** If Docker Desktop uses WSL 2, which is the default, create the file `%UserProfile%\.wslconfig` with:
+## First start
+
+`composer setup` does all of this. If it stops somewhere, fix the cause and continue by hand from that step.
+
+| Step | What it does |
+|---|---|
+| `composer install` | Installs the PHP packages |
+| Copy `.env.example` to `.env` | Your own settings. This file is never committed |
+| `php artisan key:generate` | Writes a new secret key to `.env`. Do this only once: whatever was encrypted with the old key can't be read any more, such as two-factor logins |
+| `docker compose up -d --wait` | Starts PostgreSQL with PostGIS, with the databases `lintas` for you and `lintas_test` for the tests |
+| `php artisan migrate --seed` | Creates the tables and loads campuses, zones, buildings, gates, invented rooms and the demo accounts |
+| `npm install` and `npm run build` | Installs the JavaScript packages and builds the pages |
+
+## Every day
+
+`composer dev` starts the app at <http://localhost:8000>, together with Vite, which shows changes in the browser right away.
+
+| Command | What it does |
+|---|---|
+| `php artisan lintas:seed` | Loads the files in `data/seed` again. Outlines and names that people changed in the app stay as they are. `--reset-shapes` brings back the original outlines and deleted places, `--no-rooms` leaves out the invented rooms |
+| `php artisan migrate:fresh --seed` | **Deletes everything** in your database and starts again |
+| `docker compose stop` | Stops the database and keeps its data |
+| `docker compose down --volumes` | Removes the database **with its data** |
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `could not find driver` | Turn on the PHP extension `pdo_pgsql` |
+| `Connection refused` on port 5440 | Start Docker, then run `docker compose up -d --wait` |
+| `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env` |
+| `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
+| The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |
+| An email doesn't arrive | `MAIL_MAILER=log` only writes emails to `storage/logs/laravel.log` |
+| Windows gets slow while Docker runs | Docker may use half of the memory. To limit it, create the file `%UserProfile%\.wslconfig` with the two lines below, save your work, and run `wsl --shutdown`. This stops everything that uses WSL |
 
 ```ini
 [wsl2]
 memory=4GB
 ```
 
-Without it, WSL 2 may use up to half of your memory. Then run `wsl --shutdown`. This stops everything that runs in WSL, so save your work there first.
+## The app as on a server
 
-**2. Start Docker Desktop** and check it with `docker run --rm hello-world`.
+```bash
+docker compose --profile app up -d --build --wait
+```
 
-That is all. The Docker Compose file from Milestone 1 brings its own PostGIS on port 5440, so your two existing PostgreSQL servers stay untouched.
+This builds an image with the code and starts it at <http://localhost:8080>. The first time takes several minutes, because PHP extensions are compiled. It differs from `composer dev`:
 
-## You don't need
+- Laravel Octane with FrankenPHP keeps the app in memory between requests, which makes it much faster ([why only in Docker](decisions/0009-queue-and-octane.md)).
+- It runs as in production, so errors show a friendly page without details. Read the details with `docker compose --profile app logs app`. Emails appear there too.
+- A second container deletes old change log entries every day, and room files that nobody saved every hour.
+- Changed code only counts after you run the command again.
 
-- PostGIS for Windows, because Docker provides it
-- Redis, because the queue uses the database
-- A newer default Python, because uv manages it for this project only
+It uses the settings in your `.env` and the same database as `composer dev`. Stop it with `docker compose --profile app stop app scheduler`.
 
-QGIS 3.40 is already installed. You can open the files in `data/seed/osm` with it to look at the campus shapes.
+This isn't ready for the internet yet. HTTPS, backups, email and a server near Indonesia belong to Milestone 7.
+
+## Checks
+
+| Command | What it checks | Needs |
+|---|---|---|
+| `composer check` | Style (Pint, Oxfmt), common mistakes (Oxlint), types (Larastan, TypeScript), tests of the server (Pest) and of the pages (Vitest) | The database |
+| `npm run size` | No page without the map loads more than 200 KB of compressed JavaScript | `npm run build` |
+| `npm run test:browser` | The map, forms, keyboard and small screens in a real Chrome (Playwright) | `npm run build` and the database |
+| `npm run taps` | On a mid-range phone, the screen reacts to every tap within 200 ms | The app in Docker |
+| `npm run lighthouse` | How fast key pages open on a mid-range phone with slow 4G, and accessibility | The app in Docker |
+| `BASE_URL=http://127.0.0.1:8080 npx playwright test isolation` | Nobody ever gets something that belongs to somebody else, although the app stays in memory | The app in Docker |
+
+In PowerShell, the last one is `$env:BASE_URL='http://127.0.0.1:8080'; npx playwright test isolation`. Close that window afterwards, or the other browser tests will also use that address.
+
+- Tests only use the database `lintas_test`, never your own data. `composer check` and `npm run test:browser` share it, so don't run them at the same time.
+- Close other programs before `npm run taps` and `npm run lighthouse`. Both first measure how fast your computer is and then slow it down to a mid-range phone, but a computer that is busy with something else still gives worse numbers.
+- The limits for speed come from [the specification](spec.md) and are in [lighthouserc.cjs](../lighthouserc.cjs), [.size-limit.mjs](../.size-limit.mjs) and [taps.spec.ts](../tests/Speed/taps.spec.ts).
+
+GitHub runs everything on each push to `main` or a milestone branch, and keeps the Lighthouse reports for 30 days.
+
+## Optional tools
+
+- [uv](https://docs.astral.sh/uv/) runs the Python scripts that made the files in `data`. See [data/README.md](../data/README.md).
+- QGIS opens the files in `data/seed/osm`, if you want to look at the outlines in a full GIS program.
