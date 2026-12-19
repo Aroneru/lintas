@@ -16,9 +16,9 @@ declare global {
         interactions: Map<number, Interaction>;
     }
 
-    // Newer than the types that come with TypeScript.
+    // TypeScript knows these since version 6.
     interface PerformanceEventTiming {
-        interactionId: number;
+        readonly interactionId: number;
     }
     interface PerformanceObserverInit {
         durationThreshold?: number;
