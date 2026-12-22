@@ -14,6 +14,16 @@ async function clickMap(page: Page, right: number, down: number) {
     );
 }
 
+/** The same outline, about 11 metres further east. */
+function moved(geojson: string): string {
+    const shape = JSON.parse(geojson) as { coordinates: number[][][] };
+    shape.coordinates = shape.coordinates.map((ring) =>
+        ring.map(([longitude, latitude]) => [longitude + 0.0001, latitude]),
+    );
+
+    return JSON.stringify(shape);
+}
+
 /** Opens Graha Widya Wisuda, with the map zoomed in on it. */
 async function openGww(page: Page) {
     await page.goto('/map/dramaga');
@@ -78,6 +88,27 @@ test.describe('looking around', () => {
             page.getByRole('heading', { level: 1, name: /Sukabumi/ }),
         ).toBeVisible();
         await expect(page.getByText(/^\d+ gedung, 1 zona/)).toBeVisible();
+    });
+
+    test('the map can be left while it still moves', async ({ page }) => {
+        await page.goto('/map/dramaga');
+        const rooms = page
+            .getByRole('navigation', { name: 'Menu utama' })
+            .getByRole('link', { name: 'Ruang' });
+        // Loaded ahead, so the next page replaces the map at once.
+        const ahead = page.waitForResponse((answer) =>
+            answer.url().endsWith('/rooms'),
+        );
+        await rooms.hover();
+        await ahead;
+
+        await page.getByRole('button', { name: 'Perbesar' }).click();
+        await rooms.click();
+        await expect(
+            page.getByRole('heading', { level: 1, name: 'Ruang' }),
+        ).toBeVisible();
+        // Leaflet ends a zoom 250 ms after it began.
+        await page.waitForTimeout(400);
     });
 
     test('shapes and list still work when the background fails', async ({
@@ -194,9 +225,9 @@ test.describe('changing the map', () => {
         const reset = page.getByRole('button', {
             name: 'Kembalikan garis semula',
         });
-        await expect(reset).toBeVisible();
+        await expect(reset).toBeEnabled();
         await reset.click();
-        await expect(reset).toBeHidden();
+        await expect(reset).toBeDisabled();
         const after = (await corner.boundingBox())!;
         expect(Math.round(after.x)).toBe(Math.round(before.x));
 
@@ -274,6 +305,44 @@ test.describe('changing the map', () => {
         await page.keyboard.press('Tab');
         await expect(page.getByText(/memotong dirinya sendiri/)).toBeHidden();
         await page.getByRole('button', { name: 'Simpan' }).click();
+        await expect(page.getByText('Gedung disimpan')).toBeVisible();
+    });
+
+    test('leaving the coordinates moves nothing, and mistakes are explained', async ({
+        page,
+    }) => {
+        await openGww(page);
+        await page.getByRole('button', { name: 'Ubah' }).click();
+        await page.getByText('Tulis koordinat (GeoJSON)').click();
+        const text = page.getByLabel('Koordinat garis batas');
+        const original = await text.inputValue();
+        const mistake = page.getByText(/^Teks ini bukan JSON yang lengkap/);
+        const reset = page.getByRole('button', {
+            name: 'Kembalikan garis semula',
+        });
+        await expect(reset).toBeDisabled();
+
+        await text.fill(original.slice(0, -1));
+        await page.keyboard.press('Tab');
+        await expect(mistake).toBeVisible();
+        await expect(text).not.toBeFocused();
+        // Once more for screen readers, after the next field.
+        await expect(
+            page
+                .getByRole('group', { name: 'Garis batas' })
+                .locator('[aria-live="polite"]'),
+        ).toHaveText(/^Koordinat garis batas: Teks ini bukan JSON/);
+
+        // Correct again, the message goes away while typing.
+        await text.fill(moved(original));
+        await expect(mistake).toBeHidden();
+        await expect(reset).toBeEnabled();
+
+        const save = page.getByRole('button', { name: 'Simpan' });
+        const before = await save.boundingBox();
+        await text.blur();
+        expect(await save.boundingBox()).toEqual(before);
+        await save.click();
         await expect(page.getByText('Gedung disimpan')).toBeVisible();
     });
 

@@ -1,5 +1,5 @@
 import { Check, RotateCcw, SquarePen, Undo2 } from 'lucide-react';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Field } from '@/components/field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -38,9 +38,27 @@ export function OutlineField({
     const [toolsFailed, setToolsFailed] = useState(false);
     // Null while the coordinates aren't shown.
     const [text, setText] = useState<string | null>(null);
+    // Whether coordinates were typed that the map doesn't show yet.
+    const typed = useRef(false);
+    const [spoken, setSpoken] = useState('');
+    const speaking = useRef<number>(undefined);
+
+    useEffect(() => () => clearTimeout(speaking.current), []);
+
+    /** For screen readers, once they have read where the focus went. */
+    const say = (message: string) => {
+        clearTimeout(speaking.current);
+        setSpoken('');
+
+        if (message) {
+            speaking.current = window.setTimeout(() => setSpoken(message), 500);
+        }
+    };
 
     const change = (next: Shape | null) => {
+        typed.current = false;
         setCrossing(false);
+        say('');
         onChange(next);
         setText((current) =>
             current === null ? null : next ? writeShape(next) : '',
@@ -68,23 +86,43 @@ export function OutlineField({
         };
     }, [map, original]);
 
-    const read = (value: string) => {
-        const unchanged = value.trim() === (shape ? writeShape(shape) : '');
+    /**
+     * Coordinates count as soon as they can be read. If that waited until
+     * someone leaves the field, the form would change right when they click
+     * "Save", and the button could move away from under the mouse.
+     */
+    const type = (value: string) => {
+        setText(value);
+        typed.current = true;
+        const result = readShape(value);
 
-        if (unchanged) {
+        if ('shape' in result) {
+            setCrossing(false);
+            say('');
+            onChange(
+                original && writeShape(original) === writeShape(result.shape)
+                    ? original
+                    : result.shape,
+            );
+        }
+    };
+
+    /** When the typing is finished, the map follows or the mistake is explained. */
+    const finish = (value: string) => {
+        if (!typed.current || (!value.trim() && !shape)) {
             return;
         }
 
+        typed.current = false;
         const result = readShape(value);
 
         if ('error' in result) {
             onProblem(result.error);
+            say(`${t('outline.text_label')}: ${result.error}`);
 
             return;
         }
 
-        setCrossing(false);
-        onChange(result.shape);
         editor?.replace(result.shape);
         map?.moveToShape(result.shape);
     };
@@ -145,11 +183,13 @@ export function OutlineField({
                                 </Button>
                             </>
                         )}
-                        {original && shape !== original && (
+                        {original && (
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
+                                // Always there, so nothing moves when it's needed.
+                                disabled={shape === original && !error}
                                 onClick={() => {
                                     change(original);
                                     editor.replace(original);
@@ -170,6 +210,9 @@ export function OutlineField({
                 {crossing && <InputError message={t('outline.crossing')} />}
                 {text === null && <InputError message={error} />}
             </div>
+            <p aria-live="polite" className="sr-only">
+                {spoken}
+            </p>
 
             <details
                 open={text !== null}
@@ -205,14 +248,13 @@ export function OutlineField({
                                     const { inputType } =
                                         event.nativeEvent as InputEvent;
 
-                                    setText(value);
+                                    type(value);
 
-                                    // Typing is checked when it is finished.
                                     if (inputType === 'insertFromPaste') {
-                                        read(value);
+                                        finish(value);
                                     }
                                 }}
-                                onBlur={() => read(text)}
+                                onBlur={() => finish(text)}
                             />
                         )}
                     </Field>

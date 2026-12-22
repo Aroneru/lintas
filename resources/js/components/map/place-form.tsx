@@ -101,7 +101,13 @@ export function PlaceForm({
     }));
     const [details, setDetails] = useState(start.details);
     const [shape, setShape] = useState(start.shape);
+    // From the last save. They only change then, so the focus can't jump to
+    // one while someone types (FocusFirstError).
     const [errors, setErrors] = useState<Errors>({});
+    // Since that save, so its problem with the outline may be gone.
+    const [outlineEdited, setOutlineEdited] = useState(false);
+    // Typed coordinates that can't be read.
+    const [typed, setTyped] = useState<string>();
     const [saving, setSaving] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
 
@@ -118,11 +124,9 @@ export function PlaceForm({
     const save = (event: FormEvent) => {
         event.preventDefault();
 
-        if (!shape || errors.typed) {
-            setErrors({
-                ...errors,
-                shape: errors.typed ?? t('outline.missing'),
-            });
+        if (!shape || typed) {
+            setOutlineEdited(false);
+            setErrors({ ...errors, shape: typed ?? t('outline.missing') });
 
             return;
         }
@@ -142,6 +146,7 @@ export function PlaceForm({
             onFinish: () => setSaving(false),
             onSuccess: onClose,
             onError: (found) => {
+                setOutlineEdited(false);
                 setErrors(found);
 
                 if (found.shape_at) {
@@ -233,18 +238,14 @@ export function PlaceForm({
                 map={map}
                 original={start.shape}
                 shape={shape}
-                error={errors.typed ?? errors.shape}
+                error={typed ?? (outlineEdited ? undefined : errors.shape)}
                 onChange={(next: Shape | null) => {
                     setShape(next);
-                    setErrors({
-                        ...errors,
-                        shape: undefined,
-                        shape_at: undefined,
-                        typed: undefined,
-                    });
+                    setTyped(undefined);
+                    setOutlineEdited(true);
                     map?.markProblem(null);
                 }}
-                onProblem={(typed) => setErrors({ ...errors, typed })}
+                onProblem={setTyped}
             />
 
             <div className="flex flex-wrap gap-2 border-t pt-4">

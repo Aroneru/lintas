@@ -270,6 +270,10 @@ export class CampusMap {
         this.stopEditing();
         this.theme.disconnect();
         this.resize.disconnect();
+        // Leaflet ends a zoom 250 ms after it began. On a map that is gone by
+        // then, that would fail.
+        (this.map as unknown as { _animatingZoom: boolean })._animatingZoom =
+            false;
         this.map.remove();
     }
 
