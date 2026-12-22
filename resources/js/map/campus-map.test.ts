@@ -291,6 +291,9 @@ describe('a campus with many buildings', () => {
 
     const aMoment = () => new Promise((resolve) => setTimeout(resolve, 50));
 
+    /** After what is waiting already, like the next part of a drawing. */
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
     afterEach(() => {
         vi.restoreAllMocks();
     });
@@ -301,17 +304,40 @@ describe('a campus with many buildings', () => {
         const outline = shapesOn(map) - 3;
 
         map.showPlaces(crowded(300));
+        await nextTask();
         expect(shapesOn(map) - outline).toBeGreaterThan(0);
         expect(shapesOn(map) - outline).toBeLessThan(300);
 
         await vi.waitFor(() => expect(shapesOn(map) - outline).toBe(300));
     });
 
-    it('draws neighbours together, so each part redraws only a strip of the map', () => {
+    it('waits with the first part, as the page has just had a lot to do with them', async () => {
+        slowClock();
+        const map = open();
+        const outline = shapesOn(map) - 3;
+
+        map.showPlaces(crowded(300));
+        expect(shapesOn(map) - outline).toBe(0);
+
+        await nextTask();
+        expect(shapesOn(map) - outline).toBeGreaterThan(0);
+    });
+
+    it('draws a few places at once', () => {
+        const map = open();
+        const outline = shapesOn(map) - 3;
+
+        map.showPlaces(crowded(10));
+
+        expect(shapesOn(map) - outline).toBe(10);
+    });
+
+    it('draws neighbours together, so each part redraws only a strip of the map', async () => {
         slowClock();
         const map = open();
 
         map.showPlaces(crowded(300));
+        await nextTask();
         const drawn: number[] = [];
         leaflet(map).eachLayer((layer) => {
             const bounds = layer instanceof L.Polygon && layer.getBounds();
@@ -327,24 +353,28 @@ describe('a campus with many buildings', () => {
         );
     });
 
-    it('reads an outline when it draws it, not all of them at once', () => {
+    it('reads an outline when it draws it, not all of them at once', async () => {
         slowClock();
         const map = open();
         const read = vi.spyOn(JSON, 'parse');
 
         map.showPlaces(crowded(300));
+        await nextTask();
 
+        expect(read.mock.calls.length).toBeGreaterThan(0);
         expect(read.mock.calls.length).toBeLessThan(100);
     });
 
-    it('keeps each part short, even on a very slow phone', () => {
+    it('keeps each part short, even on a very slow phone', async () => {
         let now = 0;
         vi.spyOn(performance, 'now').mockImplementation(() => (now += 10));
         const map = open();
         const outline = shapesOn(map) - 3;
 
         map.showPlaces(crowded(300));
+        await nextTask();
 
+        expect(shapesOn(map) - outline).toBeGreaterThan(0);
         expect(shapesOn(map) - outline).toBeLessThan(5);
     });
 

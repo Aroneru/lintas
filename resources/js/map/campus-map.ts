@@ -33,9 +33,10 @@ const NEAR = 16;
 
 /**
  * Drawing a shape takes a slow phone about a millisecond. Hundreds of them at
- * once would make a tap wait, so they are drawn in slices of this long.
+ * once would make a tap wait, so they are drawn in slices of this long. The
+ * browser then also paints each new strip of the map in a short moment.
  */
-const SLICE_MS = 25;
+const SLICE_MS = 12;
 
 /** A campus with this few places is drawn at once. */
 const FEW = 20;
@@ -170,9 +171,10 @@ export class CampusMap {
         // Neighbours are drawn together. The map redraws the part where
         // something new is, with all that is drawn there already: a strip
         // of the campus, and not the whole of it again for each slice.
-        const buildings = [...places.buildings].sort(
-            (one, other) => longitude(one.shape) - longitude(other.shape),
-        );
+        const buildings = places.buildings
+            .map((building) => ({ building, west: longitude(building.shape) }))
+            .sort((one, other) => one.west - other.west)
+            .map(({ building }) => building);
 
         void this.inSlices(drawing, [
             ...places.zones.map((zone) => () => this.drawZone(zone)),
@@ -372,6 +374,16 @@ export class CampusMap {
         let next = 0;
 
         while (next < steps.length) {
+            // Also the first slice waits: the page has just had a lot to do
+            // with the places that came in.
+            if (!atOnce) {
+                await pause();
+
+                if (drawing !== this.drawing) {
+                    return;
+                }
+            }
+
             const until = performance.now() + SLICE_MS;
 
             do {
@@ -382,14 +394,6 @@ export class CampusMap {
             );
 
             this.keepOnTop();
-
-            if (next < steps.length) {
-                await pause();
-
-                if (drawing !== this.drawing) {
-                    return;
-                }
-            }
         }
     }
 
