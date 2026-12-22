@@ -98,14 +98,18 @@ All settings are environment variables. [.env.example](.env.example) lists and e
 Browser: React pages, map with Leaflet
       |
       v
-Laravel app ------------> PostgreSQL + PostGIS
-      |                          ^
-      v                          |
-Queue worker --------------------+      (from Milestone 3)
+Laravel app ---> Node.js: draws the first view of each page
+      |
+      |--------> PostgreSQL + PostGIS
+      |                 ^
+      v                 |
+Queue worker -----------+          (from Milestone 3)
       |
       v
-Solver in Python, OR-Tools CP-SAT       (from Milestone 5)
+Solver in Python: OR-Tools CP-SAT  (from Milestone 5)
 ```
+
+React normally draws pages in the browser, which means an empty screen until all scripts have arrived. On a phone with slow 4G that took more than three seconds. So a small Node.js program draws the first view on the server. It runs in Docker. `composer dev` works without it. [Why](docs/decisions/0011-server-draws-first-view.md)
 
 | Folder | What it does |
 |---|---|
@@ -156,8 +160,8 @@ The code has no license yet. Until it does, please ask before using it.
 
 ```bash
 composer check        # style, types and all PHP and JavaScript tests
-npm run test:browser  # in a real Chrome, after "npm run build"
-npm run size          # JavaScript per page, after "npm run build"
+npm run test:browser  # in a real Chrome, after "npm run build:ssr"
+npm run size          # JavaScript per page, after "npm run build:ssr"
 ```
 
 GitHub runs all of these on every push, and also starts the app as on a server to measure its speed. [docs/setup.md](docs/setup.md#checks) has the details.
