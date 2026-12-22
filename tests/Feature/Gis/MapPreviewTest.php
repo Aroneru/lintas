@@ -63,6 +63,15 @@ it('draws a campus, which a slow phone shows until its map is ready', function (
         ->and($response->headers->getCacheControlDirective('max-age'))->toBe('31536000');
 });
 
+it('asks for the drawing first, before the scripts take every connection', function () {
+    $version = app(MapPreview::class)->version($this->campus);
+
+    $this->get('/map/contoh')->assertSee(
+        "<link rel=\"preload\" as=\"image\" href=\"/map/contoh/preview.svg?v={$version}\" fetchpriority=\"high\">",
+        false,
+    );
+});
+
 it('draws only the outline of a campus without places', function () {
     $response = $this->get('/map/contoh/preview.svg?v='.app(MapPreview::class)->version($this->campus));
 

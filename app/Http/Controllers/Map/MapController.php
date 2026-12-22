@@ -22,6 +22,8 @@ class MapController extends Controller
 
         $locale = app()->getLocale();
         $outline = $map->outline($campus);
+        // Shown until the map is ready, see MapPreview.
+        $drawing = route('map.preview', ['campus' => $campus, 'v' => $preview->version($campus)], absolute: false);
 
         return Inertia::render('map/index', [
             'campuses' => Inertia::once(fn (): array => $map->campuses()),
@@ -34,8 +36,7 @@ class MapController extends Controller
                 'shape' => $outline->shape,
                 'area_m2' => $outline->area_m2,
             ],
-            // Shown until the map is ready, see MapPreview.
-            'preview' => route('map.preview', ['campus' => $campus, 'v' => $preview->version($campus)], absolute: false),
+            'preview' => $drawing,
             'places' => Inertia::defer(function () use ($map, $campus): stdClass {
                 $places = $map->places($campus);
                 $places->rooms = (object) $this->roomsPerBuilding($campus);
@@ -44,6 +45,7 @@ class MapController extends Controller
             }),
         ])->withViewData([
             'tileServer' => $this->tileServer(),
+            'preloadImage' => $drawing,
             'extraScripts' => ['resources/js/map/campus-map.ts'],
         ]);
     }
