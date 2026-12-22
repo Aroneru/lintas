@@ -58,16 +58,18 @@ class MapPreview
      */
     public function svg(Campus $campus): string
     {
+        // Each step is "materialized": worked out once. Otherwise PostgreSQL
+        // moves the outline again for every building, 80 times slower.
         $drawing = DB::selectOne(<<<'SQL'
-            with campus as (
+            with campus as materialized (
                 select ST_Transform(shape, 3857) as shape from campuses where id = ?
-            ), frame as (
+            ), frame as materialized (
                 select shape,
                     ceil(greatest(ST_XMax(shape) - ST_XMin(shape), ST_YMax(shape) - ST_YMin(shape)) / 100) as room,
                     ST_XMin(shape) as west, ST_YMax(shape) as north,
                     ST_XMax(shape) - ST_XMin(shape) as width, ST_YMax(shape) - ST_YMin(shape) as height
                 from campus
-            ), moved as (
+            ), moved as materialized (
                 -- SVG counts down from the top, so PostGIS turns y around.
                 select shape, room, ceil(width + 2 * room) as width, ceil(height + 2 * room) as height,
                     room - west as dx, -north - room as dy
