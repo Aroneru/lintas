@@ -29,3 +29,4 @@ Lighthouse didn't show the problem. It reported 0.6 seconds, because by default 
 - The server draws pages for many people, so nothing about one person may stay in its memory. The language is set right before each page, and React draws a page in one go. The test with people who use the app at the same time checks this.
 - Every browser test also fails when the browser doesn't agree with what the server drew.
 - Pages that are too heavy for this, such as the timetable editor in Milestone 4, can be left out with Inertia's `withoutSsr`.
+- The map itself can't be drawn on the server, and on a slow phone it needs about 4 seconds for its code and its background. So the server also draws the campus with its zones and buildings as a picture, which the map page shows until the map is ready (`app/Gis/MapPreview.php`, added on 2026-12-22). The picture is part of the page. As a file of its own it shared the slow connection with the scripts and arrived only after 2.4 seconds.

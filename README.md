@@ -35,12 +35,13 @@ So Lintas doesn't check schedules yet. Milestone 1 is the data that needs to be 
 - **Change log.** Who changed what and when, with the old and the new value. Entries are deleted after two years.
 - **Indonesian and English**, light and dark, on phones and large screens.
 
-<!-- Screenshots: add the files to docs/images, then remove these comment marks.
-![The campus map with a building selected](docs/images/map.png)
-![Checking a file with rooms before importing it](docs/images/import.png)
-![The app on a phone](docs/images/phone.png)
-Later: the timetable editor (Milestone 4), a problem with its explanation (Milestone 3), the report (Milestone 7).
--->
+![The map of the Dramaga campus with the Graha Widya Wisuda zone selected. The panel says its outline is still an estimate.](docs/images/map.png)
+
+![The check of a file with rooms before it is imported: each mistake with its row, its column and how to fix it.](docs/images/import.png)
+
+![The map of the Cilibende campus on a phone.](docs/images/phone.png)
+
+<!-- Later: the timetable editor (Milestone 4), a problem with its explanation (Milestone 3), the report (Milestone 7). -->
 
 ## Try it
 
@@ -109,7 +110,7 @@ Queue worker -----------+          (from Milestone 3)
 Solver in Python: OR-Tools CP-SAT  (from Milestone 5)
 ```
 
-React normally draws pages in the browser, which means an empty screen until all scripts have arrived. On a phone with slow 4G that took more than three seconds. So a small Node.js program draws the first view on the server. It runs in Docker. `composer dev` works without it. [Why](docs/decisions/0011-server-draws-first-view.md)
+React normally draws pages in the browser, which means an empty screen until all scripts have arrived. On a phone with slow 4G that took more than three seconds. So a small Node.js program draws the first view on the server. It runs in Docker. `composer dev` works without it. The map itself can't be drawn there, so the server also sends a picture of the campus, which shows until the map is ready. [Why](docs/decisions/0011-server-draws-first-view.md)
 
 | Folder | What it does |
 |---|---|
@@ -168,7 +169,21 @@ GitHub runs all of these on every push, and also starts the app as on a server t
 
 ## Performance
 
-PERFORMANCE_RESULTS
+GitHub measures the speed on every push. The app runs as it would on a server, in Docker, with first views drawn by Node.js. The browser plays a mid-range Android phone: its processor is slowed down to the speed of such a phone (8 to 9 times slower on GitHub's computers), and the connection is slow 4G (1.6 Mbit/s, 150 ms delay). Each page is measured three times, and the middle result counts. The limits are Google's "good" values for the Core Web Vitals.
+
+The last three runs, on 22 December 2026:
+
+| Page | Largest paint, LCP (limit 2.5 s) | Layout shift, CLS (limit 0.1) | Blocking time, TBT (limit 200 ms) |
+|---|---|---|---|
+| Login | 1.5 to 1.7 s | 0.001 | 87 to 353 ms |
+| Dashboard | 1.4 s | 0 | 34 to 133 ms |
+| Rooms | 1.5 s | 0.002 | 82 to 146 ms |
+| Campus map of Dramaga, 774 buildings | 1.5 s | 0 | 387 to 574 ms |
+
+- **Taps and keys:** on a walk through the login, the menu, the room search and the map search, the slowest answer took 136 to 144 ms. The limit is 200 ms.
+- **JavaScript:** at most 173 kB compressed for one page, and the build fails above 200 kB. The map library adds 46 kB, which loads after the page.
+- **Not met yet:** the blocking time of the map page. React, the map library and 774 buildings keep a slow phone busy for about three seconds after the page appears. Blocking time stands in for how quickly a page answers taps. The test of taps measures that directly, and it stays within its limit.
+- GitHub's computers change speed while they measure, so one page can differ by a factor of four between runs, as the login page did.
 
 ## Evaluation
 
