@@ -77,19 +77,25 @@ it('sends the places after the page, with only what the map needs', function () 
                 ->where('area_m2', fn (int $area) => abs($area - 400) < 5)
                 ->where('shape_source', 'osm')
                 ->where('updated_at', $building->updated_at->toDateTimeString())
-                ->where('shape.type', 'MultiPolygon'))
+                ->whereType('shape', 'string')
+                ->where('shape', fn (string $shape) => json_decode($shape)->type === 'MultiPolygon'))
             ->missing('places.buildings.1.name')
             ->where('places.gates.0.location', [106.8, -6.6])
             ->where('places.rooms', [$building->id => 2])));
 });
 
-it('never hands shapes to Inertia as arrays, which made the map seconds slower', function () {
+it('sends the shapes of places as text, which the browser copies much faster', function () {
+    Zone::factory()->for($this->campus)->create();
     Building::factory()->for($this->campus)->create();
     $map = app(MapData::class);
+    $places = $map->places($this->campus);
 
-    expect($map->outline($this->campus)->shape)->toBeInstanceOf(stdClass::class)
-        ->and($map->places($this->campus))->toBeInstanceOf(stdClass::class)
-        ->and($map->places($this->campus)->buildings[0]->shape)->toBeInstanceOf(stdClass::class);
+    expect($places)->toBeInstanceOf(stdClass::class)
+        ->and($places->zones[0]->shape)->toBeString()->toBeJson()
+        ->and($places->buildings[0]->shape)->toBeString()->toBeJson()
+        // Inertia looks inside every array for values that load later. With
+        // thousands of coordinates that made the map seconds slower.
+        ->and($map->outline($this->campus)->shape)->toBeInstanceOf(stdClass::class);
 });
 
 it('measures the distance between campuses in a straight line', function () {

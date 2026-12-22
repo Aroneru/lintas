@@ -1,6 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { CampusLine } from '@/components/campus-line';
 import { CampusFacts } from '@/components/map/campus-facts';
 import { MapView } from '@/components/map/map-view';
@@ -31,6 +31,9 @@ export default function MapPage({ campuses, campus, tiles, places }: Props) {
     const { url } = usePage();
     const [map, setMap] = useState<CampusMap | null>(null);
     const selection = readSelection(url);
+    // The list next to the map is long. React makes it in small steps, so
+    // that a slow phone keeps reacting meanwhile. The map gets them at once.
+    const listed = useDeferredValue(places);
 
     useEffect(() => map?.showCampus(campus), [map, campus]);
 
@@ -65,7 +68,7 @@ export default function MapPage({ campuses, campus, tiles, places }: Props) {
                     <Panel
                         key={campus.code}
                         campus={campus}
-                        places={places}
+                        places={listed}
                         map={map}
                         selection={selection}
                         onSelect={select}

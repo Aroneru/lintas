@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { t } from '@/lib/i18n';
 import { OutlineEditor, toLatLngs } from '@/map/outline-editor';
 import type { EditHandlers } from '@/map/outline-editor';
+import { outlineOf } from '@/map/outline';
 import { readStyles } from '@/map/styles';
 import type { Styles } from '@/map/styles';
 import type {
@@ -44,11 +45,12 @@ const keyOf = ({ type, id }: Selection): string => `${type}-${id}`;
 /** Lets the browser handle a tap and show what is drawn so far. */
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** The longitude of a shape's first point, to tell west from east. */
-const longitude = (shape: Shape): number =>
-    shape.type === 'Polygon'
-        ? shape.coordinates[0][0][0]
-        : shape.coordinates[0][0][0][0];
+/**
+ * The longitude of the first point of an outline, to tell west from east. It
+ * is read from the GeoJSON text, so outlines are only read when drawn.
+ */
+const longitude = (text: string): number =>
+    Number(/"coordinates":\[+(-?[\d.]+)/.exec(text)?.[1] ?? 0);
 
 /**
  * The map, without React. It wraps Leaflet, so only this folder knows which
@@ -71,7 +73,7 @@ export class CampusMap {
 
     private campus: Campus | null = null;
     private places: Places | null = null;
-    private shapes = new Map<string, Shape>();
+    private known = new Map<string, Zone | Building>();
     private selection: Selection | null = null;
     private clicked: string | null = null;
     private editor: OutlineEditor | null = null;
@@ -149,18 +151,18 @@ export class CampusMap {
     showPlaces(places: Places): void {
         const drawing = ++this.drawing;
         this.places = places;
-        this.shapes.clear();
+        this.known.clear();
         this.zones.clearLayers();
         this.buildings.clearLayers();
         this.gates.clearLayers();
 
         // Known before they are drawn, so a place can be marked right away.
         for (const zone of places.zones) {
-            this.shapes.set(`zone-${zone.id}`, zone.shape);
+            this.known.set(`zone-${zone.id}`, zone);
         }
 
         for (const building of places.buildings) {
-            this.shapes.set(`building-${building.id}`, building.shape);
+            this.known.set(`building-${building.id}`, building);
         }
 
         this.drawHighlight();
@@ -185,7 +187,7 @@ export class CampusMap {
     select(selection: Selection | null): void {
         const key = selection && keyOf(selection);
         const isNew = key !== (this.selection && keyOf(this.selection));
-        const shape = key ? this.shapes.get(key) : undefined;
+        const shape = this.shapeOf(key);
 
         // A place that isn't loaded yet counts as new once it is.
         this.selection = shape ? selection : null;
@@ -398,7 +400,7 @@ export class CampusMap {
         }
 
         const layer = this.polygon(
-            zone.shape,
+            outlineOf(zone),
             this.styles[zone.shape_source === 'estimate' ? 'estimate' : 'zone'],
             { type: 'zone', id: zone.id },
             zone.name,
@@ -409,7 +411,7 @@ export class CampusMap {
 
     private drawBuilding(building: Building, rooms: Places['rooms']): void {
         this.polygon(
-            building.shape,
+            outlineOf(building),
             this.styles[building.id in rooms ? 'rooms' : 'building'],
             { type: 'building', id: building.id },
             building.name ?? building.code ?? t('map.unnamed'),
@@ -433,10 +435,16 @@ export class CampusMap {
         this.editor?.bringToFront();
     }
 
+    private shapeOf(key: string | null): Shape | undefined {
+        const place = key ? this.known.get(key) : undefined;
+
+        return place && outlineOf(place);
+    }
+
     /** The chosen place, except while its outline is being changed. */
     private drawHighlight(): void {
         this.highlight.clearLayers();
-        const shape = this.selection && this.shapes.get(keyOf(this.selection));
+        const shape = this.shapeOf(this.selection && keyOf(this.selection));
 
         if (shape && !this.editor) {
             L.polygon(toLatLngs(shape), {

@@ -13,6 +13,7 @@ import { useArrive } from '@/hooks/use-arrive';
 import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { t } from '@/lib/i18n';
 import type { CampusMap } from '@/map/campus-map';
+import { outlineOf } from '@/map/outline';
 import { simplify } from '@/map/shape-text';
 import type { Building, Campus, Shape, Zone } from '@/map/types';
 
@@ -39,6 +40,15 @@ function titleOf(subject: Subject): string {
                   })
                 : t('buildings.new');
     }
+}
+
+/** The outline as it was saved. A campus has it as GeoJSON, a place as text. */
+function savedShape(subject: Subject): Shape | null {
+    if (subject.kind === 'campus') {
+        return subject.saved.shape;
+    }
+
+    return subject.saved && outlineOf(subject.saved);
 }
 
 /** The details that can be changed, as text for the fields. */
@@ -94,11 +104,15 @@ export function PlaceForm({
     /** Start again with the latest data, after someone else changed it. */
     onReload: () => void;
 }) {
-    const [start] = useState(() => ({
-        subject,
-        details: detailsOf(subject),
-        shape: subject.saved ? simplify(subject.saved.shape) : null,
-    }));
+    const [start] = useState(() => {
+        const saved = savedShape(subject);
+
+        return {
+            subject,
+            details: detailsOf(subject),
+            shape: saved && simplify(saved),
+        };
+    });
     const [details, setDetails] = useState(start.details);
     const [shape, setShape] = useState(start.shape);
     // From the last save. They only change then, so the focus can't jump to

@@ -1,11 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 import { groupByZone, search } from '@/map/search';
-import type { Building, Places, Shape, Zone } from '@/map/types';
+import type { Building, Places, Zone } from '@/map/types';
 
-const shape: Shape = { type: 'Polygon', coordinates: [] };
 const rest = {
-    shape,
+    shape: '{"type":"Polygon","coordinates":[]}',
     shape_source: 'osm',
     area_m2: 100,
     updated_at: '',

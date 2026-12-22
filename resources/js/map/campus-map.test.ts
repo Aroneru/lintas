@@ -9,6 +9,7 @@ import {
     vi,
 } from 'vite-plus/test';
 import { CampusMap } from '@/map/campus-map';
+import { outlineOf } from '@/map/outline';
 import type { Building, Campus, Places, Shape, Zone } from '@/map/types';
 import { pretendToDraw } from '@/test/canvas';
 
@@ -36,7 +37,7 @@ const places: Places = {
             id: 1,
             code: 'A',
             name: 'Zona A',
-            shape: square(106.801, -6.599, 0.004),
+            shape: JSON.stringify(square(106.801, -6.599, 0.004)),
             shape_source: 'osm',
         } as Zone,
     ],
@@ -44,9 +45,9 @@ const places: Places = {
         {
             id: 2,
             name: '<img src=x onerror=alert(1)>',
-            shape: square(106.802, -6.598),
+            shape: JSON.stringify(square(106.802, -6.598)),
         } as Building,
-        { id: 3, shape: square(106.807, -6.592) } as Building,
+        { id: 3, shape: JSON.stringify(square(106.807, -6.592)) } as Building,
     ],
     gates: [
         { id: 4, kind: 'gate', position: 'boundary', location: [106.8, -6.6] },
@@ -269,10 +270,12 @@ describe('a campus with many buildings', () => {
             (_, index) =>
                 ({
                     id: 100 + index,
-                    shape: square(
-                        106.8 + (index % 30) * 0.0003,
-                        -6.6 + Math.floor(index / 30) * 0.0003,
-                        0.0002,
+                    shape: JSON.stringify(
+                        square(
+                            106.8 + (index % 30) * 0.0003,
+                            -6.6 + Math.floor(index / 30) * 0.0003,
+                            0.0002,
+                        ),
                     ),
                 }) as Building,
         ),
@@ -322,6 +325,16 @@ describe('a campus with many buildings', () => {
         expect(Math.max(...drawn) - Math.min(...drawn)).toBeLessThan(
             (30 * 0.0003) / 4,
         );
+    });
+
+    it('reads an outline when it draws it, not all of them at once', () => {
+        slowClock();
+        const map = open();
+        const read = vi.spyOn(JSON, 'parse');
+
+        map.showPlaces(crowded(300));
+
+        expect(read.mock.calls.length).toBeLessThan(100);
     });
 
     it('keeps each part short, even on a very slow phone', () => {
@@ -392,7 +405,7 @@ describe('editing an outline', () => {
         const before = shapesOn(map);
         const events = handlers();
 
-        map.edit(places.buildings[1].shape, events);
+        map.edit(outlineOf(places.buildings[1]), events);
         await vi.waitFor(() => expect(corners()).toHaveLength(4));
         expect(shapesOn(map)).toBe(before + 1);
 
@@ -404,7 +417,7 @@ describe('editing an outline', () => {
 
     it('selects nothing while someone is editing', async () => {
         const map = open();
-        map.edit(places.buildings[1].shape, handlers());
+        map.edit(outlineOf(places.buildings[1]), handlers());
 
         clickOn(map, 'Zona A');
         expect(onSelect).not.toHaveBeenCalled();
@@ -417,7 +430,7 @@ describe('editing an outline', () => {
     it('reports the outline after a point is removed', async () => {
         const map = open();
         const events = handlers();
-        map.edit(places.buildings[1].shape, events);
+        map.edit(outlineOf(places.buildings[1]), events);
         await vi.waitFor(() => expect(corners()).toHaveLength(4));
 
         corners()[0].dispatchEvent(

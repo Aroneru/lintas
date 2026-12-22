@@ -35,7 +35,8 @@ export type Zone = {
     id: number;
     code: string;
     name: string;
-    shape: Shape;
+    /** GeoJSON text, read with outlineOf(). */
+    shape: string;
     shape_source: ShapeSource;
     area_m2: number;
     updated_at: string;
@@ -49,7 +50,8 @@ export type Building = {
     code?: string;
     other_names?: string;
     levels?: number;
-    shape: Shape;
+    /** GeoJSON text, read with outlineOf(). */
+    shape: string;
     shape_source: ShapeSource;
     area_m2: number;
     updated_at: string;

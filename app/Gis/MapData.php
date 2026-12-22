@@ -10,9 +10,11 @@ use stdClass;
  * Shapes for the map. PostGIS writes the GeoJSON itself, with six decimals
  * (11 cm), so hundreds of buildings don't have to become models first.
  *
- * Shapes are plain objects, never arrays. Inertia looks inside every array for
- * values that load later, and with tens of thousands of coordinates that made
- * the page wait for seconds.
+ * Shapes are never arrays. Inertia looks inside every array for values that
+ * load later, and with tens of thousands of coordinates that made the page
+ * wait for seconds. The shapes of places even go out as text: the browser
+ * copies every page into its history, and one piece of text is copied much
+ * faster than thousands of numbers.
  */
 class MapData
 {
@@ -49,7 +51,7 @@ class MapData
 
     /**
      * Empty values are left out, because most buildings have neither a name
-     * nor a code.
+     * nor a code. Each shape is GeoJSON text.
      *
      * @return object{zones: list<stdClass>, buildings: list<stdClass>, gates: list<stdClass>}&stdClass
      */
@@ -64,7 +66,7 @@ class MapData
                     'area_m2', round(ST_Area(ST_Transform(shape, 32748))),
                     'shape_source', shape_source,
                     'updated_at', updated_at::text,
-                    'shape', ST_AsGeoJSON(shape, 6)::json
+                    'shape', ST_AsGeoJSON(shape, 6)
                 ) order by code), '[]')
                 from zones
                 where campus_id = ?
@@ -80,7 +82,7 @@ class MapData
                     'area_m2', round(ST_Area(ST_Transform(shape, 32748))),
                     'shape_source', shape_source,
                     'updated_at', updated_at::text,
-                    'shape', ST_AsGeoJSON(shape, 6)::json
+                    'shape', ST_AsGeoJSON(shape, 6)
                 )) order by name, code, id), '[]')
                 from buildings
                 where campus_id = ?
