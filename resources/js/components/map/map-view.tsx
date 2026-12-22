@@ -19,12 +19,15 @@ if (!import.meta.env.SSR) {
 export function MapView({
     label,
     tiles,
+    preview,
     map,
     onReady,
     onSelect,
 }: {
     label: string;
     tiles: Tiles;
+    /** A drawing of the campus, for until the map is ready. */
+    preview: string;
     map: CampusMap | null;
     onReady: (map: CampusMap | null) => void;
     onSelect: (selection: Selection | null) => void;
@@ -74,9 +77,20 @@ export function MapView({
             </p>
 
             {!map && (
-                <p className="absolute inset-0 grid place-content-center bg-muted p-6 text-center text-muted-foreground">
-                    {failed ? t('map.failed') : t('map.loading')}
-                </p>
+                <div className="absolute inset-0 bg-muted">
+                    {/* Comes with the page, while the map needs seconds on a
+                        slow phone. It stays when the map can't load. The
+                        dark theme turns it around, like the map's tiles. */}
+                    <img
+                        src={preview}
+                        alt=""
+                        fetchPriority="high"
+                        className="size-full p-4 dark:hue-rotate-180 dark:invert"
+                    />
+                    <p className="absolute top-2.5 right-2.5 left-2.5 w-fit rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground">
+                        {failed ? t('map.failed') : t('map.loading')}
+                    </p>
+                </div>
             )}
 
             {map && (

@@ -23,11 +23,19 @@ type Props = {
     campuses: CampusStop[];
     campus: Campus;
     tiles: Tiles;
+    /** The address of a drawing of the campus, for until the map is ready. */
+    preview: string;
     /** Follows a moment after the page. */
     places?: Places;
 };
 
-export default function MapPage({ campuses, campus, tiles, places }: Props) {
+export default function MapPage({
+    campuses,
+    campus,
+    tiles,
+    preview,
+    places,
+}: Props) {
     const { url } = usePage();
     const [map, setMap] = useState<CampusMap | null>(null);
     const selection = readSelection(url);
@@ -81,6 +89,7 @@ export default function MapPage({ campuses, campus, tiles, places }: Props) {
                     <MapView
                         label={t('map.region_label', { campus: campus.name })}
                         tiles={tiles}
+                        preview={preview}
                         map={map}
                         onReady={setMap}
                         onSelect={select}

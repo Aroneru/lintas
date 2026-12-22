@@ -124,6 +124,32 @@ test.describe('looking around', () => {
         await expect(page.getByLabel('Cari gedung atau zona')).toBeVisible();
     });
 
+    test.describe('when the code of the map cannot load', () => {
+        test.use({ expectedError: /ERR_FAILED/ });
+
+        test('the drawing of the campus and the list stay', async ({
+            page,
+        }) => {
+            await page.route(/\/campus-map-[\w-]+\.js$/, (route) =>
+                route.abort(),
+            );
+            await page.goto('/map/dramaga');
+
+            await expect(
+                page.getByText(
+                    'Peta tidak bisa dimuat. Daftar tempat tetap bisa dipakai.',
+                ),
+            ).toBeVisible();
+            await expect(
+                page.locator('#campus-map img[src*="preview.svg"]'),
+            ).toBeVisible();
+            await page.getByLabel('Cari gedung atau zona').fill('gww');
+            await expect(
+                page.getByRole('link', { name: 'GWW Graha Widya Wisuda' }),
+            ).not.toHaveCount(0);
+        });
+    });
+
     test.describe('on a phone', () => {
         test.use({
             viewport: { width: 360, height: 740 },

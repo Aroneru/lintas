@@ -34,6 +34,27 @@ test.describe('without scripts, the server still shows', () => {
         await expect(page).toHaveURL('/dashboard');
     });
 
+    test.describe('to someone who opens a map', () => {
+        test.use({ person: 'mahasiswa' });
+
+        test('a drawing of the campus where the map goes', async ({ page }) => {
+            await page.goto('/map/dramaga');
+            const drawing = page.locator('#campus-map img[src*="preview.svg"]');
+
+            await expect(drawing).toBeVisible();
+            await expect
+                .poll(() =>
+                    drawing.evaluate(
+                        (image: HTMLImageElement) => image.naturalWidth,
+                    ),
+                )
+                .toBeGreaterThan(0);
+            await expect(page.locator('#campus-map')).toContainText(
+                'Memuat peta',
+            );
+        });
+    });
+
     for (const { person, paths } of pages) {
         test.describe(`to ${person ?? 'guests'}`, () => {
             test.use({ person });

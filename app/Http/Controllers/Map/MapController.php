@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Map;
 
 use App\Academic\Models\Room;
 use App\Gis\MapData;
+use App\Gis\MapPreview;
 use App\Gis\Models\Campus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,7 @@ use stdClass;
 
 class MapController extends Controller
 {
-    public function __invoke(MapData $map, ?Campus $campus = null): Response|RedirectResponse
+    public function __invoke(MapData $map, MapPreview $preview, ?Campus $campus = null): Response|RedirectResponse
     {
         if ($campus === null) {
             return to_route('map', Campus::orderBy('sort_order')->firstOrFail());
@@ -33,6 +34,8 @@ class MapController extends Controller
                 'shape' => $outline->shape,
                 'area_m2' => $outline->area_m2,
             ],
+            // Shown until the map is ready, see MapPreview.
+            'preview' => route('map.preview', ['campus' => $campus, 'v' => $preview->version($campus)], absolute: false),
             'places' => Inertia::defer(function () use ($map, $campus): stdClass {
                 $places = $map->places($campus);
                 $places->rooms = (object) $this->roomsPerBuilding($campus);
