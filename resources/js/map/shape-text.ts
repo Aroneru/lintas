@@ -1,5 +1,5 @@
 import type { Position } from 'geojson';
-import { locale, t } from '@/lib/i18n';
+import { number, t } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
 import type { Shape } from '@/map/types';
 
@@ -142,8 +142,8 @@ const inIndonesia = (longitude: number, latitude: number): boolean =>
 function checkPlace(all: Position[]): void {
     if (all.length > MAX_POINTS) {
         throw new Problem('shapes.too_many_points', {
-            count: all.length.toLocaleString(locale()),
-            max: MAX_POINTS.toLocaleString(locale()),
+            count: number(all.length, 0),
+            max: number(MAX_POINTS, 0),
         });
     }
 
