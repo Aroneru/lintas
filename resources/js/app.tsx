@@ -1,4 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { StrictMode, startTransition } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { LoadingBar } from '@/components/loading-bar';
 import { Toaster } from '@/components/toaster';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -23,19 +25,36 @@ void createInertiaApp({
                 return AppLayout;
         }
     },
-    strictMode: true,
-    withApp(app, { page }) {
+    setup({ el, App, props }) {
+        // The server draws pages for many people, so the language is set right
+        // before each one.
         if (import.meta.env.SSR) {
-            setLanguage(page.props.locale);
+            setLanguage(props.initialPage.props.locale);
         }
 
-        return (
+        const app = (
             <>
-                {app}
+                <StrictMode>
+                    <App {...props} />
+                </StrictMode>
                 <Toaster />
                 <LoadingBar />
             </>
         );
+
+        if (!el) {
+            return app;
+        }
+
+        if (el.hasAttribute('data-server-rendered')) {
+            // React takes over the drawn page in small steps, so that a slow
+            // phone still reacts to taps meanwhile.
+            startTransition(() => {
+                hydrateRoot(el, app);
+            });
+        } else {
+            createRoot(el).render(app);
+        }
     },
     // Our own (components/loading-bar.tsx).
     progress: false,
