@@ -105,6 +105,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Start the app with demo data
+        id: app
         run: |
           sed "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env.example > .env
           docker compose --profile app build
@@ -118,10 +119,13 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:8080
 
+      # Each of these runs when the app does, also when an earlier one failed.
       - name: Measure how fast pages react to taps
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: npm run taps
 
       - name: Measure how fast pages open
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: npm run lighthouse
 
       - name: Show what the app wrote in its log
