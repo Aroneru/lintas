@@ -205,6 +205,57 @@ dialog::backdrop {
     white-space: nowrap;
 }
 
+/*
+ * The bar at the top while a page loads (components/loading-bar.tsx). It only
+ * changes transform and opacity, which the browser can animate without
+ * measuring the page again.
+ */
+.loading-bar {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 60;
+    height: 3px;
+    background-color: var(--primary);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-bar[data-state='loading'] {
+    opacity: 1;
+    /* Quick at first, then slower and slower, never quite at the end. */
+    animation: loading-bar-grow 10s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+.loading-bar[data-state='sending'] {
+    opacity: 1;
+    transition: transform 200ms ease-out;
+}
+
+/* Full width for a moment, then gone. */
+.loading-bar[data-state='done'] {
+    animation: loading-bar-done 300ms ease-out;
+}
+
+@keyframes loading-bar-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(0.9);
+    }
+}
+
+@keyframes loading-bar-done {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

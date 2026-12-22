@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { LoadingBar } from '@/components/loading-bar';
 import { Toaster } from '@/components/toaster';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { setLanguage } from '@/i18n/server';
@@ -32,12 +33,12 @@ void createInertiaApp({
             <>
                 {app}
                 <Toaster />
+                <LoadingBar />
             </>
         );
     },
-    progress: {
-        color: '#4B5563',
-    },
+    // Our own (components/loading-bar.tsx).
+    progress: false,
 });
 
 // This will set light / dark mode on load...
