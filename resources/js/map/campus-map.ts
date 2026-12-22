@@ -36,13 +36,19 @@ const NEAR = 16;
  */
 const SLICE_MS = 25;
 
-/** A small campus is drawn at once. */
-const MIN_PER_SLICE = 20;
+/** A campus with this few places is drawn at once. */
+const FEW = 20;
 
 const keyOf = ({ type, id }: Selection): string => `${type}-${id}`;
 
 /** Lets the browser handle a tap and show what is drawn so far. */
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/** The longitude of a shape's first point, to tell west from east. */
+const longitude = (shape: Shape): number =>
+    shape.type === 'Polygon'
+        ? shape.coordinates[0][0][0]
+        : shape.coordinates[0][0][0][0];
 
 /**
  * The map, without React. It wraps Leaflet, so only this folder knows which
@@ -159,9 +165,16 @@ export class CampusMap {
 
         this.drawHighlight();
 
+        // Neighbours are drawn together. The map redraws the part where
+        // something new is, with all that is drawn there already: a strip
+        // of the campus, and not the whole of it again for each slice.
+        const buildings = [...places.buildings].sort(
+            (one, other) => longitude(one.shape) - longitude(other.shape),
+        );
+
         void this.inSlices(drawing, [
             ...places.zones.map((zone) => () => this.drawZone(zone)),
-            ...places.buildings.map(
+            ...buildings.map(
                 (building) => () => this.drawBuilding(building, places.rooms),
             ),
             ...places.gates.map((gate) => () => this.drawGate(gate)),
@@ -353,18 +366,18 @@ export class CampusMap {
         drawing: number,
         steps: (() => void)[],
     ): Promise<void> {
+        const atOnce = steps.length <= FEW;
         let next = 0;
 
         while (next < steps.length) {
-            const first = next;
             const until = performance.now() + SLICE_MS;
 
-            while (
-                next < steps.length &&
-                (next - first < MIN_PER_SLICE || performance.now() < until)
-            ) {
+            do {
                 steps[next++]();
-            }
+            } while (
+                next < steps.length &&
+                (atOnce || performance.now() < until)
+            );
 
             this.keepOnTop();
 

@@ -304,6 +304,37 @@ describe('a campus with many buildings', () => {
         await vi.waitFor(() => expect(shapesOn(map) - outline).toBe(300));
     });
 
+    it('draws neighbours together, so each part redraws only a strip of the map', () => {
+        slowClock();
+        const map = open();
+
+        map.showPlaces(crowded(300));
+        const drawn: number[] = [];
+        leaflet(map).eachLayer((layer) => {
+            const bounds = layer instanceof L.Polygon && layer.getBounds();
+            if (bounds && bounds.getEast() - bounds.getWest() < 0.001) {
+                drawn.push(bounds.getWest());
+            }
+        });
+
+        // The buildings are listed row by row, thirty to a row.
+        expect(drawn.length).toBeGreaterThan(10);
+        expect(Math.max(...drawn) - Math.min(...drawn)).toBeLessThan(
+            (30 * 0.0003) / 4,
+        );
+    });
+
+    it('keeps each part short, even on a very slow phone', () => {
+        let now = 0;
+        vi.spyOn(performance, 'now').mockImplementation(() => (now += 10));
+        const map = open();
+        const outline = shapesOn(map) - 3;
+
+        map.showPlaces(crowded(300));
+
+        expect(shapesOn(map) - outline).toBeLessThan(5);
+    });
+
     it('stops drawing places that were replaced', async () => {
         slowClock();
         const map = open();
