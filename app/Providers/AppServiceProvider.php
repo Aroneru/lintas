@@ -15,6 +15,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
         $this->configureEmails();
         Inertia::handleExceptionsUsing(new ErrorPage);
+
+        // Octane puts itself here, but it only runs in Docker (docs/decisions/0009).
+        DevCommands::artisan('serve', 'server');
 
         // The browser draws the page then, so people only notice that it's slow.
         // The data of the page stays out of the log, it can be personal.

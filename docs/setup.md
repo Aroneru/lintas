@@ -29,7 +29,7 @@ You don't need PostgreSQL, PostGIS or Redis. The database runs in Docker on port
 
 ## Every day
 
-`composer dev` starts the app at <http://localhost:8000>, together with Vite, which shows changes in the browser right away.
+Start Docker, then run `composer dev`. It starts the database, the app at <http://localhost:8000>, and Vite, which shows changes in the browser right away. Ctrl+C stops everything except the database.
 
 | Command | What it does |
 |---|---|
@@ -43,7 +43,8 @@ You don't need PostgreSQL, PostGIS or Redis. The database runs in Docker on port
 | What you see | What to do |
 |---|---|
 | `could not find driver` | Turn on the PHP extension `pdo_pgsql` |
-| `Connection refused` on port 5440 | Start Docker, then run `docker compose up -d --wait` |
+| `failed to connect to the docker API` | Start Docker, wait until it's ready, then run the command again |
+| `Connection refused` on port 5440 | The database isn't running. Start Docker, then run `docker compose up -d --wait` |
 | `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env` |
 | `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
 | The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |

@@ -57,7 +57,7 @@ Start Docker, then run this in the project folder:
 composer setup
 ```
 
-It installs everything, creates `.env` with a new key, starts the database, and fills it with the map, invented rooms and demo accounts. After that, this starts the app at <http://localhost:8000>:
+It installs everything, creates `.env` with a new key, starts the database, and fills it with the map, invented rooms and demo accounts. From then on, this starts the database and the app at <http://localhost:8000>:
 
 ```bash
 composer dev

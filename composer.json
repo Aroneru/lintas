@@ -51,6 +51,7 @@
             "npm run build"
         ],
         "dev": [
+            "docker compose up -d --wait",
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
