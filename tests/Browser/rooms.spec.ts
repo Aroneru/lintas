@@ -1,4 +1,4 @@
-import { expect, test } from './app';
+import { expect, focusRing, test } from './app';
 
 test.describe('as a student', () => {
     test.use({ person: 'mahasiswa' });
@@ -183,6 +183,43 @@ test.describe('as a room manager', () => {
             viewport: { width: 360, height: 740 },
             hasTouch: true,
             isMobile: true,
+        });
+
+        test('rooms further down are only drawn when they come into sight', async ({
+            page,
+        }) => {
+            await page.goto('/rooms');
+            const last = page.getByRole('rowheader').last();
+            // Otherwise each key typed in the search would draw all of them.
+            const skipped = () =>
+                last.evaluate(
+                    (cell) =>
+                        !cell.checkVisibility({ contentVisibilityAuto: true }),
+                );
+
+            expect(await skipped()).toBe(true);
+            await last.scrollIntoViewIfNeeded();
+            await expect.poll(skipped).toBe(false);
+        });
+
+        test('every room can be reached with the keyboard, its focus ring whole', async ({
+            page,
+        }) => {
+            await page.goto('/rooms');
+            const rooms = page.getByRole('table').getByRole('link');
+            const count = await rooms.count();
+            expect(count).toBeGreaterThan(10);
+
+            await rooms.first().focus();
+            for (let index = 1; index < count; index++) {
+                await page.keyboard.press('Tab');
+                await expect(rooms.nth(index)).toBeFocused();
+                expect(await focusRing(page)).toEqual({
+                    shown: true,
+                    cutOff: 0,
+                });
+            }
+            await expect(rooms.last()).toBeInViewport();
         });
 
         for (const path of [

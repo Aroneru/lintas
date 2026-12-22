@@ -1,4 +1,4 @@
-import { expect, test } from './app';
+import { expect, focusRing, test } from './app';
 
 type Nested = number | Nested[];
 
@@ -79,5 +79,24 @@ test.describe('as an admin', () => {
                 expect(tooWide).toBe(false);
             });
         }
+
+        test('the buttons for each person show their whole focus ring', async ({
+            page,
+        }) => {
+            await page.goto('/users');
+            const buttons = page.getByRole('table').getByRole('button');
+            const count = await buttons.count();
+            expect(count).toBeGreaterThan(8);
+
+            await buttons.first().focus();
+            for (let index = 1; index < count; index++) {
+                await page.keyboard.press('Tab');
+                await expect(buttons.nth(index)).toBeFocused();
+                expect(await focusRing(page)).toEqual({
+                    shown: true,
+                    cutOff: 0,
+                });
+            }
+        });
     });
 });

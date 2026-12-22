@@ -58,11 +58,22 @@ export function DataTable<Row>({
                     </tr>
                 </thead>
                 <tbody role="rowgroup" className="@max-2xl:block">
-                    {rows.map((row) => (
+                    {rows.map((row, rowIndex) => (
                         <tr
                             key={rowKey(row)}
                             role="row"
-                            className="border-b last:border-b-0 @max-2xl:block @max-2xl:py-3"
+                            className={cn(
+                                'border-b last:border-b-0 @max-2xl:relative @max-2xl:block @max-2xl:py-3',
+                                // Room on the sides for focus rings (see below).
+                                // The line between blocks is drawn inside it.
+                                '@max-2xl:-mx-3 @max-2xl:border-b-0 @max-2xl:px-3 @max-2xl:not-last:after:absolute @max-2xl:not-last:after:inset-x-3 @max-2xl:not-last:after:bottom-0 @max-2xl:not-last:after:border-b',
+                                // The browser skips blocks out of sight, so a
+                                // page of them reacts faster. Such a block cuts
+                                // off what reaches out of it. The first ones
+                                // always are in sight.
+                                rowIndex > 3 &&
+                                    '@max-2xl:[contain-intrinsic-size:auto_none_auto_11rem] @max-2xl:[content-visibility:auto]',
+                            )}
                         >
                             {columns.map((column, index) =>
                                 index === 0 ? (

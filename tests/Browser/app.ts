@@ -80,4 +80,32 @@ export const test = base.extend<
     },
 });
 
+/**
+ * How the focus ring of what has focus shows. A block of a table that the
+ * browser skips while it's out of sight cuts off what reaches out of it.
+ */
+export function focusRing(page: Page) {
+    return page.evaluate(() => {
+        const focused = document.activeElement as HTMLElement;
+        const style = getComputedStyle(focused);
+        const reach =
+            parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        const ring = focused.getBoundingClientRect();
+        const block = (
+            focused.closest('tr') ?? document.body
+        ).getBoundingClientRect();
+
+        return {
+            shown: style.outlineStyle !== 'none',
+            cutOff: Math.max(
+                0,
+                block.left - (ring.left - reach),
+                ring.right + reach - block.right,
+                block.top - (ring.top - reach),
+                ring.bottom + reach - block.bottom,
+            ),
+        };
+    });
+}
+
 export { expect };
