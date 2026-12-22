@@ -6,7 +6,16 @@ import { OutlineEditor, toLatLngs } from '@/map/outline-editor';
 import type { EditHandlers } from '@/map/outline-editor';
 import { readStyles } from '@/map/styles';
 import type { Styles } from '@/map/styles';
-import type { Campus, Places, Selection, Shape, Tiles } from '@/map/types';
+import type {
+    Building,
+    Campus,
+    Gate,
+    Places,
+    Selection,
+    Shape,
+    Tiles,
+    Zone,
+} from '@/map/types';
 import '../../css/map.css';
 
 type Options = {
@@ -21,7 +30,19 @@ const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 /** Further away than this zoom, codes of zones would cover each other. */
 const NEAR = 16;
 
+/**
+ * Drawing a shape takes a slow phone about a millisecond. Hundreds of them at
+ * once would make a tap wait, so they are drawn in slices of this long.
+ */
+const SLICE_MS = 25;
+
+/** A small campus is drawn at once. */
+const MIN_PER_SLICE = 20;
+
 const keyOf = ({ type, id }: Selection): string => `${type}-${id}`;
+
+/** Lets the browser handle a tap and show what is drawn so far. */
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
  * The map, without React. It wraps Leaflet, so only this folder knows which
@@ -48,6 +69,8 @@ export class CampusMap {
     private selection: Selection | null = null;
     private clicked: string | null = null;
     private editor: OutlineEditor | null = null;
+    /** Goes up with each drawing, so an older one stops. */
+    private drawing = 0;
 
     constructor(
         private element: HTMLElement,
@@ -113,57 +136,36 @@ export class CampusMap {
         }
     }
 
+    /**
+     * Draws the zones, buildings and gates of the campus. Hundreds of them are
+     * drawn in slices, and a newer call stops an older one.
+     */
     showPlaces(places: Places): void {
+        const drawing = ++this.drawing;
         this.places = places;
         this.shapes.clear();
         this.zones.clearLayers();
         this.buildings.clearLayers();
         this.gates.clearLayers();
 
+        // Known before they are drawn, so a place can be marked right away.
         for (const zone of places.zones) {
             this.shapes.set(`zone-${zone.id}`, zone.shape);
-
-            // A campus that isn't divided has one zone with the same outline.
-            if (zone.shape_source !== 'campus') {
-                const layer = this.polygon(
-                    zone.shape,
-                    this.styles[
-                        zone.shape_source === 'estimate' ? 'estimate' : 'zone'
-                    ],
-                    { type: 'zone', id: zone.id },
-                    zone.name,
-                ).addTo(this.zones);
-
-                this.label(zone.code, layer.getBounds().getCenter()).addTo(
-                    this.zones,
-                );
-            }
         }
 
         for (const building of places.buildings) {
             this.shapes.set(`building-${building.id}`, building.shape);
-            this.polygon(
-                building.shape,
-                this.styles[building.id in places.rooms ? 'rooms' : 'building'],
-                { type: 'building', id: building.id },
-                building.name ?? building.code ?? t('map.unnamed'),
-            ).addTo(this.buildings);
         }
 
-        for (const gate of places.gates) {
-            const [longitude, latitude] = gate.location;
-
-            L.circleMarker([latitude, longitude], {
-                ...this.styles.gate,
-                radius: this.gateSize(),
-                pmIgnore: true,
-                title: gate.name ?? t('map.gate'),
-            } as L.CircleMarkerOptions).addTo(this.gates);
-        }
-
-        // What was drawn last is on top.
         this.drawHighlight();
-        this.editor?.bringToFront();
+
+        void this.inSlices(drawing, [
+            ...places.zones.map((zone) => () => this.drawZone(zone)),
+            ...places.buildings.map(
+                (building) => () => this.drawBuilding(building, places.rooms),
+            ),
+            ...places.gates.map((gate) => () => this.drawGate(gate)),
+        ]);
     }
 
     /** Marks a place, and moves the map if it isn't in sight. */
@@ -267,6 +269,7 @@ export class CampusMap {
     }
 
     remove(): void {
+        this.drawing++;
         this.stopEditing();
         this.theme.disconnect();
         this.resize.disconnect();
@@ -346,6 +349,77 @@ export class CampusMap {
         }
     }
 
+    private async inSlices(
+        drawing: number,
+        steps: (() => void)[],
+    ): Promise<void> {
+        let next = 0;
+
+        while (next < steps.length) {
+            const first = next;
+            const until = performance.now() + SLICE_MS;
+
+            while (
+                next < steps.length &&
+                (next - first < MIN_PER_SLICE || performance.now() < until)
+            ) {
+                steps[next++]();
+            }
+
+            this.keepOnTop();
+
+            if (next < steps.length) {
+                await pause();
+
+                if (drawing !== this.drawing) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private drawZone(zone: Zone): void {
+        // A campus that isn't divided has one zone with the same outline.
+        if (zone.shape_source === 'campus') {
+            return;
+        }
+
+        const layer = this.polygon(
+            zone.shape,
+            this.styles[zone.shape_source === 'estimate' ? 'estimate' : 'zone'],
+            { type: 'zone', id: zone.id },
+            zone.name,
+        ).addTo(this.zones);
+
+        this.label(zone.code, layer.getBounds().getCenter()).addTo(this.zones);
+    }
+
+    private drawBuilding(building: Building, rooms: Places['rooms']): void {
+        this.polygon(
+            building.shape,
+            this.styles[building.id in rooms ? 'rooms' : 'building'],
+            { type: 'building', id: building.id },
+            building.name ?? building.code ?? t('map.unnamed'),
+        ).addTo(this.buildings);
+    }
+
+    private drawGate(gate: Gate): void {
+        const [longitude, latitude] = gate.location;
+
+        L.circleMarker([latitude, longitude], {
+            ...this.styles.gate,
+            radius: this.gateSize(),
+            pmIgnore: true,
+            title: gate.name ?? t('map.gate'),
+        } as L.CircleMarkerOptions).addTo(this.gates);
+    }
+
+    /** What was drawn last is on top, so these are moved up again. */
+    private keepOnTop(): void {
+        this.highlight.eachLayer((layer) => (layer as L.Path).bringToFront());
+        this.editor?.bringToFront();
+    }
+
     /** The chosen place, except while its outline is being changed. */
     private drawHighlight(): void {
         this.highlight.clearLayers();
@@ -405,7 +479,15 @@ export class CampusMap {
     }
 
     private updateColors(): void {
-        this.styles = readStyles(this.element);
+        const styles = readStyles(this.element);
+
+        // Other classes of the page can change too, not only the theme.
+        // Drawing hundreds of shapes again would make a phone wait.
+        if (JSON.stringify(styles) === JSON.stringify(this.styles)) {
+            return;
+        }
+
+        this.styles = styles;
         this.drawOutline();
 
         if (this.places) {

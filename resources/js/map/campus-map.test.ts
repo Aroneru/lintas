@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import {
+    afterEach,
     beforeAll,
     beforeEach,
     describe,
@@ -86,6 +87,18 @@ const shapesOn = (map: CampusMap): number => {
     });
 
     return count;
+};
+
+/** Leaflet numbers every layer, a new one gets a new number. */
+const shapeIds = (map: CampusMap): number[] => {
+    const ids: number[] = [];
+    leaflet(map).eachLayer((layer) => {
+        if (layer instanceof L.Polygon) {
+            ids.push(L.stamp(layer));
+        }
+    });
+
+    return ids;
 };
 
 const clickOn = (map: CampusMap, title: string): void => {
@@ -207,6 +220,32 @@ describe('CampusMap', () => {
         expect(tooltip?.querySelector('img')).toBeNull();
     });
 
+    it('keeps its shapes when another class of the page changes', async () => {
+        const map = open();
+        const before = shapeIds(map);
+
+        // Inertia's own loading bar did this, for example.
+        document.documentElement.classList.add('nprogress-busy');
+        await Promise.resolve();
+        document.documentElement.classList.remove('nprogress-busy');
+        await Promise.resolve();
+
+        expect(shapeIds(map)).toEqual(before);
+    });
+
+    it('draws its shapes again in the colors of another theme', async () => {
+        element.style.setProperty('--map-zone', 'rgb(0, 0, 255)');
+        const map = open();
+        const before = shapeIds(map);
+
+        element.style.setProperty('--map-zone', 'rgb(255, 255, 0)');
+        document.documentElement.classList.add('dark');
+        await Promise.resolve();
+        document.documentElement.classList.remove('dark');
+
+        expect(shapeIds(map)).not.toEqual(before);
+    });
+
     it('shows codes of zones on the map, and leaves out an undivided campus', () => {
         const map = open();
         expect(element.querySelector('.map-label')).toHaveTextContent('A');
@@ -218,6 +257,89 @@ describe('CampusMap', () => {
             ],
         });
         expect(element.querySelector('.map-label')).toBeNull();
+    });
+});
+
+describe('a campus with many buildings', () => {
+    /** Buildings side by side, thirty in a row. */
+    const crowded = (count: number): Places => ({
+        zones: [],
+        buildings: Array.from(
+            { length: count },
+            (_, index) =>
+                ({
+                    id: 100 + index,
+                    shape: square(
+                        106.8 + (index % 30) * 0.0003,
+                        -6.6 + Math.floor(index / 30) * 0.0003,
+                        0.0002,
+                    ),
+                }) as Building,
+        ),
+        gates: [],
+        rooms: {},
+    });
+
+    /** Each look at the clock takes a millisecond, as on a slow phone. */
+    const slowClock = () => {
+        let now = 0;
+        vi.spyOn(performance, 'now').mockImplementation(() => ++now);
+    };
+
+    const aMoment = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('draws them in parts, so that a phone still reacts to a tap', async () => {
+        slowClock();
+        const map = open();
+        const outline = shapesOn(map) - 3;
+
+        map.showPlaces(crowded(300));
+        expect(shapesOn(map) - outline).toBeGreaterThan(0);
+        expect(shapesOn(map) - outline).toBeLessThan(300);
+
+        await vi.waitFor(() => expect(shapesOn(map) - outline).toBe(300));
+    });
+
+    it('stops drawing places that were replaced', async () => {
+        slowClock();
+        const map = open();
+        const before = shapesOn(map);
+
+        map.showPlaces(crowded(300));
+        map.showPlaces(places);
+        await aMoment();
+
+        expect(shapesOn(map)).toBe(before);
+    });
+
+    it('stops drawing when the map is closed', async () => {
+        slowClock();
+        const map = open();
+        const failed = vi.fn();
+        window.addEventListener('error', failed);
+
+        map.showPlaces(crowded(300));
+        map.remove();
+        await aMoment();
+
+        window.removeEventListener('error', failed);
+        expect(failed).not.toHaveBeenCalled();
+    });
+
+    it('can mark a place before its shape is drawn', () => {
+        slowClock();
+        const map = open();
+        leaflet(map).setZoom(13, { animate: false });
+        const move = vi.spyOn(leaflet(map), 'fitBounds');
+
+        map.showPlaces(crowded(300));
+        map.select({ type: 'building', id: 399 });
+
+        expect(move).toHaveBeenCalledOnce();
     });
 });
 
