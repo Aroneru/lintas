@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * A drawing of a campus with its zones and buildings, for the moment before
  * its map is ready. On a slow phone the map needs seconds for its code and its
- * background, and this drawing comes right with the page.
+ * background. The drawing is part of the page: as a file of its own it shared
+ * a slow connection with the scripts and came only after two seconds.
  *
  * It is drawn in the projection of the map (Web Mercator, EPSG:3857), in whole
  * metres, framed like the first view of the map and in the colours of
@@ -17,39 +18,30 @@ use Illuminate\Support\Facades\DB;
  */
 class MapPreview
 {
-    /** Goes up when the drawing itself changes, so browsers drop the old one. */
-    private const int STYLE = 1;
-
     /**
      * Browsers count a picture at the size it is shown only if it is at least
      * that large itself.
      */
     private const int SIZE = 1600;
 
-    /** @var array<string, string> What each path looks like, as on the map. */
+    /**
+     * @var array<string, string> What each path looks like, as on the map. In
+     *                            single quotes, which a page doesn't escape.
+     */
     private const array LOOKS = [
-        'outline' => 'fill="none" stroke="#0b4636" stroke-width="3"',
-        'zones' => 'fill="#0f5c47" fill-opacity=".08" stroke="#0f5c47" stroke-width="2" stroke-dasharray="8 5"',
-        'estimates' => 'fill="#0f5c47" fill-opacity=".08" stroke="#0f5c47" stroke-width="3" stroke-dasharray="1 6"',
-        'buildings' => 'fill="#7c8f91" fill-opacity=".45" stroke="#4c5f62" stroke-width="1"',
+        'outline' => "fill='none' stroke='#0b4636' stroke-width='3'",
+        'zones' => "fill='#0f5c47' fill-opacity='.08' stroke='#0f5c47' stroke-width='2' stroke-dasharray='8 5'",
+        'estimates' => "fill='#0f5c47' fill-opacity='.08' stroke='#0f5c47' stroke-width='3' stroke-dasharray='1 6'",
+        'buildings' => "fill='#7c8f91' fill-opacity='.45' stroke='#4c5f62' stroke-width='1'",
     ];
 
     /**
-     * Changes with every change to the campus, its zones and its buildings,
-     * so the address of the drawing can include it. A deleted place changes
-     * the count, any other change the time of the last one.
+     * The drawing as the address of a picture. Only "#" needs escaping, as it
+     * would end the address.
      */
-    public function version(Campus $campus): string
+    public function dataUri(Campus $campus): string
     {
-        $state = DB::scalar(<<<'SQL'
-            select concat_ws('|',
-                (select updated_at from campuses where id = ?),
-                (select count(*) || '@' || coalesce(max(updated_at)::text, '') from zones where campus_id = ?),
-                (select count(*) || '@' || coalesce(max(updated_at)::text, '') from buildings where campus_id = ?)
-            )
-            SQL, array_fill(0, 3, $campus->id));
-
-        return substr(md5(self::STYLE.'|'.$state), 0, 12);
+        return 'data:image/svg+xml,'.str_replace('#', '%23', $this->svg($campus));
     }
 
     /**
@@ -94,12 +86,12 @@ class MapPreview
         // In the order the map draws them, so buildings lie on top.
         foreach (self::LOOKS as $kind => $look) {
             if ($drawing->{$kind} !== null) {
-                $paths .= "<path id=\"{$kind}\" {$look} vector-effect=\"non-scaling-stroke\" d=\"{$drawing->{$kind}}\"/>";
+                $paths .= "<path id='{$kind}' {$look} vector-effect='non-scaling-stroke' d='{$drawing->{$kind}}'/>";
             }
         }
 
         return sprintf(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" stroke-linecap="round" stroke-linejoin="round">%s</svg>',
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d' width='%d' height='%d' stroke-linecap='round' stroke-linejoin='round'>%s</svg>",
             $width,
             $height,
             (int) round($width * $scale),

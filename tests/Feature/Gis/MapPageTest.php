@@ -19,7 +19,7 @@ beforeEach(function () {
 
 it('sends guests to the login page', function (string $url) {
     $this->get($url)->assertRedirect('/login');
-})->with(['/map', '/map/contoh', '/map/contoh/preview.svg', '/map/data']);
+})->with(['/map', '/map/contoh', '/map/data']);
 
 it('opens the first campus', function () {
     Campus::factory()->create(['sort_order' => 2]);

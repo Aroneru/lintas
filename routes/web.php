@@ -8,7 +8,6 @@ use App\Http\Controllers\Map\BuildingController;
 use App\Http\Controllers\Map\CampusShapeController;
 use App\Http\Controllers\Map\MapController;
 use App\Http\Controllers\Map\MapDataController;
-use App\Http\Controllers\Map\MapPreviewController;
 use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
@@ -26,7 +25,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('map/data', MapDataController::class)->name('map.data');
     Route::get('map/{campus?}', MapController::class)->name('map');
-    Route::get('map/{campus}/preview.svg', MapPreviewController::class)->name('map.preview');
 
     Route::middleware('can:'.Permission::EditShapes->value)->prefix('map')->name('map.')->group(function () {
         // When someone else deleted it while this person was editing.

@@ -34,12 +34,6 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        {{-- The largest picture of the page. Asked for before the scripts, which
-             would otherwise take every connection a browser opens to a server --}}
-        @isset($preloadImage)
-            <link rel="preload" as="image" href="{{ $preloadImage }}" fetchpriority="high">
-        @endisset
-
         {{-- Saves time when the map asks for its first tiles --}}
         @isset($tileServer)
             <link rel="preconnect" href="{{ $tileServer }}">

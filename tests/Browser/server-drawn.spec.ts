@@ -39,7 +39,9 @@ test.describe('without scripts, the server still shows', () => {
 
         test('a drawing of the campus where the map goes', async ({ page }) => {
             await page.goto('/map/dramaga');
-            const drawing = page.locator('#campus-map img[src*="preview.svg"]');
+            const drawing = page.locator(
+                '#campus-map img[src^="data:image/svg+xml"]',
+            );
 
             await expect(drawing).toBeVisible();
             await expect

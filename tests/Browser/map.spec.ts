@@ -141,7 +141,7 @@ test.describe('looking around', () => {
                 ),
             ).toBeVisible();
             await expect(
-                page.locator('#campus-map img[src*="preview.svg"]'),
+                page.locator('#campus-map img[src^="data:image/svg+xml"]'),
             ).toBeVisible();
             await page.getByLabel('Cari gedung atau zona').fill('gww');
             await expect(

@@ -26,7 +26,7 @@ export function MapView({
 }: {
     label: string;
     tiles: Tiles;
-    /** A drawing of the campus, for until the map is ready. */
+    /** A drawing of the campus, for until the map is ready. A data: address. */
     preview: string;
     map: CampusMap | null;
     onReady: (map: CampusMap | null) => void;
@@ -78,13 +78,12 @@ export function MapView({
 
             {!map && (
                 <div className="absolute inset-0 bg-muted">
-                    {/* Comes with the page, while the map needs seconds on a
+                    {/* Part of the page, while the map needs seconds on a
                         slow phone. It stays when the map can't load. The
                         dark theme turns it around, like the map's tiles. */}
                     <img
                         src={preview}
                         alt=""
-                        fetchPriority="high"
                         className="size-full p-4 dark:hue-rotate-180 dark:invert"
                     />
                     <p className="absolute top-2.5 right-2.5 left-2.5 w-fit rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground">
