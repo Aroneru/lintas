@@ -47,6 +47,7 @@ Start Docker, then run `composer dev`. It starts the database, the app at <http:
 | `Connection refused` on port 5440 | The database isn't running. Start Docker, then run `docker compose up -d --wait` |
 | `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env` |
 | `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
+| Pages stay empty, and the browser can't reach port 5173 | Vite stopped but left the file `public/hot` behind. Run `composer dev` again, or delete that file |
 | The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |
 | An email doesn't arrive | `MAIL_MAILER=log` only writes emails to `storage/logs/laravel.log` |
 | Windows gets slow while Docker runs | Docker may use half of the memory. To limit it, create the file `%UserProfile%\.wslconfig` with the two lines below, save your work, and run `wsl --shutdown`. This stops everything that uses WSL |
