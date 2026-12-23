@@ -16,12 +16,12 @@ You decided numbers 1 to 3 on 2026-12-18 and asked IPB about Saturday (number 7)
 | # | Decision | Outcome | Needed for |
 |---|---|---|---|
 | 1 | Map library. react-leaflet uses the Hippocratic License, which isn't a standard open-source license | **Decided:** Leaflet with a small wrapper of our own ([ADR 0007](decisions/0007-leaflet-without-react-leaflet.md)) | Milestone 1 |
-| 2 | Git | **Decided:** a private repository on your GitHub account | Milestone 1 |
+| 2 | Git | **Decided:** a repository on your GitHub account. It was private at first, and is public with the MIT License since 2026-12-22 | Milestone 1 |
 | 3 | React UI kit | **Decided:** there is none. I build the components in React, starting from the ones in Laravel's starter kit | Milestone 1 |
 | 4 | The travel mode that sets the hard limit | The faster of walking and ojol, so nobody needs their own vehicle ([ADR 0004](decisions/0004-travel-time-matrix.md)) | Milestone 2 |
 | 5 | The pilot | Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi | Milestone 3 |
 | 6 | When a two-unit class ends | 09:40, as in PPKU's published schedule, not 09:50. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
-| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Still open: which programs use Saturday, and at what hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
+| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (your answer of 2026-12-22), so any course can get a class then. Still open: at what hours. Until IPB answers, Saturday has the weekday hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
 | 8 | Real room data | Send the template or ask for an export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
 
 Where to host it, and for how much, can wait until Milestone 7.
@@ -327,7 +327,7 @@ Because the data is invented, this shows that the method works. It doesn't show 
 | Rough travel times cause false alarms | Two levels of travel problem, visible origin of each value, and your own measurements |
 | IPB's real rules differ | Rules are settings. The eight most important questions come first in the list |
 | The CP-SAT model is too large | Measure first, then split by time and room, or by campus cluster |
-| The map has no building names in the city campuses | You or someone who knows them marks CA, CB, CC and Delta in Milestone 1 |
+| The map has no building names in the city campuses | You marked CA and CB. The others have invented names until someone who knows them gives them their real ones ([questions 7 and 41](research/06-questions.md)) |
 | This laptop runs out of memory | Docker gets a limit, and OSRM runs only when needed ([setup](setup.md)) |
 | No permission for real data | Everything works with synthetic data |
 | The project is large for one person | The MVP stands on its own after Milestone 3 |
