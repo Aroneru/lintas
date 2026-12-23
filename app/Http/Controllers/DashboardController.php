@@ -99,12 +99,15 @@ class DashboardController extends Controller
     }
 
     /**
-     * Rooms can only be in buildings that people can recognise.
+     * Rooms can only be in buildings that people can recognise, and nobody
+     * recognises a building by an invented name.
      *
      * @param  Builder<Building>  $buildings
      */
     private function named(Builder $buildings): void
     {
-        $buildings->whereAny(['name', 'code'], '<>', '');
+        $buildings->where(fn (Builder $query) => $query
+            ->where('code', '<>', '')
+            ->orWhere(fn (Builder $query) => $query->where('name', '<>', '')->where('name_invented', false)));
     }
 }

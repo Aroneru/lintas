@@ -105,17 +105,23 @@ class LoadPlaces
      */
     private function buildings(string $folder, bool $resetShapes): array
     {
-        return $this->upsert('buildings', ['osm_id'], $this->notRemoved($this->features("{$folder}/osm/buildings.geojson")), [
+        $buildings = $this->named(
+            $this->notRemoved($this->features("{$folder}/osm/buildings.geojson")),
+            "{$folder}/building_names.csv",
+        );
+
+        return $this->upsert('buildings', ['osm_id'], $buildings, [
             'campus_id' => "(select id from campuses where code = item->'properties'->>'campus')",
             'osm_id' => "item->'properties'->>'osm_id'",
             'name' => "item->'properties'->>'name'",
+            'name_invented' => "coalesce((item->'properties'->>'name_invented')::boolean, false)",
             'code' => "item->'properties'->>'short_name'",
             'other_names' => "item->'properties'->>'alt_name'",
             'kind' => "item->'properties'->>'building'",
             'levels' => "case when item->'properties'->>'levels' ~ '^[0-9]{1,2}$' then (item->'properties'->>'levels')::int end",
             'shape' => "ST_Multi(ST_GeomFromGeoJSON(item->'geometry'))",
             'shape_source' => "'osm'",
-        ], $this->protected($resetShapes, ['name', 'code', 'other_names', 'levels']));
+        ], $this->protected($resetShapes, ['name', 'name_invented', 'code', 'other_names', 'levels']));
     }
 
     /**
@@ -224,6 +230,30 @@ class LoadPlaces
     private function features(string $path): array
     {
         return File::json($path, JSON_THROW_ON_ERROR)['features'];
+    }
+
+    /**
+     * Gives a building that has no name in OpenStreetMap the one from the
+     * file. Most of these are invented, until someone who knows the campus
+     * changes them in Lintas.
+     *
+     * @param  list<array{properties: array<string, mixed>, geometry: array<string, mixed>}>  $features
+     * @return list<array{properties: array<string, mixed>, geometry: array<string, mixed>}>
+     */
+    private function named(array $features, string $path): array
+    {
+        $names = array_column(Csv::read($path), null, 'osm_id');
+
+        return array_map(function (array $feature) use ($names): array {
+            $row = $names[$feature['properties']['osm_id']] ?? null;
+
+            if ($row !== null && ! isset($feature['properties']['name'])) {
+                $feature['properties']['name'] = $row['name'];
+                $feature['properties']['name_invented'] = $row['source'] === 'invented';
+            }
+
+            return $feature;
+        }, $features);
     }
 
     /**

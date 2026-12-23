@@ -104,6 +104,7 @@ class MapData
     /**
      * Everything that came from OpenStreetMap, including corrections made here,
      * as one GeoJSON file. Its license (ODbL) asks us to share it alike.
+     * Invented names stay out: they are neither from there nor true.
      */
     public function export(): string
     {
@@ -129,7 +130,8 @@ class MapData
                 from zones join campuses on campuses.id = zones.campus_id
                 union all
                 select campuses.sort_order, 3, buildings.id, ST_AsGeoJSON(buildings.shape, 7)::json,
-                    json_build_object('kind', 'building', 'campus', campuses.code, 'zone', zones.code, 'name', buildings.name,
+                    json_build_object('kind', 'building', 'campus', campuses.code, 'zone', zones.code,
+                        'name', case when not buildings.name_invented then buildings.name end,
                         'code', buildings.code, 'other_names', buildings.other_names, 'levels', buildings.levels,
                         'osm_id', buildings.osm_id, 'shape_source', buildings.shape_source)
                 from buildings join campuses on campuses.id = buildings.campus_id left join zones on zones.id = buildings.zone_id

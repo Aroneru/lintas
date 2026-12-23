@@ -50,6 +50,11 @@ class ChangePlace
                 $place->details_edited = true;
             }
 
+            // Whoever types a name knows the building by it.
+            if ($place instanceof Building && $place->isDirty('name')) {
+                $place->name_invented = false;
+            }
+
             if ($shape !== null) {
                 $place->fill(['shape' => $shape, 'shape_source' => ShapeSource::Manual]);
             }

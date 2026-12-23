@@ -6,6 +6,7 @@
 |---|---|---|
 | `seed/campuses.csv` | Facts about the six campuses from IPB sources, with confidence levels | Coordinates, map areas and gate names: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
 | `seed/osm/` | Campus outlines, buildings, gates, paths and proposed Dramaga zones | ODbL 1.0, © OpenStreetMap contributors |
+| `seed/building_names.csv` | Names for 122 buildings that OpenStreetMap has no name for. 120 are **invented**; Gedung CA and CB at Cilibende were named by the project owner. Lintas uses them only while OpenStreetMap has no name, and never over a name changed in Lintas | This project |
 | `seed/rooms_synthetic.csv` | 60 **invented** rooms for development | This project |
 | `seed/travel_campuses_draft.csv` | Estimated travel times between campuses | ODbL 1.0, calculated from OpenStreetMap |
 | `seed/travel_dramaga_zones_draft.csv` | Estimated walks between Dramaga zones | ODbL 1.0, calculated from OpenStreetMap |
@@ -33,6 +34,9 @@ uv run --with matplotlib --with shapely data/tools/preview_maps.py data docs/res
 
 # Create the room template and the synthetic rooms.
 uv run --with openpyxl data/tools/make_rooms.py data/seed/osm/buildings.csv data/templates data/seed
+
+# Name the buildings that have no name, after the rooms, which give some of them their letter.
+uv run data/tools/make_building_names.py data/seed/osm/buildings.csv data/seed/rooms_synthetic.csv data/seed/building_names.csv
 ```
 
 To refresh an area, delete its file in `cache/osm` and run the first command again.

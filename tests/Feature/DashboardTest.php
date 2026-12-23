@@ -88,6 +88,13 @@ it('names a campus where no building has a name or a code', function () {
     expect(seenBy(Role::Scheduler, 'gaps.campuses'))->toBe([]);
 });
 
+it('does not count an invented name, as nobody knows the building by it', function () {
+    $this->building->update(['name' => 'Gedung Fiktif A', 'name_invented' => true]);
+
+    expect(seenBy(Role::Scheduler, 'gaps.campuses'))->toBe([['code' => 'satu', 'name' => 'Kampus IPB Satu']])
+        ->and(seenBy(Role::Student, 'counts.0.named_buildings'))->toBe(0);
+});
+
 it('counts rooms until it is known whether they can be reached without stairs', function () {
     $room = Room::factory()->for($this->building)->create(['step_free' => StepFree::Unknown]);
     expect(seenBy(Role::RoomManager, 'gaps.rooms'))->toBe(1);

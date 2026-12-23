@@ -7,10 +7,12 @@ use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Gate;
 use App\Gis\Models\Zone;
+use App\Support\Csv;
 use Database\Factories\Square;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /** Loads the real files from data/seed. */
 function loadPlaces(bool $resetShapes = false): LoadReport
@@ -62,6 +64,35 @@ it('keeps what people changed, unless the shapes are reset', function () {
     expect($building->fresh()->shape)->toEqual($original)
         ->and($building->fresh()->shape_source)->toBe(ShapeSource::Osm)
         ->and($building->fresh()->name)->toBe('Nama yang benar');
+});
+
+it('names the buildings that have no name in OpenStreetMap, with names that say they are made up', function () {
+    loadPlaces();
+
+    $named = fn (array $osmIds) => Building::whereIn('osm_id', $osmIds)->orderBy('osm_id')->pluck('name')->all();
+    $withRooms = collect(Csv::read(base_path('data/seed/rooms_synthetic.csv')))->pluck('osm_building')->unique();
+    $smallCampuses = ['cilibende', 'gunung-gede', 'sukabumi', 'taman-kencana'];
+
+    expect($named(['way/161505677', 'way/161505696', 'way/161505700']))->toBe(['Gedung CB', 'Gedung CA', 'Gedung Fiktif A'])
+        ->and(Building::where('name_invented', true)->count())->toBe(120)
+        ->and(Building::where('name_invented', true)->where('name', 'not like', 'Gedung Fiktif %')->count())->toBe(0)
+        ->and(Building::whereHas('campus', fn ($query) => $query->whereIn('code', $smallCampuses))->whereNull('name')->count())->toBe(0)
+        ->and(Building::whereIn('osm_id', $withRooms)->whereNull('name')->count())->toBe(0)
+        ->and(Building::whereRelation('campus', 'code', 'dramaga')->whereNull('name')->count())->toBe(643);
+});
+
+it('takes the name from OpenStreetMap over a name from the file', function () {
+    $folder = sys_get_temp_dir().'/lintas-seed-'.Str::random(8);
+    File::copyDirectory(base_path('data/seed'), $folder);
+    File::append("{$folder}/building_names.csv", "way/44354720,dramaga,Gedung Fiktif ZZ,made up\n");
+
+    try {
+        app(LoadPlaces::class)->handle($folder);
+    } finally {
+        File::deleteDirectory($folder);
+    }
+
+    expect(Building::firstWhere('osm_id', 'way/44354720')->name)->toBe('Graha Widya Wisuda');
 });
 
 it('puts every Dramaga building in the same zone as the research did', function () {

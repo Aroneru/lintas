@@ -125,3 +125,11 @@ it('shares the OpenStreetMap data under its own license, without rooms', functio
         ->and($data['features'][1]['properties'])->toBe(['kind' => 'building', 'campus' => 'contoh', 'name' => 'Gedung Satu', 'osm_id' => 'way/1', 'shape_source' => 'osm'])
         ->and($response->getContent())->not->toContain('RAHASIA');
 });
+
+it('leaves invented names out of what it shares', function () {
+    Building::factory()->for($this->campus)->create(['name' => 'Gedung Fiktif A', 'name_invented' => true, 'osm_id' => 'way/2']);
+
+    $data = json_decode($this->actingAs($this->student)->get('/map/data')->getContent(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($data['features'][1]['properties'])->toBe(['kind' => 'building', 'campus' => 'contoh', 'osm_id' => 'way/2', 'shape_source' => 'osm']);
+});

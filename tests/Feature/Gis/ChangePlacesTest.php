@@ -200,6 +200,23 @@ it('changes only the details when no outline is sent', function () {
         ->shape->toEqual($this->building->shape);
 });
 
+it('takes a typed name as a real one, but keeps an invented name that nobody changed', function () {
+    $this->building->update(['name' => 'Gedung Fiktif A', 'name_invented' => true]);
+    $change = fn (array $details) => $this->patch("/map/buildings/{$this->building->id}", [
+        'version' => $this->building->fresh()->updated_at->toJSON(),
+        'name' => $this->building->fresh()->name,
+        ...$details,
+    ])->assertSessionHasNoErrors();
+
+    $change(['levels' => 3]);
+    expect($this->building->fresh()->name_invented)->toBeTrue();
+
+    $change(['name' => 'Gedung CC']);
+    expect($this->building->fresh())
+        ->name->toBe('Gedung CC')
+        ->name_invented->toBeFalse();
+});
+
 it('refuses a change when someone else was first', function () {
     $seen = $this->building->updated_at->toJSON();
     $this->travel(5)->seconds();

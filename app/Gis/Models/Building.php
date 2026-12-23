@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $zone_id Always calculated from the shapes, see AssignZones
  * @property string|null $osm_id
  * @property string|null $name
+ * @property bool $name_invented Such as "Gedung Fiktif A", see LoadPlaces
  * @property string|null $code
  * @property string|null $other_names
  * @property string|null $kind The value of the tag "building" in OpenStreetMap
@@ -46,6 +47,7 @@ class Building extends Model implements Recorded
             'shape' => MultiPolygon::class,
             'shape_source' => ShapeSource::class,
             'details_edited' => 'boolean',
+            'name_invented' => 'boolean',
         ];
     }
 
