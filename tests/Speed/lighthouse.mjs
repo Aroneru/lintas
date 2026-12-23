@@ -8,9 +8,9 @@
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { slowdown } from './phone.mjs';
+import { middle, phoneSlowdown } from './phone.mjs';
 import { slow4g } from './slow-4g.mjs';
 
 const app = process.env.SPEED_URL ?? 'http://127.0.0.1:8080';
@@ -72,7 +72,7 @@ async function lhci(command, env = {}) {
         spawn(`npx --yes @lhci/cli@0.18.0 ${command}`, {
             shell: true,
             stdio: 'inherit',
-            env: { ...process.env, LIGHTHOUSE_SLOWDOWN, ...env },
+            env: { ...process.env, ...env },
         }),
         'exit',
     );
@@ -88,8 +88,6 @@ const tiles = createServer((_, response) => {
 tiles.listen(TILES[1], '127.0.0.1');
 const connection = slow4g(Object.fromEntries([APP, TILES]));
 
-const urls = (...paths) =>
-    paths.map((path) => `http://127.0.0.1:${APP[0]}${path}`).join(' ');
 const student = await logIn('mahasiswa@example.test', 'password');
 await check(
     '/map/dramaga',
@@ -103,17 +101,63 @@ await check(
     'data-server-rendered="true"',
     "the server didn't draw this page, look at the log of the app.",
 );
-const LIGHTHOUSE_SLOWDOWN = String(await slowdown());
-
 rmSync('.lighthouseci', { recursive: true, force: true });
 rmSync(reports, { recursive: true, force: true });
 
-const measured =
-    (await lhci('collect --additive', { LIGHTHOUSE_URLS: urls('/login') })) &&
-    (await lhci('collect --additive', {
-        LIGHTHOUSE_URLS: urls('/dashboard', '/rooms', '/map/dramaga'),
-        LIGHTHOUSE_COOKIE: student,
-    }));
+/**
+ * Lighthouse measures the processor before every run, in the browser that it
+ * tests with. Each run is slowed down by what these measurements so far say.
+ * Measured in another way, the same computer can score 5 to 50 percent more:
+ * the same Chrome started by Playwright, or Playwright's own Chromium.
+ */
+const scores = [];
+const saved = () =>
+    new Set(
+        existsSync('.lighthouseci')
+            ? readdirSync('.lighthouseci').filter((name) =>
+                  /^lhr-[\d-]+\.json$/.test(name),
+              )
+            : [],
+    );
+
+/** One run of one page. */
+async function run(path, cookie) {
+    const before = saved();
+    const factor = scores.length ? phoneSlowdown(middle(scores)) : 4;
+    console.log(`\n${path}: the phone is ${factor} times slower.`);
+    const done = await lhci('collect --additive', {
+        LIGHTHOUSE_URLS: `http://127.0.0.1:${APP[0]}${path}`,
+        LIGHTHOUSE_COOKIE: cookie,
+        LIGHTHOUSE_SLOWDOWN: String(factor),
+    });
+    for (const name of saved().difference(before)) {
+        const report = readFileSync(`.lighthouseci/${name}`, 'utf8');
+        scores.push(JSON.parse(report).environment.benchmarkIndex);
+    }
+
+    return done;
+}
+
+// A first run that doesn't count, for the first measurement.
+let measured = await run('/login');
+rmSync('.lighthouseci', { recursive: true, force: true });
+
+// The pages take turns, so that a slow moment of the computer doesn't fall
+// on all three runs of one page.
+const pages = [
+    ['/login'],
+    ['/dashboard', student],
+    ['/rooms', student],
+    ['/map/dramaga', student],
+];
+for (let round = 0; round < 3 && measured; round++) {
+    for (const [path, cookie] of pages) {
+        measured = measured && (await run(path, cookie));
+    }
+}
+console.log(
+    `\nThis computer scored ${Math.round(middle(scores))}: ${scores.join(', ')}.`,
+);
 const fastEnough = measured && (await lhci('assert'));
 
 await lhci('upload');
