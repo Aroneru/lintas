@@ -4,6 +4,9 @@ import { expect, test } from './app';
 const map = (page: Page) => page.getByRole('application');
 const point = (page: Page) =>
     page.locator('.marker-icon:not(.marker-icon-middle)');
+/** Only there when it's open. In the list, its zone has a heading of level 3. */
+const gwwTitle = (page: Page) =>
+    page.getByRole('heading', { level: 2, name: 'GWW Graha Widya Wisuda' });
 
 /** Clicks next to the middle of the map. Positive is right and down. */
 async function clickMap(page: Page, right: number, down: number) {
@@ -32,9 +35,7 @@ async function openGww(page: Page) {
         .getByRole('link', { name: 'GWW Graha Widya Wisuda' })
         .last()
         .click();
-    await expect(
-        page.getByRole('heading', { name: 'GWW Graha Widya Wisuda' }),
-    ).toBeFocused();
+    await expect(gwwTitle(page)).toBeFocused();
     await expect(page.locator('.leaflet-zoom-anim')).toHaveCount(0);
 }
 
@@ -59,9 +60,7 @@ test.describe('looking around', () => {
         ).toBeFocused();
 
         await clickMap(page, 0, 0);
-        await expect(
-            page.getByRole('heading', { name: 'GWW Graha Widya Wisuda' }),
-        ).toBeVisible();
+        await expect(gwwTitle(page)).toBeVisible();
 
         await page.goBack();
         await expect(page.getByLabel('Cari gedung atau zona')).toBeVisible();
@@ -71,9 +70,7 @@ test.describe('looking around', () => {
         await openGww(page);
         await page.reload();
 
-        await expect(
-            page.getByRole('heading', { name: 'GWW Graha Widya Wisuda' }),
-        ).toBeVisible();
+        await expect(gwwTitle(page)).toBeVisible();
     });
 
     test('changing campus shows the other campus', async ({ page }) => {
@@ -269,9 +266,7 @@ test.describe('changing the map', () => {
         await expect(page.getByLabel('Jumlah lantai')).toHaveValue('7');
         await page.getByRole('button', { name: 'Batal' }).click();
 
-        await expect(
-            page.getByRole('heading', { name: 'GWW Graha Widya Wisuda' }),
-        ).toBeFocused();
+        await expect(gwwTitle(page)).toBeFocused();
         await expect(page.getByText('7', { exact: true })).toBeHidden();
         expect(questions).toHaveLength(3);
     });

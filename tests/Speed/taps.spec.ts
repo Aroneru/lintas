@@ -102,8 +102,9 @@ test('the screen reacts to taps and keys in time', async ({ page }) => {
         .getByRole('link', { name: 'GWW Graha Widya Wisuda' })
         .last()
         .tap();
+    // Of level 3, it's also in the list, before the tap has done anything.
     await expect(
-        page.getByRole('heading', { name: 'GWW Graha Widya Wisuda' }),
+        page.getByRole('heading', { level: 2, name: 'GWW Graha Widya Wisuda' }),
     ).toBeVisible();
 
     const interactions = await slowest(page);

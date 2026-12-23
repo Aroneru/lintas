@@ -38,8 +38,10 @@ test.describe('as a student', () => {
             .first()
             .getByRole('link', { name: /Ruang contoh$/ })
             .click();
+        const onMap = page.getByRole('link', { name: 'Lihat di peta' });
+        await expect(onMap).toBeVisible();
         await expect(page.getByRole('link', { name: 'Ubah' })).toBeHidden();
-        await page.getByRole('link', { name: 'Lihat di peta' }).click();
+        await onMap.click();
         await expect(
             page.getByRole('heading', { name: /^Gedung CCR/ }),
         ).toBeVisible();
