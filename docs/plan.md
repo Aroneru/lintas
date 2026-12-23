@@ -52,6 +52,7 @@ I stop after each one so you can test it.
 - I explain: coordinates and projections, spatial indexes, OpenStreetMap's license.
 
 **2. Travel time matrix**
+- First, a small repair of Milestone 1: after the browser's back button, the list next to the map forgets the search. It should come back as it was, as after "Kembali ke daftar".
 - You get: calculated times between all zones, measured and manual values with a reason, and a peak-hour setting.
 - Done when: every pair of zones has a value or is listed as missing, and a manual value wins and shows who entered it.
 - I explain: road networks as graphs, shortest paths, routing profiles.
