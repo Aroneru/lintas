@@ -155,7 +155,7 @@ Data from OpenStreetMap is kept in its own tables, apart from rooms and people, 
 
 Nothing was taken from SIMAK or any other system behind a login. [data/README.md](data/README.md) tells how to rebuild the files.
 
-The code has no license yet. Until it does, please ask before using it.
+The code is under the [MIT License](LICENSE). The data keeps the licenses in the table above: what comes from OpenStreetMap stays under ODbL 1.0, the font stays under the SIL Open Font License, and what this project made is under the MIT License too.
 
 ## Checks
 

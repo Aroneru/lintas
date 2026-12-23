@@ -1,6 +1,7 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "lintas/lintas",
+    "license": "MIT",
     "type": "project",
     "description": "Course scheduling with travel times between campuses. An independent prototype.",
     "require": {
