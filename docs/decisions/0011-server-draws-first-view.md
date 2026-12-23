@@ -9,6 +9,8 @@ React normally draws a page in the browser. Until all scripts have arrived and r
 
 Lighthouse didn't show the problem. It reported 0.6 seconds, because by default it *calculates* a slow connection, and leaves out scripts that don't block the page.
 
+Measured again on 2026-12-23 with the repaired speed test ([README](../../README.md#performance)), the scripts of a page arrive after 1.9 to 2.4 seconds and then still have to run. Drawn by the server, a page shows after 1.1 to 1.3 seconds. So the decision stays.
+
 ## Decision
 
 - A small Node program draws the first view of every page. It runs in its own container next to the app. After that, React takes over in the browser and the app works as before.

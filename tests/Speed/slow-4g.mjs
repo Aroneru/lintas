@@ -4,7 +4,7 @@ import { connect, createServer } from 'node:net';
  * A slow mobile connection between the browser and servers on this computer.
  * The numbers are Lighthouse's "slow 4G". Lighthouse itself only calculates how
  * long that would take and leaves out some scripts, so it also called pages
- * fast that stayed empty for three seconds.
+ * fast that were still empty.
  */
 const ROUND_TRIP_MS = 150;
 const DOWNLOAD_KBPS = 1638.4;

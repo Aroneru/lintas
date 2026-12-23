@@ -110,7 +110,7 @@ Queue worker -----------+          (from Milestone 3)
 Solver in Python: OR-Tools CP-SAT  (from Milestone 5)
 ```
 
-React normally draws pages in the browser, which means an empty screen until all scripts have arrived. On a phone with slow 4G that took more than three seconds. So a small Node.js program draws the first view on the server. It runs in Docker. `composer dev` works without it. The map itself can't be drawn there, so the server also sends a picture of the campus, which shows until the map is ready. [Why](docs/decisions/0011-server-draws-first-view.md)
+React normally draws pages in the browser, which means an empty screen until all scripts have arrived and run. On a phone with slow 4G, they take about two seconds just to arrive. So a small Node.js program draws the first view on the server, and people see it after a little more than one second. It runs in Docker. `composer dev` works without it. The map itself can't be drawn there, so the server also sends a picture of the campus, which shows until the map is ready. [Why](docs/decisions/0011-server-draws-first-view.md)
 
 | Folder | What it does |
 |---|---|
