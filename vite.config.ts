@@ -70,7 +70,7 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
-        include: ['resources/js/**/*.test.{ts,tsx}'],
+        include: ['resources/js/**/*.test.{ts,tsx}', 'tests/Speed/*.test.mjs'],
         setupFiles: ['resources/js/test/setup.ts'],
         restoreMocks: true,
     },

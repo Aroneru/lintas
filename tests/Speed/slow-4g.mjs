@@ -19,6 +19,8 @@ const PACKET_BYTES = 1460;
 class Way {
     /** @type {Map<import('node:net').Socket, Buffer[]>} */
     waiting = new Map();
+    /** @type {[import('node:net').Socket, Buffer][]} */
+    onTheWay = [];
     freeAt = 0;
 
     /** @param {number} kbps */
@@ -28,14 +30,16 @@ class Way {
 
     /**
      * @param {import('node:net').Socket} receiver
-     * @param {Buffer} data
+     * @param {Buffer} data Empty to hang up, after everything before it arrived
      */
     send(receiver, data) {
         const wasIdle = this.waiting.size === 0;
         const packets = this.waiting.get(receiver) ?? [];
-        for (let at = 0; at < data.length; at += PACKET_BYTES) {
+        let at = 0;
+        do {
             packets.push(data.subarray(at, at + PACKET_BYTES));
-        }
+            at += PACKET_BYTES;
+        } while (at < data.length);
         this.waiting.set(receiver, packets);
 
         if (wasIdle) {
@@ -59,16 +63,35 @@ class Way {
 
         this.freeAt += packet.length * this.msPerByte;
         const wait = this.freeAt - performance.now();
-        setTimeout(
-            () => !receiver.destroyed && receiver.write(packet),
-            wait + ROUND_TRIP_MS / 2,
-        );
+        this.onTheWay.push([receiver, packet]);
+        setTimeout(() => this.arrive(), Math.max(0, wait + ROUND_TRIP_MS / 2));
 
         // Timers aren't exact, so send the next one right away when it is late.
         if (wait > 1) {
             setTimeout(() => this.next(), wait);
         } else {
             this.next();
+        }
+    }
+
+    /**
+     * Timers count in whole milliseconds, so the one of a tiny packet can be
+     * earlier than the one before it. Packets can't overtake each other,
+     * because that would damage a file, so every timer lets the first one in.
+     */
+    arrive() {
+        const [receiver, packet] =
+            /** @type {[import('node:net').Socket, Buffer]} */ (
+                this.onTheWay.shift()
+            );
+        if (receiver.destroyed) {
+            return;
+        }
+
+        if (packet.length > 0) {
+            receiver.write(packet);
+        } else {
+            receiver.end();
         }
     }
 }
@@ -110,7 +133,7 @@ export function slow4g(ports) {
             // What it sent is still on its way.
             server
                 .on('error', () => {})
-                .on('close', () => setTimeout(() => browser.destroy(), 2000));
+                .on('close', () => down.send(browser, Buffer.alloc(0)));
         }).listen(Number(port), '127.0.0.1');
     });
 
