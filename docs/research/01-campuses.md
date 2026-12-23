@@ -38,7 +38,7 @@ Cilibende and Gunung Gede are next to each other, so a gate on their shared edge
 
 **Baranangsiang** matches, and part of the Science Techno Park is also here [I11]. I found no official page about undergraduate or vocational classes at this campus. Your example says there are some, so please tell me which programs use it.
 
-**Gunung Gede** matches. The School of Business has Buildings A, B and C [I10]. Sekolah Vokasi has laboratories, the Dean's room and the Delta building [I7]. The outline in OpenStreetMap is 4 ha smaller than IPB's number, and I don't know which is right. Please compare the picture above with what you know.
+**Gunung Gede** matches. The School of Business has Buildings A, B and C [I10]. Sekolah Vokasi has laboratories, the Dean's room and the Delta building [I7]. The outline in OpenStreetMap is 4 ha smaller than IPB's number. That number may include Cilibende: the two outlines together have 14.1 ha, and a thesis from 2024 treats the two as one campus [N3]. Its maps would settle this, but only people who can log in to IPB's repository can open them.
 
 **Cilibende** matches. An older IPB page gives Jl. Raya Pajajaran as its address [I4].
 
@@ -49,6 +49,6 @@ Cilibende and Gunung Gede are next to each other, so a gate on their shared edge
 ## Still open
 
 1. Which programs hold regular classes at Baranangsiang.
-2. Where the real boundary of Gunung Gede is.
+2. Whether IPB's 14.5 ha for Gunung Gede include Cilibende. If they do, the outline fits.
 3. Whether Gedung Zeta is at Cilibende or Gunung Gede. Two IPB pages disagree.
-4. Which building on the map is CA, CB, CC or Delta. The map has no building names there.
+4. Which building at Cilibende is CC, and which one at Gunung Gede is Delta. CA and CB have been on the map since 22 December 2026.

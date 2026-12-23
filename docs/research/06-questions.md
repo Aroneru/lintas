@@ -67,7 +67,7 @@ These eight answers change the design. The rest can wait until Milestone 3.
 | 37 | Bolehkah mahasiswa membawa motor sampai ke gedung fakultas di Dramaga? | Walking time at the Dramaga end |
 | 38 | Gedung Zeta berada di Kampus Cilibende atau Gunung Gede? | Two IPB pages disagree |
 | 39 | Program studi apa saja yang berkuliah di Kampus Baranangsiang? | Who can get classes there, and who travels between Baranangsiang and other campuses |
-| 40 | Bolehkah kami mendapat denah resmi Kampus Gunung Gede beserta batas kampusnya? | The campus outline. The one from OpenStreetMap is 4 hectares smaller than IPB's figure |
+| 40 | Apakah luas 14,5 hektare Kampus Gunung Gede sudah termasuk Cilibende? Kalau belum, bolehkah kami mendapat denah resmi beserta batas kampusnya? | The campus outline. The one from OpenStreetMap is 4 hectares smaller than IPB's figure, but together with Cilibende it almost matches |
 | 41 | Bolehkah kami mendapat denah dengan nama gedung di Cilibende, Taman Kencana, Sukabumi, dan Gunung Gede, atau memakai data peta IPMaps untuk keperluan ini? | Real building names instead of invented ones such as "Gedung Fiktif A" |
 
 ## Routes to time yourself

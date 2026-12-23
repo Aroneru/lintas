@@ -194,7 +194,7 @@ There are no results yet. Milestone 3 checks an invented schedule with known mis
 
 - Schedules, travel times and the pages for students and lecturers don't exist yet.
 - Nobody at IPB University has checked the data. The rooms are invented, and zones in Dramaga are a proposal.
-- OpenStreetMap has no building names for Cilibende, Taman Kencana and Sukabumi, and hardly any for Gunung Gede. Until someone who knows these campuses names them, their buildings have invented names such as "Gedung Fiktif A". The outline of Gunung Gede in OpenStreetMap is 4 hectares smaller than the area IPB University gives.
+- OpenStreetMap has no building names for Cilibende, Taman Kencana and Sukabumi, and hardly any for Gunung Gede. Until someone who knows these campuses names them, their buildings have invented names such as "Gedung Fiktif A". The outline of Gunung Gede in OpenStreetMap is 4 hectares smaller than the area IPB University gives, perhaps because that area includes Cilibende next to it.
 - Facts about the campuses come from search results of official pages, because the websites didn't respond while this was made. Each one needs a second look before it is quoted.
 - The map background needs an internet connection. Without it, outlines and lists still work.
 - The speed above is a lab result. How fast it is for real people can only be measured with real people.
