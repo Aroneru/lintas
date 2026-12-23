@@ -21,7 +21,7 @@ A building belongs to a campus when a point inside it lies within the campus bou
 
 | Gap | Effect | Fix |
 |---|---|---|
-| No building names at Cilibende, Gunung Gede (except a mosque), Taman Kencana and Sukabumi | Rooms can't be linked to buildings | Someone who knows the campus marks CA, CB, CC and Delta on the map in Milestone 1 |
+| No building names at Cilibende, Gunung Gede (except a mosque), Taman Kencana and Sukabumi | Real rooms can't be linked to buildings | CA and CB have their names now, and the others an invented one such as "Gedung Fiktif A". Someone who knows a campus gives its buildings their real names on the map |
 | Almost no building entrances | Routes end at the nearest path, not at a door | Add entrances by hand for buildings with classrooms |
 | 235 of Dramaga's 444 roads and paths are tagged private | Standard routing refuses to use them | Our own routing profiles, see [ADR 0005](../decisions/0005-osrm-campus-profiles.md) |
 | Paths that don't connect, and no paths inside buildings | Some walks look much longer than they are. Dramaga's faculty buildings join into two long blocks, and people can probably walk through them | Draw the missing links, then measure |

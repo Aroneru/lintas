@@ -1,8 +1,8 @@
 # Sources
 
-Everything was accessed on 2026-12-18.
+Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 
-**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine all evening, so no ipb.ac.id page was opened directly. I read their text through a search index instead.
+**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine that evening, so no ipb.ac.id page was opened directly. I read their text through a search index instead.
 
 | Code | Meaning |
 |---|---|
@@ -48,6 +48,7 @@ Everything was accessed on 2026-12-18.
 |---|---|---|---|
 | N1 | Sukabumi land: [Bisnis, 2016](https://bandung.bisnis.com/read/20160503/549/1087602/hore-ipb-resmi-buka-kampus-di-kota-sukabumi), [Tempo, 2018](https://nasional.tempo.co/read/1097636/ipb-bangun-kampus-pddpsdku-di-sukabumi), [Antara](https://megapolitan.antaranews.com/berita/45549/gubernur-jabar-libatkan-ipb-bangun-satu-desa-satu-perusahaan) | Index | 11, 14, 20 and 30 hectares, depending on the report |
 | N2 | [Medcom on Sekolah Vokasi, 2026](https://www.medcom.id/pendidikan/news-pendidikan/nbw5E6jK-biaya-ukt-dan-ipi-sekolah-vokasi-ipb-2026-mulai-rp500-ribu-ini-rincian-tiap-prodi) | Index | 17 programs, 10,523 active students |
+| N3 | [Thesis on green space at Gunung Gede and Cilibende, 2024](https://repository.ipb.ac.id/handle/123456789/154743) | Opened, but only the public first pages | Treats the two as one campus. According to its list of figures, page 9 has a map of both, page 11 the new buildings and page 18 the master plan. The rest needs a login |
 | T1 | [Pedestrian study, Petra](https://dimensi.petra.ac.id/index.php/ars/article/view/16275/16267) | Index | Walking speeds of 54–84 m per minute |
 | T2 | [Dramaga campus bus study, 2018](https://ejournal.uika-bogor.ac.id/index.php/ASTONJADRO/article/download/2275/1446/5239) | Index | Corridor lengths |
 

@@ -1,0 +1,75 @@
+<?php
+
+use App\Enums\Permission;
+use App\Http\Controllers\ChangeLogController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Map\BuildingController;
+use App\Http\Controllers\Map\CampusShapeController;
+use App\Http\Controllers\Map\MapController;
+use App\Http\Controllers\Map\MapDataController;
+use App\Http\Controllers\Map\ZoneController;
+use App\Http\Controllers\Rooms\RoomBlockController;
+use App\Http\Controllers\Rooms\RoomController;
+use App\Http\Controllers\Rooms\RoomImportController;
+use App\Http\Controllers\UserController;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::inertia('/', 'welcome')->name('home');
+Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('map/data', MapDataController::class)->name('map.data');
+    Route::get('map/{campus?}', MapController::class)->name('map');
+
+    Route::middleware('can:'.Permission::EditShapes->value)->prefix('map')->name('map.')->group(function () {
+        // When someone else deleted it while this person was editing.
+        $gone = fn (): RedirectResponse => back()->withErrors(['version' => __('common.gone')]);
+
+        Route::patch('campuses/{campus}', [CampusShapeController::class, 'update'])->name('campuses.update');
+        Route::post('campuses/{campus}/zones', [ZoneController::class, 'store'])->name('zones.store');
+        Route::patch('zones/{zone}', [ZoneController::class, 'update'])->name('zones.update')->missing($gone);
+        Route::delete('zones/{zone}', [ZoneController::class, 'destroy'])->name('zones.destroy')->missing($gone);
+        Route::post('campuses/{campus}/buildings', [BuildingController::class, 'store'])->name('buildings.store');
+        Route::patch('buildings/{building}', [BuildingController::class, 'update'])->name('buildings.update')->missing($gone);
+        Route::delete('buildings/{building}', [BuildingController::class, 'destroy'])->name('buildings.destroy')->missing($gone);
+    });
+
+    Route::get('rooms', [RoomController::class, 'index'])->name('rooms.index');
+    Route::middleware('can:'.Permission::ManageRooms->value)->group(function () {
+        // Before rooms/{room}, or "import" would be a room.
+        Route::prefix('rooms/import')->name('rooms.import.')->controller(RoomImportController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/', 'store')->name('store');
+            Route::put('/', 'update')->name('update');
+            Route::delete('/', 'destroy')->name('destroy');
+            Route::get('template.{format}', 'template')->whereIn('format', ['xlsx', 'csv'])->name('template');
+        });
+
+        Route::resource('rooms', RoomController::class)->except(['index', 'show'])->missing(function (): RedirectResponse {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('common.gone')]);
+
+            return to_route('rooms.index');
+        });
+        Route::resource('rooms.blocks', RoomBlockController::class)->only(['store', 'destroy'])->scoped();
+    });
+    Route::get('rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
+    Route::middleware('can:'.Permission::ManageUsers->value)->group(function () {
+        Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
+
+    Route::get('change-log', ChangeLogController::class)
+        ->middleware('can:'.Permission::ViewChangeLog->value)
+        ->name('change-log');
+});
+
+// Every other address. In the "web" group, so the page knows who is reading and
+// in what language. Route::fallback() would answer 405 to anything but GET.
+Route::any('{address}', fn () => abort(404))->where('address', '.*')->fallback();
+
+require __DIR__.'/settings.php';

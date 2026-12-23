@@ -1,0 +1,165 @@
+/**
+ * Measures how fast key pages open, with the limits in lighthouserc.cjs. It
+ * needs the app as on a server, because the development server is too slow,
+ * and the tiles from this file, because OpenStreetMap's own aren't there for
+ * automatic tests. docs/setup.md explains how to start it.
+ *
+ * Don't use the computer for anything else meanwhile.
+ */
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { middle, phoneSlowdown } from './phone.mjs';
+import { slow4g } from './slow-4g.mjs';
+
+const app = process.env.SPEED_URL ?? 'http://127.0.0.1:8080';
+const reports = 'storage/framework/testing/lighthouse';
+
+// The browser uses the first port, a slow connection leads to the second one.
+const APP = [8081, Number(new URL(app).port)];
+const TILES = [8090, 8091];
+const tileServer = `http://127.0.0.1:${TILES[0]}`;
+
+/** Logs in like a browser would, and returns the cookies. */
+async function logIn(email, password) {
+    const cookies = new Map();
+    const request = async (path, options = {}) => {
+        const response = await fetch(app + path, {
+            redirect: 'manual',
+            ...options,
+            headers: {
+                ...options.headers,
+                Cookie: [...cookies].map((pair) => pair.join('=')).join('; '),
+            },
+        });
+        for (const cookie of response.headers.getSetCookie()) {
+            const [name, ...value] = cookie.split(';')[0].split('=');
+            cookies.set(name, value.join('='));
+        }
+
+        return response;
+    };
+
+    await request('/login');
+    const answer = await request('/login', {
+        method: 'POST',
+        headers: {
+            'X-XSRF-TOKEN': decodeURIComponent(cookies.get('XSRF-TOKEN')),
+        },
+        body: new URLSearchParams({ email, password }),
+    });
+
+    if (!answer.headers.get('location')?.endsWith('/dashboard')) {
+        throw new Error(`Couldn't log in as ${email} at ${app}.`);
+    }
+
+    return [...cookies].map((pair) => pair.join('=')).join('; ');
+}
+
+/** Without this the numbers would mean nothing. */
+async function check(path, cookie, expected, advice) {
+    const page = await fetch(app + path, { headers: { Cookie: cookie } });
+
+    if (!(await page.text()).includes(expected)) {
+        throw new Error(`${app}${path}: ${advice}`);
+    }
+}
+
+async function lhci(command, env = {}) {
+    const [status] = await once(
+        // A fixed command without input from outside, so a shell is safe.
+        spawn(`npx --yes @lhci/cli@0.18.0 ${command}`, {
+            shell: true,
+            stdio: 'inherit',
+            env: { ...process.env, ...env },
+        }),
+        'exit',
+    );
+
+    return status === 0;
+}
+
+// One invented picture for every tile, as heavy as a real one.
+const tile = readFileSync(new URL('tile.png', import.meta.url));
+const tiles = createServer((_, response) => {
+    response.writeHead(200, { 'Content-Type': 'image/png' }).end(tile);
+});
+tiles.listen(TILES[1], '127.0.0.1');
+const connection = slow4g(Object.fromEntries([APP, TILES]));
+
+const student = await logIn('mahasiswa@example.test', 'password');
+await check(
+    '/map/dramaga',
+    student,
+    `<link rel="preconnect" href="${tileServer}">`,
+    `start the app with MAP_TILE_URL=${tileServer}/{z}/{x}/{y}.png first.`,
+);
+await check(
+    '/dashboard',
+    student,
+    'data-server-rendered="true"',
+    "the server didn't draw this page, look at the log of the app.",
+);
+rmSync('.lighthouseci', { recursive: true, force: true });
+rmSync(reports, { recursive: true, force: true });
+
+/**
+ * Lighthouse measures the processor before every run, in the browser that it
+ * tests with. Each run is slowed down by what these measurements so far say.
+ */
+const scores = [];
+const saved = () =>
+    new Set(
+        existsSync('.lighthouseci')
+            ? readdirSync('.lighthouseci').filter((name) =>
+                  /^lhr-[\d-]+\.json$/.test(name),
+              )
+            : [],
+    );
+
+/** One run of one page. */
+async function run(path, cookie) {
+    const before = saved();
+    const factor = scores.length ? phoneSlowdown(middle(scores)) : 4;
+    console.log(`\n${path}: the phone is ${factor} times slower.`);
+    const done = await lhci('collect --additive', {
+        LIGHTHOUSE_URLS: `http://127.0.0.1:${APP[0]}${path}`,
+        LIGHTHOUSE_COOKIE: cookie,
+        LIGHTHOUSE_SLOWDOWN: String(factor),
+    });
+    for (const name of saved().difference(before)) {
+        const report = readFileSync(`.lighthouseci/${name}`, 'utf8');
+        scores.push(JSON.parse(report).environment.benchmarkIndex);
+    }
+
+    return done;
+}
+
+// A first run that doesn't count, for the first measurement.
+let measured = await run('/login');
+rmSync('.lighthouseci', { recursive: true, force: true });
+
+// The pages take turns, so that a slow moment of the computer doesn't fall
+// on all three runs of one page.
+const pages = [
+    ['/login'],
+    ['/dashboard', student],
+    ['/rooms', student],
+    ['/map/dramaga', student],
+];
+for (let round = 0; round < 3 && measured; round++) {
+    for (const [path, cookie] of pages) {
+        measured = measured && (await run(path, cookie));
+    }
+}
+console.log(
+    `\nThis computer scored ${Math.round(middle(scores))}: ${scores.join(', ')}.`,
+);
+const fastEnough = measured && (await lhci('assert'));
+
+await lhci('upload');
+connection.close();
+tiles.close();
+console.log(`\nThe reports are in ${reports}.`);
+process.exit(fastEnough ? 0 : 1);

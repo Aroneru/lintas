@@ -1,0 +1,142 @@
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+      - milestone-*
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer version of the same branch replaces a run that is still busy.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_DB: lintas_test
+          POSTGRES_USER: lintas
+          POSTGRES_PASSWORD: lintas
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U lintas -d lintas_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install packages
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --no-progress
+          php artisan key:generate
+          npm ci
+
+      - name: Build
+        run: npm run build:ssr
+
+      - name: Run every check
+        run: composer check
+
+      - name: Check how much JavaScript each page loads
+        run: npm run size
+
+      - name: Test in a real browser
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+
+      - name: Keep what the browser showed when a test failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser
+          path: storage/framework/testing/browser
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The app as on a server, with Octane in Docker.
+  speed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install packages
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start the app with demo data
+        id: app
+        run: |
+          sed "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env.example > .env
+          docker compose --profile app build
+          docker compose --profile app run --rm -e APP_ENV=local --entrypoint php app artisan migrate --seed --force
+          docker compose --profile app up -d --wait
+        env:
+          MAP_TILE_URL: http://127.0.0.1:8090/{z}/{x}/{y}.png
+
+      - name: Check that people never see something of each other
+        run: npx playwright test isolation server-drawn
+        env:
+          BASE_URL: http://127.0.0.1:8080
+
+      # Each of these runs when the app does, also when an earlier one failed.
+      - name: Measure how fast pages react to taps
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        run: npm run taps
+
+      - name: Measure how fast pages open
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        run: npm run lighthouse
+
+      - name: Show what the app wrote in its log
+        if: failure()
+        run: docker compose --profile app logs app ssr | tail -100
+
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: storage/framework/testing/lighthouse
+          if-no-files-found: ignore
+          retention-days: 30

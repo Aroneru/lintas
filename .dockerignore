@@ -1,0 +1,21 @@
+# Secrets and files from this computer never go into the image.
+.env*
+.git
+.github
+bootstrap/cache/*.php
+bootstrap/ssr
+docs
+node_modules
+public/.htaccess
+public/build
+public/hot
+public/storage
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+storage/app/**
+storage/framework/**
+storage/logs/**
+!storage/**/.gitignore
+tests
+vendor

@@ -1,6 +1,6 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestone 1 is in progress.
+**Status:** approved on 2026-12-18. Milestone 1 is built and waiting for your test.
 **Date:** 2026-12-18
 
 Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. You're also using it to learn scheduling algorithms and GIS.
@@ -11,17 +11,17 @@ Background: [campuses](research/01-campuses.md) · [map data](research/02-map-da
 
 ## 1. Decisions
 
-You decided numbers 1 to 3 on 2026-12-18. For the others I use the recommendation until you or IPB say otherwise.
+You decided numbers 1 to 3 on 2026-12-18 and asked IPB about Saturday (number 7). For the others I use the recommendation until you or IPB say otherwise.
 
 | # | Decision | Outcome | Needed for |
 |---|---|---|---|
 | 1 | Map library. react-leaflet uses the Hippocratic License, which isn't a standard open-source license | **Decided:** Leaflet with a small wrapper of our own ([ADR 0007](decisions/0007-leaflet-without-react-leaflet.md)) | Milestone 1 |
-| 2 | Git | **Decided:** a private repository on your GitHub account | Milestone 1 |
+| 2 | Git | **Decided:** a repository on your GitHub account. It was private at first, and is public with the MIT License since 2026-12-22 | Milestone 1 |
 | 3 | React UI kit | **Decided:** there is none. I build the components in React, starting from the ones in Laravel's starter kit | Milestone 1 |
 | 4 | The travel mode that sets the hard limit | The faster of walking and ojol, so nobody needs their own vehicle ([ADR 0004](decisions/0004-travel-time-matrix.md)) | Milestone 2 |
 | 5 | The pilot | Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi | Milestone 3 |
 | 6 | When a two-unit class ends | 09:40, as in PPKU's published schedule, not 09:50. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
-| 7 | Breaks and Saturday | Daily 12:00–13:00, Friday 11:30–13:00, no Saturday, until IPB confirms | Milestone 3 |
+| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (your answer of 2026-12-22), so any course can get a class then. Still open: at what hours. Until IPB answers, Saturday has the weekday hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
 | 8 | Real room data | Send the template or ask for an export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
 
 Where to host it, and for how much, can wait until Milestone 7.
@@ -52,6 +52,7 @@ I stop after each one so you can test it.
 - I explain: coordinates and projections, spatial indexes, OpenStreetMap's license.
 
 **2. Travel time matrix**
+- First, a small repair of Milestone 1: after the browser's back button, the list next to the map forgets the search. It should come back as it was, as after "Kembali ke daftar".
 - You get: calculated times between all zones, measured and manual values with a reason, and a peak-hour setting.
 - Done when: every pair of zones has a value or is listed as missing, and a manual value wins and shows who entered it.
 - I explain: road networks as graphs, shortest paths, routing profiles.
@@ -113,6 +114,7 @@ OSRM runs only while the travel matrix is calculated.
 | `app/Gis` | Campus, building, gate and zone shapes, OpenStreetMap import |
 | `app/Travel` | Travel matrix, manual values, the OSRM command |
 | `app/Academic` | Terms, courses, groups, lecturers, rooms, imports |
+| `app/ChangeLog` | Who changed what |
 | `app/Validation` | The scheduling rules |
 | `app/Solver` | Sends problems to the solver, keeps results, runs the benchmark |
 | `app/Scheduling` | Schedule versions, audits, change requests, publishing |
@@ -136,7 +138,7 @@ Rules between the parts:
 
 | Area | Tables |
 |---|---|
-| Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates` |
+| Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates`, and `removed_places`, so loading the files again doesn't bring back what someone deleted |
 | Rooms | `rooms`, `room_aliases`, `facilities`, `room_blocks` |
 | Travel | `travel_times`, `peak_hours` |
 | Calendar | `terms`, `time_grids`, `breaks`, `holidays` |
@@ -261,7 +263,7 @@ For the first class of the day, the student can pick a starting point. The app n
 | Valid slots appear within 50 ms | Benchmark with the pilot data |
 | 2,000 sessions audited within 5 s | Benchmark in the test suite |
 
-The other frontend and backend rules in [your specification](spec.md) apply as written: React Compiler, server rendering for student and lecturer pages, split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
+The other frontend and backend rules in [your specification](spec.md) apply as written: React Compiler, server rendering ([for every page](decisions/0011-server-draws-first-view.md)), split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
 
 One limit: the offline schedule can't include OpenStreetMap tiles, because their policy forbids storing them. It shows a simple campus outline of our own.
 
@@ -292,8 +294,10 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | Random schedules: the fast validator must match a slow, simple one | Pest |
 | Small problems with a known best answer | pytest |
 | Each role sees only what it may see | Pest |
-| Editor with mouse and keyboard, offline schedule | Vitest, Pest browser tests |
-| Style, types and speed | Pint, Larastan, TypeScript, ESLint, ruff, mypy, Lighthouse CI, size-limit |
+| Map and editor with mouse and keyboard, small screens, offline schedule | Vitest, Playwright |
+| Nothing of one person reaches another while the app and the program that draws pages stay in memory | Playwright against the app in Docker |
+| People see a page before its scripts have arrived | Playwright, with scripts turned off |
+| Style, types and speed | Pint, Larastan, TypeScript, Oxlint, Oxfmt, ruff, mypy, Lighthouse CI, size-limit |
 
 I run all of them after each milestone, fix what fails, and list anything I couldn't check.
 
@@ -324,7 +328,7 @@ Because the data is invented, this shows that the method works. It doesn't show 
 | Rough travel times cause false alarms | Two levels of travel problem, visible origin of each value, and your own measurements |
 | IPB's real rules differ | Rules are settings. The eight most important questions come first in the list |
 | The CP-SAT model is too large | Measure first, then split by time and room, or by campus cluster |
-| The map has no building names in the city campuses | You or someone who knows them marks CA, CB, CC and Delta in Milestone 1 |
+| The map has no building names in the city campuses | You marked CA and CB. The others have invented names until someone who knows them gives them their real ones ([questions 7 and 41](research/06-questions.md)) |
 | This laptop runs out of memory | Docker gets a limit, and OSRM runs only when needed ([setup](setup.md)) |
 | No permission for real data | Everything works with synthetic data |
 | The project is large for one person | The MVP stands on its own after Milestone 3 |
@@ -346,16 +350,25 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 
 ## 17. Versions
 
-Latest stable versions on 2026-12-18. I haven't installed them together yet. If two don't work together, I use the newest pair that does and tell you.
+**Installed in Milestone 1**, and they work together:
 
 | Part | Versions |
 |---|---|
 | Backend | PHP 8.5, Laravel 13.48, Octane 2.28, laravel-magellan 2.3, Spatie permission 8.6 and activitylog 5.1, OpenSpout 5.16 |
-| Frontend | Inertia 3, React 19.3 with React Compiler 1.0, TypeScript 7.1, Tailwind CSS 4.3, Vite 8.4 |
-| Map and editor | Leaflet 1.9, Leaflet-Geoman 2.20 (free version), Pragmatic drag and drop 4.0, TanStack Virtual 3.15 |
-| Solver | Python 3.13, FastAPI 0.168, OR-Tools 9.15 |
-| Services | PostGIS image 18-3.7, OSRM 26.11 |
-| Tests | Pest 5.4, Vitest 5.1, pytest 9.2, Lighthouse CI 0.18, size-limit 14.3 |
+| Frontend | Inertia 3.12, React 19.3 with React Compiler, TypeScript 5.9, Tailwind CSS 4.3, Vite+ 1.8, which brings Vite 8, Vitest, Oxlint and Oxfmt |
+| Map | Leaflet 1.9, Leaflet-Geoman 2.20 (free version) |
+| Services | PostGIS image 18-3.7, FrankenPHP image 1-php8.5, Node image 24 |
+| Tests | Pest 5.4, Vitest 5.1, Playwright 1.66, Lighthouse CI 0.18, size-limit 14.3 |
+
+Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.
+
+**Planned**, the latest stable versions on 2026-12-18:
+
+| Part | Versions |
+|---|---|
+| Editor | Pragmatic drag and drop 4.0, TanStack Virtual 3.15 |
+| Solver | Python 3.13, FastAPI 0.168, OR-Tools 9.15, pytest 9.2 |
+| Services | OSRM 26.11 |
 
 ## 18. Not verified
 

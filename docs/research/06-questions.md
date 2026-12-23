@@ -10,11 +10,11 @@ These eight answers change the design. The rest can wait until Milestone 3.
 |---|---|---|
 | 1 | Kelas 2 SKS berlangsung pukul 08.00–09.40 atau 08.00–09.50? Apakah sama di semua fakultas dan Sekolah Vokasi? | The time grid. PPKU's published schedule has 09.00–09.50 for one unit and 08.00–09.40 for two |
 | 2 | Pada jam berapa tidak boleh ada kuliah, termasuk istirahat siang dan salat Jumat? | Daily and Friday breaks |
-| 3 | Apakah hari Sabtu dipakai untuk kuliah atau praktikum? Untuk program apa? | Days in the grid |
+| 3 | ~~Apakah hari Sabtu dipakai?~~ **Ya, ada jadwal di hari Sabtu** (konfirmasi IPB, 18 Desember 2026), **untuk sebagian mata kuliah, tergantung jadwal yang ditetapkan** (22 Desember 2026). Masih perlu: dari pukul berapa sampai pukul berapa? | Days in the grid: six, and any course can get a Saturday class. Until the hours are known, Saturday has the weekday hours |
 | 4 | Jika satu kelas diajar beberapa dosen, apakah semua hadir di setiap pertemuan atau bergantian per minggu? | Whether team teaching blocks every lecturer every week |
 | 5 | Berapa jeda minimum yang dianggap wajar untuk pindah kampus, dan dengan kendaraan apa? | Which travel mode sets the hard limit |
 | 6 | Bolehkah kami mendapat ekspor resmi data ruang (kode, gedung, lantai, kapasitas, jenis)? Siapa pengelolanya? | Real room data instead of synthetic rooms |
-| 7 | Apa arti kode ruang seperti CA, CB, CC, dan D.1.13? Apakah satu ruang bisa punya dua kode, misalnya ICCR105 dan CCR 1.05? | Import rules and the alias table |
+| 7 | Apa arti kode ruang seperti CA, CB, CC, dan D.1.13? Apakah satu ruang bisa punya dua kode, misalnya ICCR105 dan CCR 1.05? **Sebagian sudah diketahui** (22 Desember 2026): CA dan CB adalah gedung di Cilibende, dan Gedung Delta ada di Gunung Gede. Masih perlu: di mana Gedung CC, gedung mana yang Delta, dan apa arti D.1.13? | Import rules and the alias table. CA and CB are named on the map |
 | 8 | Apakah jadwal disusun sebelum atau sesudah data KRS tersedia? | Whether student conflicts come from curriculum plans or enrolments |
 
 ## Bagian akademik (academic office)
@@ -66,6 +66,9 @@ These eight answers change the design. The rest can wait until Milestone 3.
 | 36 | Gerbang mana yang boleh dilewati pejalan kaki, motor, dan mobil? Pukul berapa dibuka? | Entry points for routing |
 | 37 | Bolehkah mahasiswa membawa motor sampai ke gedung fakultas di Dramaga? | Walking time at the Dramaga end |
 | 38 | Gedung Zeta berada di Kampus Cilibende atau Gunung Gede? | Two IPB pages disagree |
+| 39 | Program studi apa saja yang berkuliah di Kampus Baranangsiang? | Who can get classes there, and who travels between Baranangsiang and other campuses |
+| 40 | Apakah luas 14,5 hektare Kampus Gunung Gede sudah termasuk Cilibende? Kalau belum, bolehkah kami mendapat denah resmi beserta batas kampusnya? | The campus outline. The one from OpenStreetMap is 4 hectares smaller than IPB's figure, but together with Cilibende it almost matches |
+| 41 | Bolehkah kami mendapat denah dengan nama gedung di Cilibende, Taman Kencana, Sukabumi, dan Gunung Gede, atau memakai data peta IPMaps untuk keperluan ini? | Real building names instead of invented ones such as "Gedung Fiktif A" |
 
 ## Routes to time yourself
 

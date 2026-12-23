@@ -81,7 +81,7 @@ for campus, ids in CAMPUSES.items():
     if campus == "dramaga":
         for code, name, ref in ZONES:
             shape_m, placeholder = metres(geometry(els[ref])), "building" in els[ref]["tags"]
-            if placeholder: shape_m = shape_m.convex_hull.buffer(20)
+            if placeholder: shape_m = shape_m.convex_hull.simplify(2).buffer(20, quad_segs=1)
             zones.append((code, shape_m)); p = degrees(shape_m.representative_point())
             layers["zones"].append(feature(degrees(shape_m), campus=campus, zone=code, name=name, osm_id=ref,
                 shape="placeholder: building + 20 m" if placeholder else "OSM faculty area", status="proposal", lat=round(p.y, 6), lon=round(p.x, 6)))
