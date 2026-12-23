@@ -18,20 +18,6 @@ const limits = {
     ],
 };
 
-/**
- * The map page draws hundreds of buildings, and that blocks a phone for
- * longer than the other pages, so it has its own limit for now. README.md,
- * "Performance", says why. How fast the screen reacts to taps on the map is
- * measured anyway, with the limit from docs/spec.md: tests/Speed/taps.spec.ts.
- */
-const mapLimits = {
-    ...limits,
-    'total-blocking-time': ['error', { maxNumericValue: 600 }],
-};
-
-// One run can be slow by accident, so the middle one counts.
-const aggregationMethod = 'median';
-
 module.exports = {
     ci: {
         collect: {
@@ -58,18 +44,9 @@ module.exports = {
             },
         },
         assert: {
-            assertMatrix: [
-                {
-                    matchingUrlPattern: '^(?!.*/map/)',
-                    aggregationMethod,
-                    assertions: limits,
-                },
-                {
-                    matchingUrlPattern: '/map/',
-                    aggregationMethod,
-                    assertions: mapLimits,
-                },
-            ],
+            // One run can be slow by accident, so the middle one counts.
+            aggregationMethod: 'median',
+            assertions: limits,
         },
         upload: {
             target: 'filesystem',

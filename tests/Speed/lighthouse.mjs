@@ -107,8 +107,6 @@ rmSync(reports, { recursive: true, force: true });
 /**
  * Lighthouse measures the processor before every run, in the browser that it
  * tests with. Each run is slowed down by what these measurements so far say.
- * Measured in another way, the same computer can score 5 to 50 percent more:
- * the same Chrome started by Playwright, or Playwright's own Chromium.
  */
 const scores = [];
 const saved = () =>
