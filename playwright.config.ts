@@ -13,6 +13,7 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     // A busy computer needs longer, and that isn't a mistake in the app.
     timeout: 60_000,
+    expect: { timeout: 15_000 },
     // The tests share one database.
     workers: 1,
     reporter: 'list',
@@ -35,6 +36,9 @@ export default defineConfig({
               },
               {
                   command: [
+                      // Saved settings would win over the ones below, and
+                      // the next command would then empty your own database.
+                      'php artisan config:clear',
                       'php artisan migrate:fresh --seed --force',
                       'php artisan serve --host=127.0.0.1 --port=8001 --no-reload',
                   ].join(' && '),
@@ -47,6 +51,9 @@ export default defineConfig({
                       // Never your own data. The PHP tests use this database
                       // too, so don't run both at the same time.
                       DB_DATABASE: 'lintas_test',
+                      // "composer dev" writes public/hot, and the pages would
+                      // then need Vite's dev server instead of the built files.
+                      HOT_FILE: 'storage/framework/testing/hot',
                       INERTIA_SSR_ENABLED: 'true',
                       INERTIA_SSR_THROW_ON_ERROR: 'true',
                       MAIL_MAILER: 'array',

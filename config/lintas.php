@@ -15,4 +15,13 @@ return [
         ],
     ],
 
+    /*
+    | Vite's dev server writes this file while "composer dev" runs, and pages
+    | then take their scripts and their first view from that server. The
+    | browser tests point it somewhere else, so they always use the built
+    | files, even while "composer dev" runs or after it left the file behind.
+    | The path is relative to the project folder.
+    */
+    'hot_file' => base_path((string) env('HOT_FILE', 'public/hot')),
+
 ];

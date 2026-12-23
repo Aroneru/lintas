@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -48,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Octane puts itself here, but it only runs in Docker (docs/decisions/0009).
         DevCommands::artisan('serve', 'server');
+
+        // Where Vite's dev server says that it runs, see config/lintas.php.
+        Vite::useHotFile(config()->string('lintas.hot_file'));
 
         // The browser draws the page then, so people only notice that it's slow.
         // The data of the page stays out of the log, it can be personal.
