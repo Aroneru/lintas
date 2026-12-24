@@ -12,10 +12,19 @@ use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
 use App\Http\Controllers\Rooms\RoomImportController;
+use App\Http\Controllers\Travel\TravelController;
+use App\Http\Controllers\Travel\TravelDataController;
+use App\Http\Controllers\Travel\TravelOverrideController;
+use App\Http\Controllers\Travel\TravelRunController;
+use App\Http\Controllers\Travel\TravelSettingsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+// Any other text isn't a number that the database can look up, so there is no
+// such page.
+Route::patterns(array_fill_keys(['block', 'building', 'from', 'override', 'room', 'run', 'to', 'user', 'zone'], '[0-9]{1,18}'));
 
 Route::inertia('/', 'welcome')->name('home');
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
@@ -58,6 +67,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('rooms.blocks', RoomBlockController::class)->only(['store', 'destroy'])->scoped();
     });
     Route::get('rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
+    Route::prefix('travel')->name('travel.')->group(function () {
+        Route::get('/', [TravelController::class, 'index'])->name('index');
+        Route::get('data', TravelDataController::class)->name('data');
+        Route::get('{from}/{to}', [TravelController::class, 'show'])->name('show');
+    });
+    Route::middleware('can:'.Permission::ManageTravel->value)->prefix('travel')->name('travel.')->group(function () {
+        $gone = fn (): RedirectResponse => back()->withErrors(['version' => __('common.gone')]);
+
+        Route::get('settings', [TravelSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [TravelSettingsController::class, 'update'])->name('settings.update');
+
+        Route::post('{from}/{to}/runs', [TravelRunController::class, 'store'])->name('runs.store');
+        Route::delete('runs/{run}', [TravelRunController::class, 'destroy'])->name('runs.destroy')->missing($gone);
+        Route::put('{from}/{to}/overrides/{mode}', [TravelOverrideController::class, 'update'])->name('overrides.update');
+        Route::delete('overrides/{override}', [TravelOverrideController::class, 'destroy'])->name('overrides.destroy')->missing($gone);
+    });
 
     Route::middleware('can:'.Permission::ManageUsers->value)->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);

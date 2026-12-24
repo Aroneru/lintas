@@ -34,6 +34,8 @@ Start Docker, then run `composer dev`. It starts the database, the app at <http:
 | Command | What it does |
 |---|---|
 | `php artisan lintas:seed` | Loads the files in `data/seed` again. Outlines and names that people changed in the app stay as they are. `--reset-shapes` brings back the original outlines and deleted places, `--no-rooms` leaves out the invented rooms |
+| `php artisan migrate`, then `php artisan lintas:seed` | After you get a newer version of Lintas: adds new tables and loads new files. Your own changes stay |
+| `php artisan lintas:travel-times` | Calculates the routes between all zones again. The page with travel times says when that is needed, for example after someone moved a zone. It takes about half a minute and needs Docker, which downloads about 250 MB the first time. `--export` also writes the routes to `data/seed/osm` |
 | `php artisan migrate:fresh --seed` | **Deletes everything** in your database and starts again |
 | `docker compose stop` | Stops the database and keeps its data |
 | `docker compose down --volumes` | Removes the database **with its data** |
@@ -45,7 +47,8 @@ Start Docker, then run `composer dev`. It starts the database, the app at <http:
 | `could not find driver` | Turn on the PHP extension `pdo_pgsql` |
 | `failed to connect to the docker API` | Start Docker, wait until it's ready, then run the command again |
 | `Connection refused` on port 5440 | The database isn't running. Start Docker, then run `docker compose up -d --wait` |
-| `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env` |
+| `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env`. While routes are calculated, it can also be `OSRM_WALK_PORT` or `OSRM_RIDE_PORT` |
+| `OSRM didn't start. Is Docker running?` | Start Docker, wait until it's ready, then run the command again. If Docker was running, the lines below the message say what went wrong. The routes you already had stay as they are |
 | `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
 | Pages stay empty, and the browser can't reach port 5173 | Vite stopped but left the file `public/hot` behind. Run `composer dev` again, or delete that file |
 | The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |
@@ -80,6 +83,7 @@ This isn't ready for the internet yet. HTTPS, backups, email and a server near I
 | Command | What it checks | Needs |
 |---|---|---|
 | `composer check` | Style (Pint, Oxfmt), common mistakes (Oxlint), types (Larastan, TypeScript), tests of the server (Pest) and of the pages (Vitest) | The database |
+| `composer test:routing` | Our rules for walking and riding: a real OSRM looks for routes on a small invented map | Docker |
 | `npm run size` | No page without the map loads more than 200 KB of compressed JavaScript | `npm run build` |
 | `npm run test:browser` | The map, forms, keyboard and small screens in a real Chrome (Playwright) | `npm run build:ssr` and the database |
 | `npm run taps` | On a mid-range phone, the screen reacts to every tap within 200 ms | The app in Docker |
@@ -98,7 +102,7 @@ npm run lighthouse
 
 Run the second command again in a new window to get the real map back.
 
-- Tests only use the database `lintas_test`, never your own data. `composer check` and `npm run test:browser` share it, so don't run them at the same time.
+- Tests only use the database `lintas_test` and a folder of their own for files, never your own data. `composer check` and `npm run test:browser` share it, so don't run them at the same time.
 - Close other programs before `npm run taps` and `npm run lighthouse`. Both first measure how fast your computer is and then slow it down to a mid-range phone, but a computer that is busy with something else still gives worse numbers.
 - The limits for speed come from [the specification](spec.md) and are in [lighthouserc.cjs](../lighthouserc.cjs), [.size-limit.mjs](../.size-limit.mjs) and [taps.spec.ts](../tests/Speed/taps.spec.ts).
 

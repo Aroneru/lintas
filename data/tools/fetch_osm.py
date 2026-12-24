@@ -1,4 +1,4 @@
-"""Download OpenStreetMap features around each IPB campus and cache the raw Overpass replies.
+"""Download OpenStreetMap features around each IPB campus, and all roads around Bogor, and cache the replies.
 
 usage: python data/tools/fetch_osm.py data/cache/osm
 
@@ -33,18 +33,27 @@ out tags bb;""",
 way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified)(_link)?$"](-6.63,106.70,-6.53,106.83);
 out body geom;""",
 }
+# Every street and path from Dramaga to the city, with forbidden turns. OSRM reads XML, not JSON, and
+# needs the points before the ways.
+ROADS_QUERY = """[out:xml][timeout:180][bbox:-6.63,106.70,-6.53,106.83];
+way["highway"]->.roads;
+node(w.roads)->.points;
+relation["type"="restriction"](bw.roads)->.turns;
+(.points; .roads; .turns;);
+out body;"""
 
 
-def run(query):
+def run(query, read=json.load):
     """Send one query, backing off when the shared server is busy."""
     body = urllib.parse.urlencode({"data": query}).encode()
     for attempt in range(1, 6):
         try:
             request = urllib.request.Request(ENDPOINT, body, {"User-Agent": AGENT})
             with urllib.request.urlopen(request, timeout=200) as reply:
-                data = json.load(reply)
-            if "remark" in data:  # Overpass reports its own timeouts here, with HTTP 200
-                raise RuntimeError(data["remark"])
+                data = read(reply)
+            # Overpass reports its own timeouts here, with HTTP 200.
+            if (b"<remark>" if isinstance(data, bytes) else "remark") in data:
+                raise RuntimeError(f"incomplete reply: {data[-300:] if isinstance(data, bytes) else data['remark']}")
             return data
         except (urllib.error.URLError, RuntimeError, TimeoutError, json.JSONDecodeError) as error:
             print(f"  attempt {attempt} failed: {error}", flush=True)
@@ -64,3 +73,9 @@ if __name__ == "__main__":
         data = run(query)
         target.write_bytes(gzip.compress(json.dumps(data, ensure_ascii=False).encode(), mtime=0))
         print(f"{name}: {len(data['elements'])} elements, {target.stat().st_size / 1e6:.1f} MB", flush=True)
+    target = cache / "roads.osm.gz"
+    if target.exists():
+        print("roads: cached")
+    else:
+        target.write_bytes(gzip.compress(run(ROADS_QUERY, lambda reply: reply.read()), mtime=0))
+        print(f"roads: {target.stat().st_size / 1e6:.1f} MB")

@@ -2,7 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 
 /** The demo accounts, see database/seeders/DemoUserSeeder.php. */
-type Person = 'admin' | 'penjadwal' | 'ruang' | 'mahasiswa';
+export type Person = 'admin' | 'penjadwal' | 'ruang' | 'mahasiswa';
 
 type Cookies = Awaited<ReturnType<BrowserContext['storageState']>>;
 

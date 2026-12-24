@@ -3,6 +3,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         defaultTestSuite="Arch,Feature"
 >
     <testsuites>
         <testsuite name="Arch">
@@ -10,6 +11,10 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+        </testsuite>
+        <!-- Needs Docker, see composer test:routing. -->
+        <testsuite name="Routing">
+            <directory>tests/Routing</directory>
         </testsuite>
     </testsuites>
     <source>

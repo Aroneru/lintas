@@ -1,6 +1,6 @@
 # Specification
 
-Your original request from 2026-12-18, word for word. [plan.md](plan.md) builds on it.
+The original request from 2026-12-18, word for word. [plan.md](plan.md) builds on it.
 
 ---
 

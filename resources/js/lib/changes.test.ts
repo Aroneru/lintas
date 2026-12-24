@@ -73,6 +73,46 @@ describe('changesInWords', () => {
     });
 });
 
+describe('the settings of travel times in the log', () => {
+    it('are in words, with the peak hours that came and went', () => {
+        const morning = { from: '06:30', until: '08:30' };
+        const evening = { from: '15:30', until: '18:30' };
+        const noon = { from: '11:30', until: '13:00' };
+
+        expect(
+            changesInWords(fields.travel_settings, [
+                {
+                    field: 'peak_periods',
+                    old: [morning, evening],
+                    new: [morning, noon],
+                },
+                { field: 'peak_days', old: [1, 2, 3], new: [2, 3, 6] },
+                { field: 'peak_minutes_per_km', old: 1.5, new: 2 },
+                { field: 'walk_kmh', old: 4, new: 4.5 },
+                { field: 'buffer_between', old: 5, new: 10 },
+            ]),
+        ).toEqual([
+            {
+                label: 'Kecepatan jalan kaki',
+                text: 'dari 4 km/jam menjadi 4,5 km/jam',
+            },
+            {
+                label: 'Cadangan antarkampus',
+                text: 'dari 5 menit menjadi 10 menit',
+            },
+            { label: 'Hari sibuk', text: 'ditambah Sabtu; dihapus Senin' },
+            {
+                label: 'Jam sibuk',
+                text: 'ditambah 11.30–13.00; dihapus 15.30–18.30',
+            },
+            {
+                label: 'Tambahan per km di jam sibuk',
+                text: 'dari 1,5 menit menjadi 2 menit',
+            },
+        ]);
+    });
+});
+
 describe('valuesInWords', () => {
     it('lists what something new or deleted had, without empty fields', () => {
         expect(

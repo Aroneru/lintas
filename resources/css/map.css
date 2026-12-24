@@ -13,6 +13,7 @@
     --map-selected-fill: #ffc933;
     --map-gate: #15272a;
     --map-gate-fill: #ffffff;
+    --map-route: #0f5c47;
     --map-problem: #b3261e;
 }
 
@@ -27,6 +28,7 @@
     --map-selected-fill: #ffc933;
     --map-gate: #e7efed;
     --map-gate-fill: #0e1a1d;
+    --map-route: #63cba6;
     --map-problem: #f2857a;
 }
 
@@ -82,10 +84,12 @@
     }
 }
 
+/* Small, so they fit next to each other on a phone. */
 .leaflet-container .leaflet-control-attribution,
 .leaflet-container .leaflet-control-scale-line {
     background: color-mix(in srgb, var(--background) 88%, transparent);
     color: var(--foreground);
+    font-size: 0.75rem;
     text-shadow: none;
 }
 
@@ -112,7 +116,7 @@
     display: none;
 }
 
-/* Codes of zones. Far away they would cover each other. */
+/* Names on the map. Far away, those close together would cover each other. */
 .map-label {
     display: flex;
     align-items: center;
@@ -120,8 +124,46 @@
     font-size: 0.8125rem;
 }
 
-.map-far .map-label {
+.map-far .map-label:not(.route-start, .route-end) {
     display: none;
+}
+
+/*
+ * The way between two classes: dotted for a walk and solid for a ride, like
+ * its steps next to the map. The wide line below keeps it apart from streets.
+ */
+.route-casing {
+    stroke: var(--map-gate-fill);
+    stroke-width: 9px;
+}
+
+.route-by-walk,
+.route-by-ride {
+    stroke: var(--map-route);
+    stroke-width: 5px;
+}
+
+.route-by-walk {
+    stroke-dasharray: 0.1 9;
+}
+
+path:is(.route-start, .route-end, .route-change) {
+    fill: var(--map-gate-fill);
+    fill-opacity: 1;
+    stroke: var(--map-route);
+    stroke-width: 3px;
+}
+
+path.route-end {
+    fill: var(--map-route);
+    stroke: var(--map-gate-fill);
+}
+
+/* Pick-up points are no zones, so they don't get the look of a plate. */
+.route-change .plate {
+    border-color: var(--input);
+    background: var(--popover);
+    color: var(--popover-foreground);
 }
 
 /* Points of an outline that someone is changing. */

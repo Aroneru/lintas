@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Academic\Import\LoadSyntheticRooms;
 use App\Gis\Import\LoadPlaces;
+use App\Travel\Import\RouteFiles;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -11,10 +12,10 @@ use Illuminate\Console\Command;
 #[Signature('lintas:seed
     {--reset-shapes : Also replace shapes that people corrected, and bring back places they deleted}
     {--no-rooms : Leave out the invented rooms, and remove them if they are there}')]
-#[Description('Load campuses, zones, buildings, gates and invented rooms from data/seed')]
+#[Description('Load campuses, zones, buildings, gates, routes and invented rooms from data/seed')]
 class LoadSeedData extends Command
 {
-    public function handle(LoadPlaces $loadPlaces, LoadSyntheticRooms $syntheticRooms): int
+    public function handle(LoadPlaces $loadPlaces, RouteFiles $routeFiles, LoadSyntheticRooms $syntheticRooms): int
     {
         $report = $loadPlaces->handle(base_path('data/seed'), (bool) $this->option('reset-shapes'));
 
@@ -23,6 +24,10 @@ class LoadSeedData extends Command
             $rows[] = [$table, $counts['created'], $counts['updated'], $counts['unchanged']];
         }
         $this->table(['', 'New', 'Changed', 'The same'], $rows);
+
+        $this->info($routeFiles->load(base_path('data/seed'))
+            ? 'Loaded the routes between zones.'
+            : 'The routes between zones are up to date.');
 
         if ($this->option('no-rooms')) {
             $this->info("Removed {$syntheticRooms->remove()} invented rooms.");

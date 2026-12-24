@@ -17,14 +17,17 @@ final class Square
 
     public const LONGITUDE = 106.8;
 
+    public static function point(float $east = 0, float $north = 0): Point
+    {
+        return Point::makeGeodetic(
+            round(self::LATITUDE + $north / 110_574, 7),
+            round(self::LONGITUDE + $east / (111_320 * cos(deg2rad(self::LATITUDE))), 7),
+        );
+    }
+
     public static function shape(float $size, float $east = 0, float $north = 0): MultiPolygon
     {
-        $ring = array_map(
-            fn (array $point): Point => Point::makeGeodetic($point[1], $point[0]),
-            self::geoJson($size, $east, $north)['coordinates'][0],
-        );
-
-        return MultiPolygon::make([Polygon::make([LineString::make($ring, 4326)], 4326)], 4326);
+        return MultiPolygon::make([Polygon::make([LineString::make(self::corners($size, $east, $north), 4326)], 4326)], 4326);
     }
 
     /**
@@ -32,12 +35,22 @@ final class Square
      */
     public static function geoJson(float $size, float $east = 0, float $north = 0): array
     {
-        $half = $size / 2;
-        $corners = [[-$half, -$half], [$half, -$half], [$half, $half], [-$half, $half], [-$half, -$half]];
+        return ['type' => 'Polygon', 'coordinates' => [array_map(
+            fn (Point $corner): array => [$corner->getLongitude(), $corner->getLatitude()],
+            self::corners($size, $east, $north),
+        )]];
+    }
 
-        return ['type' => 'Polygon', 'coordinates' => [array_map(fn (array $corner): array => [
-            round(self::LONGITUDE + ($east + $corner[0]) / (111_320 * cos(deg2rad(self::LATITUDE))), 7),
-            round(self::LATITUDE + ($north + $corner[1]) / 110_574, 7),
-        ], $corners)]];
+    /**
+     * @return list<Point>
+     */
+    private static function corners(float $size, float $east, float $north): array
+    {
+        $half = $size / 2;
+
+        return array_map(
+            fn (array $corner): Point => self::point($east + $corner[0], $north + $corner[1]),
+            [[-$half, -$half], [$half, -$half], [$half, $half], [-$half, $half], [-$half, -$half]],
+        );
     }
 }

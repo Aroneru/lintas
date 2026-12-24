@@ -102,3 +102,12 @@ it('counts rooms until it is known whether they can be reached without stairs', 
     $room->update(['step_free' => StepFree::No]);
     expect(seenBy(Role::RoomManager, 'gaps.rooms'))->toBe(0);
 });
+
+it('counts pairs of zones without a travel time, for people who can enter one', function () {
+    expect(seenBy(Role::Scheduler, 'gaps.travel'))->toBe(['missing' => 0, 'outdated' => 1]);
+
+    Zone::factory()->for($this->campus)->create();
+
+    expect(seenBy(Role::Scheduler, 'gaps.travel'))->toBe(['missing' => 2, 'outdated' => 2])
+        ->and(seenBy(Role::RoomManager, 'gaps.travel'))->toBeNull();
+});

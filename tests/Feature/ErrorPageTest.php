@@ -46,6 +46,13 @@ it('uses the language of the reader', function () {
         ->assertInertia(isErrorPage(404, signedIn: true));
 });
 
+it('treats an address with a wrong number like a page that does not exist', function (string $url) {
+    $this->actingAs(User::factory()->withRole(...Role::cases())->create());
+
+    $this->get($url)->assertNotFound()->assertInertia(isErrorPage(404, signedIn: true));
+    $this->delete($url)->assertNotFound();
+})->with(['/rooms/abc', '/rooms/1.5', '/rooms/99999999999999999999', '/map/zones/abc', '/users/abc']);
+
 it('says when someone may not open a page', function () {
     $this->actingAs(User::factory()->withRole(Role::Student)->create())
         ->get(route('users.index'))

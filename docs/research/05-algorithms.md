@@ -127,7 +127,7 @@ The greedy baseline places the hardest sessions first (fewest valid options) in 
 
 ## Earlier work at IPB
 
-I read titles and abstracts through a search index, because repository.ipb.ac.id couldn't be reached from this machine. Check the full texts before citing them in a proposal.
+I read titles and abstracts through a search index, because repository.ipb.ac.id couldn't be reached from this machine. The full texts still have to be checked before anyone cites them in a proposal.
 
 | Work | Topic |
 |---|---|

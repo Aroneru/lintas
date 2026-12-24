@@ -85,6 +85,19 @@ test.describe('the menu', () => {
         await expect(page).toHaveURL('/settings/profile');
     });
 
+    test('the one of the settings says which page is open', async ({
+        page,
+    }) => {
+        await page.goto('/settings/appearance');
+        const current = page
+            .getByRole('navigation', { name: 'Pengaturan akun' })
+            .locator('[aria-current="page"]');
+
+        await expect(current).toHaveText(['Tampilan']);
+        await page.getByRole('link', { name: 'Profil', exact: true }).click();
+        await expect(current).toHaveText(['Profil']);
+    });
+
     test('the keyboard can skip the menu', async ({ page }) => {
         await page.goto('/rooms');
         await page.keyboard.press('Tab');
@@ -96,6 +109,67 @@ test.describe('the menu', () => {
         await expect(
             page.getByLabel('Cari kode ruang atau gedung'),
         ).toBeFocused();
+    });
+});
+
+test.describe('light and dark mode', () => {
+    test.use({ colorScheme: 'light' });
+
+    const toDark = (page: Page) =>
+        page.getByRole('button', { name: 'Ganti ke mode gelap' });
+    const toLight = (page: Page) =>
+        page.getByRole('button', { name: 'Ganti ke mode terang' });
+    const background = (page: Page) =>
+        page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+    test.describe('for someone who is logged in', () => {
+        test.use({ person: 'mahasiswa' });
+
+        test('switch with one button, and stay on the next page', async ({
+            page,
+        }) => {
+            await page.goto('/settings/appearance');
+            const choice = page.locator('main button[aria-pressed="true"]');
+            const light = await background(page);
+            await expect(choice).toHaveText('Ikuti perangkat');
+
+            await toDark(page).press('Enter');
+            await expect(toLight(page)).toBeFocused();
+            await expect(choice).toHaveText('Gelap');
+            const dark = await background(page);
+            expect(dark).not.toBe(light);
+
+            // The server has to know it, or the next page is white at first.
+            const next = await page.goto('/rooms');
+            expect(await next!.text()).toMatch(/<html[^>]* class="dark"/);
+            expect(await background(page)).toBe(dark);
+
+            await toLight(page).click();
+            await expect(toDark(page)).toBeVisible();
+            expect(await background(page)).toBe(light);
+        });
+    });
+
+    test.describe('before logging in, on a narrow phone', () => {
+        test.use({
+            viewport: { width: 320, height: 640 },
+            hasTouch: true,
+            isMobile: true,
+        });
+
+        test('have their button too', async ({ page }) => {
+            for (const path of ['/', '/login']) {
+                await page.goto(path);
+                await toDark(page).tap();
+                await toLight(page).tap();
+                await expect(toDark(page)).toBeInViewport({ ratio: 1 });
+                expect(
+                    await page.evaluate(
+                        () => document.documentElement.scrollWidth,
+                    ),
+                ).toBe(320);
+            }
+        });
     });
 });
 

@@ -2,7 +2,7 @@
 
 usage: uv run --with matplotlib --with shapely data/tools/preview_maps.py data docs/research/maps
 """
-import collections, json, math, pathlib, sys
+import csv, gzip, json, math, pathlib, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -10,12 +10,13 @@ from matplotlib import patheffects
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from shapely.geometry import shape
-from draft_travel_times import GATES, distances, load_network, nearest
 
 INK, MUTED, LAND, BUILDING, ROAD, BLUE, ORANGE = "#191919", "#666666", "#f5f5f3", "#c4c4c0", "#d6d6d2", "#257de0", "#f47230"
 NAMES = {"dramaga": "Dramaga", "baranangsiang": "Baranangsiang", "gunung-gede": "Gunung Gede", "cilibende": "Cilibende",
          "taman-kencana": "Taman Kencana", "sukabumi": "Sukabumi"}
-CREDIT = "© OpenStreetMap contributors (ODbL), downloaded 2026-12-18"
+CREDIT = "© OpenStreetMap contributors (ODbL), downloaded"
+STREETS = {"trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link",
+           "unclassified", "residential", "living_street", "service"}
 HALO = [patheffects.withStroke(linewidth=3, foreground="white")]
 plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "text.color": INK, "font.size": 10})
 
@@ -50,8 +51,8 @@ def gate_marks(ax, gates, size=52):
     ax.scatter([g["lon"] for g in gates], [g["lat"] for g in gates], marker="^", s=size, color=ORANGE, edgecolor="white", linewidth=1, zorder=5)
 
 
-def save(fig, path):
-    fig.text(0.99, 0.008, CREDIT, ha="right", va="bottom", fontsize=8.5, color=MUTED)
+def save(fig, path, downloaded="2026-12-18"):
+    fig.text(0.99, 0.008, f"{CREDIT} {downloaded}", ha="right", va="bottom", fontsize=8.5, color=MUTED)
     fig.savefig(path, dpi=150, facecolor="white")
     plt.close(fig)
     print(path.name, f"{path.stat().st_size / 1e3:.0f} kB")
@@ -106,42 +107,53 @@ def zones(data, out):
     save(fig, out / "dramaga-zones.png")
 
 
+def decode(line):
+    """The points of an encoded polyline, as (lon, lat)."""
+    numbers, value, shift = [], 0, 0
+    for bits in (ord(char) - 63 for char in line):
+        value |= (bits & 31) << shift
+        shift += 5
+        if bits < 32:
+            numbers.append(~(value >> 1) if value & 1 else value >> 1)
+            value = shift = 0
+    points, lat, lon = [], 0, 0
+    for north, east in zip(numbers[::2], numbers[1::2]):
+        lat, lon = lat + north, lon + east
+        points.append((lon / 1e5, lat / 1e5))
+    return points
+
+
 def example_route(data, out):
-    """City campuses, with the road route of the Cilibende - Baranangsiang example in both directions."""
-    pos, _, drive = load_network([data / f"cache/osm/{n}.json.gz" for n in (*GATES, "main-roads")])
-    back = collections.defaultdict(dict)
-    for a in drive:
-        for b, d in drive[a].items():
-            back[b][a] = d
-    hub = nearest(pos, drive)(GATES["baranangsiang"])[0]
-    snap = nearest(pos, distances(drive, hub).keys() & distances(back, hub).keys())
-    ends = {c: snap(GATES[c])[0] for c in ("cilibende", "baranangsiang")}
+    """City campuses, with the stored route of the Cilibende - Baranangsiang example in both directions."""
     box = (106.7978, -6.6046, 106.8122, -6.5843)
     fig, ax = plt.subplots(figsize=(8.2, 11.4))
-    for a in drive:
-        for b in drive[a]:
-            if all(box[0] - .002 < pos[n][1] < box[2] + .002 and box[1] - .002 < pos[n][0] < box[3] + .002 for n in (a, b)):
-                ax.plot([pos[a][1], pos[b][1]], [pos[a][0], pos[b][0]], color=ROAD, lw=1.1, zorder=1, solid_capstyle="round")
+    for extract in ("taman-kencana", "gunung-gede", "cilibende", "baranangsiang", "main-roads"):
+        for e in json.loads(gzip.decompress((data / f"cache/osm/{extract}.json.gz").read_bytes()))["elements"]:
+            if e["type"] == "way" and e.get("tags", {}).get("highway") in STREETS:
+                ax.plot(*zip(*((p["lon"], p["lat"]) for p in e["geometry"] if p)), color=ROAD, lw=1.1, zorder=1, solid_capstyle="round")
     for f in layer(data, "campuses"):
         key = f["properties"]["campus"]
         if key not in ("dramaga", "sukabumi"):
             fill(ax, shape(f["geometry"]), facecolor=LAND, edgecolor=INK, lw=1.2, zorder=2)
-            c, down = shape(f["geometry"]).centroid, 0.0011 if key == "baranangsiang" else 0   # keep the label off the route
+            c, down = shape(f["geometry"]).centroid, {"baranangsiang": 0.0011, "cilibende": 0.00104}.get(key, 0)   # off the route
             ax.text(c.x, c.y - down, NAMES[key].replace("Taman ", "Taman\n"), ha="center", va="center", fontsize=12, weight="bold", path_effects=HALO, zorder=6)
+    with open(data / "seed/osm/travel_routes.csv", encoding="utf-8") as file:
+        steps = [s for s in csv.DictReader(file) if s["network"] == "ride"]
     for start, goal, color, style, width in (("cilibende", "baranangsiang", BLUE, "-", 3), ("baranangsiang", "cilibende", ORANGE, (0, (3, 1.6)), 2.4)):
-        left, path = distances(back, ends[goal]), [ends[start]]
-        while path[-1] != ends[goal]:
-            here = path[-1]
-            path.append(min(drive[here], key=lambda n: drive[here][n] + left.get(n, math.inf)))
-        km = left[ends[start]] / 1000
-        ax.plot([pos[n][1] for n in path], [pos[n][0] for n in path], color=color, lw=width, ls=style, zorder=4, label=f"{NAMES[start]} to {NAMES[goal]}, {km:.1f} km by road")
-        print(start, "->", goal, f"{km:.2f} km, {len(path)} points")
-    for c, n in ends.items():
-        ax.scatter(pos[n][1], pos[n][0], s=70, color=INK, edgecolor="white", linewidth=1.5, zorder=5)
+        for s in steps:
+            if (s["from_campus"], s["to_campus"]) == (start, goal):
+                ride = s["by"] == "ride"
+                ax.plot(*zip(*decode(s["line"])), color=color, lw=width if ride else 2, ls=style if ride else ":", zorder=4,
+                        label=f"{NAMES[start]} to {NAMES[goal]}, {int(s['metres']) / 1000:.1f} km by road" if ride else None)
+    with open(data / "seed/osm/travel_points.csv", encoding="utf-8") as file:
+        ends = [p for p in csv.DictReader(file) if p["campus"] in ("cilibende", "baranangsiang")]
+    ax.scatter([float(p["lon"]) for p in ends], [float(p["lat"]) for p in ends], s=70, color=INK, edgecolor="white", linewidth=1.5, zorder=5)
     frame(ax, box, 200)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.95, fontsize=10.5)
+    handles, _ = ax.get_legend_handles_labels()
+    ax.legend(handles=[*handles, Line2D([], [], color=MUTED, lw=2, ls=":", label="On foot, between the building and the driver")],
+              loc="lower right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.95, fontsize=10.5)
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.03)
-    save(fig, out / "example-route.png")
+    save(fig, out / "example-route.png", "2026-12-24")
 
 
 if __name__ == "__main__":

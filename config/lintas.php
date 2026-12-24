@@ -16,6 +16,17 @@ return [
     ],
 
     /*
+    | OSRM calculates routes in Docker, see compose.yaml. It only runs during
+    | "php artisan lintas:travel-times", pages never ask it anything.
+    */
+    'osrm' => [
+        'ports' => [
+            'walk' => (int) env('OSRM_WALK_PORT', 5441),
+            'ride' => (int) env('OSRM_RIDE_PORT', 5442),
+        ],
+    ],
+
+    /*
     | Vite's dev server writes this file while "composer dev" runs, and pages
     | then take their scripts and their first view from that server. The
     | browser tests point it somewhere else, so they always use the built

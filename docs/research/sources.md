@@ -1,13 +1,13 @@
 # Sources
 
-Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
+Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17, I29 to I35 and N4 on 2026-12-24.
 
-**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine that evening, so no ipb.ac.id page was opened directly. I read their text through a search index instead.
+**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine on 18 December, so I read their text through a search index instead. On 24 December I could open three of their pages.
 
 | Code | Meaning |
 |---|---|
 | Opened | I read the page or file itself |
-| Index | I read excerpts through a search index. Open the link once in your browser before quoting it in a proposal |
+| Index | I read excerpts through a search index. The link still has to be opened once before anyone quotes it in a proposal |
 
 ## IPB
 
@@ -28,9 +28,9 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 | I13 | [Graduate School contact](https://pasca.ipb.ac.id/en/kontak-en-translation/) | Index | Baranangsiang postal code |
 | I14 | [IPB Museum on Baranangsiang](https://museum.ipb.ac.id/72-tahun-peletakan-batu-pertama-kampus-ipb-baranangsiang/) | Index | History and heritage status |
 | I15 | [Si Bolang bus, October 2026](https://www.ipb.ac.id/news/index/2026/10/free-and-disability-friendly-the-si-bolang-bus-now-connects-ipb-university-campuses-from-darmaga-to-sukabumi), [service page](https://www.ipb.ac.id/news/index/2026/10/si-bolang-regular-shuttle-service) | Index | Shuttle between campuses |
-| I16 | [Campus transportation](https://www.ipb.ac.id/page/campus-transportation/) | Index | Dramaga bus corridors, hours and fleet |
-| I17 | [Campus bus, November 2025](https://www.ipb.ac.id/news/index/2025/11/campus-bus-your-mobility-companion/) | Index | Bus still running in late 2025 |
-| I18 | [Rector's regulation on vehicles](https://ppid.ipb.ac.id/wp-content/uploads/2023/06/11.iv_1_Peraturan-Rektor-Pembatasan-Kendaraan.pdf) | Index | Internal transport hours, five road corridors |
+| I16 | [Campus transportation](https://www.ipb.ac.id/?p=66842) | Opened | Dramaga bus corridors, hours and fleet. No timetable |
+| I17 | [Campus bus, November 2025](https://www.ipb.ac.id/?p=95837) | Opened | Bus still running in late 2025. No stops or timetable |
+| I18 | [Rector's regulation on vehicles](https://ppid.ipb.ac.id/wp-content/uploads/2023/06/11.iv_1_Peraturan-Rektor-Pembatasan-Kendaraan.pdf) | Index | Internal transport hours, five road corridors, and where motorcycles from outside may go. Its date is unknown, so it may be outdated |
 | I19 | [UTBK announcement, April 2026](https://www.ipb.ac.id/news/index/2026/04/ipb-university-becomes-the-center-for-utbk-snbt-prospective-participants-come-on-over/) | Index | Travel times from Bogor city to Dramaga |
 | I20 | [UTBK locations, April 2024](https://www.ipb.ac.id/news/index/2024/04/utbk-ipb-university-spread-in-three-locations-dont-get-the-exam-location-and-time-wrong/) | Index | Older travel times, two hours by public transport |
 | I21 | [Rector Regulation 52/2025](https://panduan.ipb.ac.id/wp-content/uploads/2026/06/Salinan-Peraturan-No-52-Tahun-2025-tentang-Peraturan-Tata-Tertib-Penyelenggaraan-Prog.-Sarjana-sarjana-terapan-magister-doktor-dan-profesi.pdf) | Index | 50 minutes per lecture SKS, 170 per practical SKS |
@@ -41,6 +41,13 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 | I26 | [UTBK rooms](https://utbk.ipb.ac.id/lokasi-kampus/) | Index | Labkom SV CA and CB rooms, with address |
 | I27 | [Faculty of Engineering and Technology, January 2026](https://www.ipb.ac.id/news/index/2026/01/ipb-university-inaugurates-faculty-of-engineering-and-technology-rector-appoints-interim-dean) | Index | Fateta and the School of Engineering merged |
 | I28 | [Faculties and schools](https://www.ipb.ac.id/page/weblink/) | Index | Unit names |
+| I29 | [IPB and Grab, February 2025](https://www.ipb.ac.id/?p=87847) | Opened | Grab shelter at the Faculty of Economics and Management. The page doesn't say where exactly |
+| I30 | IPB guide: [learning process](https://panduan.ipb.ac.id/docs/tata-tertib-penyelenggaran-akademik-multistrata/proses-pembelajaran/), [lectures](https://panduan.ipb.ac.id/docs/tata-tertib-penyelenggaran-akademik-multistrata/perkuliahan/umum/) | Index | A semester has 14 weeks of classes, and two weeks each for UTS and UAS. Students go to at least 80% of the lectures and to all practicals, and are in the room before class starts. An [English page](https://panduan.ipb.ac.id/language/en/docs/code-of-conduct-for-academic-implementation/academic-credit-system-learning-structure-and-course-code/) says at least 16 weeks with exams |
+| I31 | [IPB guide, learning hours](https://panduan.ipb.ac.id/docs/tata-tertib-penyelenggaran-akademik-multistrata/jam-pembelajaran/) | Index | 50 minutes per SKS for lectures and responsi, 170 for practicals. The same as I21 |
+| I32 | [IPB guide, registration](https://panduan.ipb.ac.id/language/en/docs/code-of-conduct-for-academic-implementation/registration/) | Index | KRS-A at the start of each semester, KRS-B for corrections. A course with a practical can't be added in KRS-B |
+| I33 | [PPKU on the KRS of new students, 2025](https://ppku.ipb.ac.id/sosialisasi-pengisian-krs-online-dan-perkuliahan-semester-gasal-2025-2026-mahasiswa-baru-pku-ipb-angkatan-62/) | Index | First-year students choose from schedules that already exist |
+| I34 | [Graduate School, dates](https://pasca.ipb.ac.id/jadwal-pendaftaran/) | Index | Its even semester starts on 25 January 2027. I didn't find the date for undergraduates and Sekolah Vokasi |
+| I35 | [Sekolah Vokasi, news](https://sv.ipb.ac.id/berita/page/41/) | Index | Names of groups such as "INF A P1" and "TRPL B P2" |
 
 ## News and studies
 
@@ -49,6 +56,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 | N1 | Sukabumi land: [Bisnis, 2016](https://bandung.bisnis.com/read/20160503/549/1087602/hore-ipb-resmi-buka-kampus-di-kota-sukabumi), [Tempo, 2018](https://nasional.tempo.co/read/1097636/ipb-bangun-kampus-pddpsdku-di-sukabumi), [Antara](https://megapolitan.antaranews.com/berita/45549/gubernur-jabar-libatkan-ipb-bangun-satu-desa-satu-perusahaan) | Index | 11, 14, 20 and 30 hectares, depending on the report |
 | N2 | [Medcom on Sekolah Vokasi, 2026](https://www.medcom.id/pendidikan/news-pendidikan/nbw5E6jK-biaya-ukt-dan-ipi-sekolah-vokasi-ipb-2026-mulai-rp500-ribu-ini-rincian-tiap-prodi) | Index | 17 programs, 10,523 active students |
 | N3 | [Thesis on green space at Gunung Gede and Cilibende, 2024](https://repository.ipb.ac.id/handle/123456789/154743) | Opened, but only the public first pages | Treats the two as one campus. According to its list of figures, page 9 has a map of both, page 11 the new buildings and page 18 the master plan. The rest needs a login |
+| N4 | Ramadan and Idulfitri in 2027: [Metro TV](https://www.metrotvnews.com/read/KYVC0XgP-prediksi-awal-ramadan-dan-lebaran-2027-versi-brin), [Kompas](https://nasional.kompas.com/read/2026/09/15/14232211/ini-daftar-lengkap-hari-libur-nasional-2027-beserta-jadwal-cuti-bersama) | Index | Ramadan is expected from 8 February, and Idulfitri is on 10 and 11 March |
 | T1 | [Pedestrian study, Petra](https://dimensi.petra.ac.id/index.php/ars/article/view/16275/16267) | Index | Walking speeds of 54–84 m per minute |
 | T2 | [Dramaga campus bus study, 2018](https://ejournal.uika-bogor.ac.id/index.php/ASTONJADRO/article/download/2275/1446/5239) | Index | Corridor lengths |
 
@@ -56,7 +64,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 
 | ID | Page | Read | Used for |
 |---|---|---|---|
-| M1 | OpenStreetMap through the Overpass API, snapshot 2026-12-18 12:36–12:43 UTC | Opened | All shapes in `data/seed/osm` |
+| M1 | OpenStreetMap through the Overpass API. Shapes: 2026-12-18 12:36–12:43 UTC. Streets: 2026-12-24 04:26 UTC | Opened | Everything in `data/seed/osm` |
 | M2 | [OSM copyright](https://www.openstreetmap.org/copyright) | Opened | Attribution and share-alike |
 | M3 | [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) | Opened | Map tile rules |
 | M4 | [ODbL community guidelines](https://osmfoundation.org/wiki/Licence/Community_Guidelines) | Opened | Keeping our data separate from OSM data |
@@ -92,5 +100,5 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 
 ## Not used on purpose
 
-- **simak.ipb.ac.id.** Search results included public PDFs hosted there. I didn't open them, because you ruled that system out. The same rules are on panduan.ipb.ac.id.
+- **simak.ipb.ac.id.** Search results included public PDFs hosted there. I didn't open them, because the specification rules that system out. The same rules are on panduan.ipb.ac.id.
 - **web.archive.org.** My page reader isn't allowed to open it, and I didn't work around that.

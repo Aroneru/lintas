@@ -14,15 +14,19 @@ import { changesInWords, valuesInWords } from '@/lib/changes';
 import type { Change } from '@/lib/changes';
 import { moment } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
+import type { MessageKey } from '@/lib/i18n';
 import { changeLog } from '@/routes';
+import type { Mode } from '@/travel/types';
 import type { Paginated } from '@/types';
 
 type Entry = {
     id: number;
     at: string;
     kind: Kind;
-    /** Null for a building without a name, or an account that is gone. */
+    /** Null for a building without a name, an account that is gone, and settings. */
     name: string | null;
+    /** Only for times between two zones. */
+    mode: Mode | null;
     event: 'created' | 'updated' | 'deleted';
     source: 'import' | null;
     /** Null for a command on the server. The name goes with the account. */
@@ -151,7 +155,15 @@ export default function ChangeLog({ entries, filters, kinds, people }: Props) {
     );
 }
 
-function Subject({ entry: { kind, name, event, source } }: { entry: Entry }) {
+/** What to call something without a name. There is only one of the others. */
+const nameless: Partial<Record<Kind, MessageKey>> = {
+    building: 'log.unnamed',
+    user: 'log.deleted_name',
+};
+
+function Subject({ entry }: { entry: Entry }) {
+    const { kind, name, mode, event, source } = entry;
+
     return (
         <span className="min-w-0">
             {t(`log.kind_${kind}`)}{' '}
@@ -159,12 +171,10 @@ function Subject({ entry: { kind, name, event, source } }: { entry: Entry }) {
                 <span className="plate">{name}</span>
             ) : (
                 <span className="font-medium break-words">
-                    {name ??
-                        (kind === 'user'
-                            ? t('log.deleted_name')
-                            : t('log.unnamed'))}
+                    {name ?? (nameless[kind] && t(nameless[kind]))}
                 </span>
             )}
+            {mode && `, ${t(`travel.mode_${mode}`)}`}
             <span className="block text-muted-foreground">
                 {t(`log.${event}`)}
                 {source === 'import' && ` ${t('log.with_file')}`}

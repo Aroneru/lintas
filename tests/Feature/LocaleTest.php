@@ -36,6 +36,11 @@ it('gives form errors in the chosen language', function () {
         ->assertSessionHasErrors(['email' => 'The email field is required.']);
 });
 
+it('has a name for the same form fields in both languages', function () {
+    expect(array_keys(trans('validation.attributes', locale: 'en')))
+        ->toEqualCanonicalizing(array_keys(trans('validation.attributes', locale: 'id')));
+});
+
 it('translates every text that PHP uses', function () {
     $texts = array_keys(json_decode(File::get(lang_path('id.json')), true));
     $used = collect(File::allFiles(app_path()))

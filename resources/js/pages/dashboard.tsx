@@ -12,6 +12,7 @@ import { t, tn } from '@/lib/i18n';
 import type { CampusStop } from '@/map/types';
 import { dashboard, map } from '@/routes';
 import { index as rooms } from '@/routes/rooms';
+import { index as travel } from '@/routes/travel';
 
 type Place = { id: number; name: string; campus: string };
 
@@ -24,6 +25,11 @@ type Gaps = {
     campuses: { code: string; name: string }[];
     /** How many rooms may or may not be reachable without stairs. */
     rooms: number;
+    /**
+     * How many pairs of zones have no travel time, and how many zones changed
+     * after it was calculated. Null for people who can't enter times.
+     */
+    travel: { missing: number; outdated: number } | null;
 };
 
 type Counts = {
@@ -124,9 +130,20 @@ export default function Dashboard({ campuses, counts, gaps }: Props) {
 }
 
 function GapList({ gaps }: { gaps: Gaps }) {
+    const travelTimes = {
+        text: t('dashboard.gap_travel_link'),
+        href: travel(),
+    };
     const { zones, buildings, campuses } = gaps;
+    const { missing, outdated } = gaps.travel ?? { missing: 0, outdated: 0 };
     const complete =
-        zones.length + buildings.length + campuses.length + gaps.rooms === 0;
+        zones.length +
+            buildings.length +
+            campuses.length +
+            gaps.rooms +
+            missing +
+            outdated ===
+        0;
 
     return (
         <section className="space-y-3">
@@ -186,6 +203,20 @@ function GapList({ gaps }: { gaps: Gaps }) {
                                     }),
                                 },
                             ]}
+                        />
+                    )}
+                    {missing > 0 && (
+                        <Gap
+                            title={tn('travel.count_missing', missing)}
+                            why={t('travel.missing_why')}
+                            links={[travelTimes]}
+                        />
+                    )}
+                    {outdated > 0 && (
+                        <Gap
+                            title={tn('travel.count_outdated', outdated)}
+                            why={t('dashboard.gap_travel_why')}
+                            links={[travelTimes]}
                         />
                     )}
                 </ul>

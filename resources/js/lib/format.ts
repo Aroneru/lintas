@@ -1,38 +1,71 @@
 import { locale, number, t } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 
 export { number };
 
-const jakartaFormats = new Map<string, Intl.DateTimeFormat>();
+/** Always seven hours ahead of UTC, without summer time. */
+const JAKARTA = 7 * 60 * 60 * 1000;
+
+const MONTHS: Record<Locale, string> = {
+    id: 'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des',
+    en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
+};
 
 /**
- * Always Jakarta time, also for someone who looks from somewhere else. Making
- * a format takes long and using one is quick, so there is one per language.
+ * The day and the time in Jakarta, also for someone who looks from somewhere
+ * else. Written here and not with the browser's own date formats: the server
+ * draws every page first, and its formats use other spaces than Chrome's. React
+ * then takes the page for a wrong one and draws it all over again.
  */
-function jakarta(): Intl.DateTimeFormat {
-    const language = locale();
-    let format = jakartaFormats.get(language);
+function jakarta(at: string): [day: string, time: string] {
+    const date = new Date(Date.parse(at) + JAKARTA);
+    const month = MONTHS[locale()].split(' ')[date.getUTCMonth()];
+    const day = date.getUTCDate();
+    const year = date.getUTCFullYear();
+    const hour = date.getUTCHours();
+    const twoDigits = (value: number) => String(value).padStart(2, '0');
+    const minute = twoDigits(date.getUTCMinutes());
 
-    if (!format) {
-        format = new Intl.DateTimeFormat(language, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'Asia/Jakarta',
-        });
-        jakartaFormats.set(language, format);
-    }
-
-    return format;
+    return locale() === 'id'
+        ? [`${day} ${month} ${year}`, `${twoDigits(hour)}.${minute}`]
+        : [
+              `${month} ${day}, ${year}`,
+              `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`,
+          ];
 }
 
 /** Such as "21 Des 2026, 07.00". */
-export const moment = (at: string): string => jakarta().format(new Date(at));
+export const moment = (at: string): string => jakarta(at).join(', ');
 
-/** Two moments, such as "21 Des 2026 07.00–17.30". */
-export const period = (from: string, until: string): string =>
-    jakarta().formatRange(new Date(from), new Date(until));
+/** Two moments, such as "21 Des 2026, 07.00–17.30". */
+export function period(from: string, until: string): string {
+    const [day, start] = jakarta(from);
+    const [lastDay, end] = jakarta(until);
+
+    if (day !== lastDay) {
+        return `${moment(from)} – ${moment(until)}`;
+    }
+
+    return `${day}, ${start}${locale() === 'id' ? '–' : ' – '}${end}`;
+}
 
 /** Buildings in square metres, zones and campuses in hectares. */
 export const area = (squareMetres: number): string =>
     squareMetres < 10_000
         ? t('map.m2', { area: number(squareMetres, 0) })
         : t('map.ha', { area: number(squareMetres / 10_000) });
+
+/** Up to a kilometre in steps of ten metres: nobody can tell more exactly. */
+export const distance = (metres: number): string => {
+    const rounded = Math.max(10, Math.round(metres / 10) * 10);
+
+    return rounded < 1000
+        ? t('map.m', { m: rounded })
+        : t('map.km', { km: number(metres / 1000) });
+};
+
+/** Such as "Senin, Rabu dan Jumat". */
+export const list = (parts: string[]): string =>
+    parts.length > 1
+        ? `${parts.slice(0, -1).join(', ')} ${t('common.and')} ${parts.at(-1)}`
+        : parts.join('');

@@ -1,29 +1,102 @@
+import { readdirSync } from 'node:fs';
 import { expect, test } from './app';
+import type { Person } from './app';
 
 /**
  * The server draws the first view of a page, so people can already read it
- * while its scripts are on their way (ADR 0011). Here the scripts never come.
- * The other tests fail when the browser doesn't agree with what was drawn.
+ * while its scripts are on their way (ADR 0011). These are all pages in
+ * resources/js/pages: who can open each one, and where.
  */
+const pages: Record<string, [person: Person | undefined, path: string]> = {
+    'auth/confirm-password': ['mahasiswa', '/user/confirm-password'],
+    'auth/forgot-password': [undefined, '/forgot-password'],
+    'auth/login': [undefined, '/login'],
+    'auth/reset-password': [undefined, '/reset-password/x'],
+    'change-log/index': ['admin', '/change-log'],
+    dashboard: ['mahasiswa', '/dashboard'],
+    error: [undefined, '/tidak-ada'],
+    'map/index': ['mahasiswa', '/map/dramaga'],
+    'rooms/form': ['admin', '/rooms/create'],
+    'rooms/import': ['admin', '/rooms/import'],
+    'rooms/index': ['mahasiswa', '/rooms'],
+    'rooms/show': ['mahasiswa', '/rooms/1'],
+    'settings/appearance': ['mahasiswa', '/settings/appearance'],
+    'settings/profile': ['mahasiswa', '/settings/profile'],
+    'settings/security': ['mahasiswa', '/settings/security'],
+    'travel/index': ['mahasiswa', '/travel?peak=1'],
+    'travel/settings': ['admin', '/travel/settings'],
+    'travel/show': ['mahasiswa', '/travel/1/2'],
+    'users/index': ['admin', '/users'],
+    welcome: [undefined, '/'],
+};
+
+/** No demo account is in the state for these. */
+const outOfReach = ['auth/two-factor-challenge', 'auth/verify-email'];
+
+test('every page is in the list above', () => {
+    const files = readdirSync('resources/js/pages', { recursive: true })
+        .map((file) => String(file).replaceAll('\\', '/'))
+        .filter((file) => file.endsWith('.tsx'))
+        .map((file) => file.replace('.tsx', ''));
+
+    expect([...Object.keys(pages), ...outOfReach].sort()).toEqual(files.sort());
+});
+
+test.describe('the browser agrees with what the server drew on', () => {
+    // Missing tiles don't matter here, and the page for unknown addresses
+    // comes with "not found".
+    test.use({ expectedError: /^Failed to load resource/ });
+
+    for (const [name, [person, path]] of Object.entries(pages)) {
+        test.describe(`the page ${name},`, () => {
+            test.use({ person });
+
+            test(path, async ({ page }) => {
+                await page.goto(path);
+
+                if (name === 'settings/security') {
+                    await page
+                        .getByLabel('Kata sandi', { exact: true })
+                        .fill('password');
+                    await page.keyboard.press('Enter');
+                    await expect(
+                        page.getByRole('heading', { name: 'Ganti kata sandi' }),
+                    ).toBeVisible();
+                    await page.reload();
+                }
+
+                const { component, drawn } = await page.evaluate(() => ({
+                    component: JSON.parse(
+                        document.querySelector('script[data-page]')!
+                            .textContent!,
+                    ).component as string,
+                    drawn: document
+                        .querySelector('#app')!
+                        .hasAttribute('data-server-rendered'),
+                }));
+                expect(component).toBe(name);
+                expect(drawn).toBe(true);
+
+                // Only then React says what it couldn't match, as an error in
+                // the browser. Every test fails on those.
+                await page.waitForFunction(() => {
+                    const [, root] =
+                        Object.entries(document.querySelector('#app')!).find(
+                            ([key]) => key.startsWith('__reactContainer$'),
+                        ) ?? [];
+
+                    return (
+                        root?.stateNode.current.memoizedState.isDehydrated ===
+                        false
+                    );
+                });
+            });
+        });
+    }
+});
+
 test.describe('without scripts, the server still shows', () => {
     test.use({ javaScriptEnabled: false });
-
-    const pages = [
-        { person: undefined, paths: ['/', '/login'] },
-        {
-            person: 'mahasiswa',
-            paths: [
-                '/dashboard',
-                '/map/dramaga',
-                '/rooms',
-                '/settings/profile',
-            ],
-        },
-        {
-            person: 'admin',
-            paths: ['/users', '/change-log', '/rooms/create', '/rooms/import'],
-        },
-    ] as const;
 
     test('a login form that works', async ({ page }) => {
         await page.goto('/login');
@@ -32,6 +105,26 @@ test.describe('without scripts, the server still shows', () => {
         await page.getByRole('button', { name: 'Masuk', exact: true }).click();
 
         await expect(page).toHaveURL('/dashboard');
+    });
+
+    test.describe('to someone who has to go somewhere', () => {
+        test.use({ person: 'mahasiswa' });
+
+        test('a form that finds the travel time', async ({ page }) => {
+            await page.goto('/travel');
+            await page
+                .getByLabel('Dari', { exact: true })
+                .selectOption('Cilibende');
+            await page
+                .getByLabel('Ke', { exact: true })
+                .selectOption('Baranangsiang');
+            await page.getByRole('button', { name: 'Lihat waktunya' }).click();
+
+            await expect(page).toHaveURL(/\/travel\/\d+\/\d+$/);
+            await expect(
+                page.getByRole('region', { name: 'Di luar jam sibuk' }),
+            ).toContainText(/\d+ menit/);
+        });
     });
 
     test.describe('to someone who opens a map', () => {
@@ -57,18 +150,16 @@ test.describe('without scripts, the server still shows', () => {
         });
     });
 
-    for (const { person, paths } of pages) {
-        test.describe(`to ${person ?? 'guests'}`, () => {
-            test.use({ person });
+    for (const [name, [person, path]] of Object.entries(pages)) {
+        test.describe(`the page ${name},`, () => {
+            test.use({ person, expectedError: /^Failed to load resource/ });
 
-            for (const path of paths) {
-                test(path, async ({ page }) => {
-                    await page.goto(path);
-                    await expect(
-                        page.getByRole('heading', { level: 1 }),
-                    ).toBeVisible();
-                });
-            }
+            test(path, async ({ page }) => {
+                await page.goto(path);
+                await expect(
+                    page.getByRole('heading', { level: 1 }),
+                ).toBeVisible();
+            });
         });
     }
 });

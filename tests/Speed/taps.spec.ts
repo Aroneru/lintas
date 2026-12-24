@@ -62,7 +62,11 @@ async function slowest(page: Page): Promise<Interaction[]> {
     );
 }
 
-test('the screen reacts to taps and keys in time', async ({ page }) => {
+/**
+ * A student with a slow phone who just logged in. Gives a function that opens
+ * another page from the menu.
+ */
+async function start(page: Page) {
     await collect(page);
     await page.route('**/tile.openstreetmap.org/**', (route) => route.abort());
 
@@ -77,13 +81,31 @@ test('the screen reacts to taps and keys in time', async ({ page }) => {
         rate: await slowdown(),
     });
 
-    const openMenu = () =>
-        page.getByRole('button', { name: 'Buka menu' }).tap();
-    const menu = page.getByRole('dialog', { name: 'Menu utama' });
+    return async (name: string) => {
+        await page.getByRole('button', { name: 'Buka menu' }).tap();
+        await page
+            .getByRole('dialog', { name: 'Menu utama' })
+            .getByRole('link', { name })
+            .tap();
+        // The heading gets the focus as soon as the page is there.
+        await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    };
+}
 
-    await openMenu();
-    await menu.getByRole('link', { name: 'Ruang' }).tap();
-    await page.waitForURL('/rooms');
+/** Fails when the screen was too late once, and says after which tap. */
+async function expectQuick(page: Page, atLeast: number) {
+    const interactions = await slowest(page);
+    console.table(interactions.slice(0, 8));
+    expect(interactions.length).toBeGreaterThanOrEqual(atLeast);
+    expect(interactions[0].ms).toBeLessThan(LIMIT_MS);
+}
+
+test('the screen reacts in time while someone looks for rooms and buildings', async ({
+    page,
+}) => {
+    const open = await start(page);
+
+    await open('Ruang');
     await page.getByLabel('Cari kode ruang atau gedung').tap();
     await page.keyboard.type('sin-drm', { delay: 60 });
     await page.getByText('Saringan lain').tap();
@@ -91,10 +113,11 @@ test('the screen reacts to taps and keys in time', async ({ page }) => {
     await page.waitForURL(/search=sin-drm/);
 
     // The campus with the most places: 774 buildings.
-    await openMenu();
-    await menu.getByRole('link', { name: 'Peta kampus' }).tap();
+    await open('Peta kampus');
     const search = page.getByLabel('Cari gedung atau zona');
     await expect(page.getByText(/^\d+ gedung, \d+ zona/)).toBeVisible();
+    // Draws all of them again, in other colors.
+    await page.getByRole('button', { name: 'Ganti ke mode gelap' }).tap();
     await search.tap();
     await page.keyboard.type('graha wid', { delay: 60 });
     // The zone with this name comes first, then the building.
@@ -107,8 +130,35 @@ test('the screen reacts to taps and keys in time', async ({ page }) => {
         page.getByRole('heading', { level: 2, name: 'GWW Graha Widya Wisuda' }),
     ).toBeVisible();
 
-    const interactions = await slowest(page);
-    console.table(interactions.slice(0, 8));
-    expect(interactions.length).toBeGreaterThan(15);
-    expect(interactions[0].ms).toBeLessThan(LIMIT_MS);
+    await expectQuick(page, 17);
+});
+
+test('the screen reacts in time while someone looks up travel times', async ({
+    page,
+}) => {
+    const open = await start(page);
+
+    // A table with 400 numbers, and another one for peak hours.
+    await open('Waktu tempuh');
+    await page.getByRole('button', { name: 'Ganti ke mode gelap' }).tap();
+    const peak = page.getByRole('link', { name: 'Di jam sibuk' });
+    await peak.tap();
+    await expect(peak).toHaveAttribute('aria-current', 'true');
+    await page
+        .getByRole('grid')
+        .getByRole('link', { name: /naik ojol/ })
+        .first()
+        .tap();
+    await page.waitForURL(/\/travel\/\d+\/\d+/);
+
+    const map = page.getByRole('application');
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.locator('.route-by-ride')).toHaveCount(1);
+    await page
+        .getByRole('button', { name: /^Lihat di peta/ })
+        .last()
+        .tap();
+    await page.getByRole('button', { name: 'Seluruh rute' }).tap();
+
+    await expectQuick(page, 7);
 });

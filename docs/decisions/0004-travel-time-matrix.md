@@ -35,3 +35,11 @@ Each violation shows the shortfall with and without the buffer.
 
 - Neighbouring campuses sit on the edge: Cilibende to Gunung Gede is about a 9-minute walk, which fits a 10-minute gap only without the buffer. That is why both shortfalls are shown.
 - Using motorcycle taxis as the limit assumes students can pay for them. The academic office should decide whether that is fair.
+
+## Changed on 2026-12-24, while building it
+
+- **Routes are stored, not minutes.** `travel_routes` has every part of a trip in metres and seconds, and its line on the map. The minutes follow from the route, the settings and what people entered, each time the table is read. A changed walking speed or buffer counts at once, and no old number can stay behind. On my laptop, that takes about 35 ms for all pairs.
+- **Every measurement is kept**, and the middle one counts. One lucky or unlucky trip then changes little. Measurements in peak hours are counted separately.
+- **A time set by hand needs a reason.** Only people who may change travel times see who entered it. Names and reasons are never in the download.
+- **If someone only enters the normal time**, peak hours add the calculated extra minutes. Otherwise a trip in peak hours could look faster than outside them.
+- **Missing pairs are listed** on the page for those who can do something about them. So are zones that changed after their routes were calculated.

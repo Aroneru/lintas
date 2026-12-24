@@ -66,6 +66,39 @@ test.describe('looking around', () => {
         await expect(page.getByLabel('Cari gedung atau zona')).toBeVisible();
     });
 
+    test('the back button brings the list back as it was', async ({ page }) => {
+        const search = page.getByLabel('Cari gedung atau zona');
+        const link = page
+            .getByRole('link', { name: 'GWW Graha Widya Wisuda' })
+            .last();
+        await openGww(page);
+
+        await page.goBack();
+        await expect(search).toHaveValue('gww');
+        await expect(link).toBeFocused();
+
+        await page.goForward();
+        await expect(gwwTitle(page)).toBeFocused();
+        await page.getByRole('button', { name: 'Kembali ke daftar' }).click();
+        await expect(search).toHaveValue('gww');
+        await expect(link).toBeFocused();
+
+        // Also after a place was chosen on the map.
+        await search.fill('perpustakaan');
+        await clickMap(page, 0, 0);
+        await expect(gwwTitle(page)).toBeVisible();
+        await page.goBack();
+        await expect(search).toHaveValue('perpustakaan');
+
+        // Every campus has its own list.
+        await page
+            .getByRole('navigation', { name: 'Pilih kampus' })
+            .getByRole('link', { name: 'Sukabumi' })
+            .click();
+        await expect(page).toHaveURL('/map/sukabumi');
+        await expect(search).toHaveValue('');
+    });
+
     test('a link to a place opens that place', async ({ page }) => {
         await openGww(page);
         await page.reload();

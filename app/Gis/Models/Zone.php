@@ -62,6 +62,26 @@ class Zone extends Model implements Recorded
         return $this->hasMany(Building::class);
     }
 
+    /**
+     * For people who look at zones of several campuses: "Dramaga FEM", or only
+     * "Cilibende" where the campus isn't divided.
+     */
+    public function label(): string
+    {
+        $campus = $this->campus->shortName();
+
+        return $this->code === self::WHOLE_CAMPUS ? $campus : "{$campus} {$this->code}";
+    }
+
+    /**
+     * Whether people travel to the other zone between two classes. Another
+     * region is too far away, and nobody travels inside a zone.
+     */
+    public function reaches(self $other): bool
+    {
+        return $this->isNot($other) && $this->campus->region === $other->campus->region;
+    }
+
     public function recordedRelations(): array
     {
         return [];

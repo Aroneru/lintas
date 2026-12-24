@@ -57,13 +57,36 @@ async function logIn(email, password) {
     return [...cookies].map((pair) => pair.join('=')).join('; ');
 }
 
-/** Without this the numbers would mean nothing. */
-async function check(path, cookie, expected, advice) {
+/** @returns {Promise<string>} */
+async function read(path, cookie) {
     const page = await fetch(app + path, { headers: { Cookie: cookie } });
 
-    if (!(await page.text()).includes(expected)) {
+    return page.text();
+}
+
+/** Without this the numbers would mean nothing. */
+async function check(path, cookie, expected, advice) {
+    if (!(await read(path, cookie)).includes(expected)) {
         throw new Error(`${app}${path}: ${advice}`);
     }
+}
+
+/** The page of a trip. Zones have other numbers in every database. */
+async function trip(from, to, cookie) {
+    const places = await read('/travel', cookie);
+    const zones = [from, to].map((name) => {
+        const option = places.match(`<option value="(\\d+)">${name}\\b`);
+
+        if (!option) {
+            throw new Error(
+                `${app}/travel: "${name}" is missing, run "php artisan lintas:seed" first.`,
+            );
+        }
+
+        return option[1];
+    });
+
+    return `/travel/${zones.join('/')}`;
 }
 
 async function lhci(command, env = {}) {
@@ -147,6 +170,8 @@ const pages = [
     ['/dashboard', student],
     ['/rooms', student],
     ['/map/dramaga', student],
+    ['/travel', student],
+    [await trip('FEM', 'Cilibende', student), student],
 ];
 for (let round = 0; round < 3 && measured; round++) {
     for (const [path, cookie] of pages) {

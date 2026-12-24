@@ -117,7 +117,7 @@ it('finds entries by kind and by person', function () {
 
     $page = $this->get('/change-log?kind=room');
     expect($page->inertiaProps('filters'))->toBe(['kind' => 'room', 'person' => ''])
-        ->and($page->inertiaProps('kinds'))->toBe(['user', 'campus', 'zone', 'building', 'room'])
+        ->and($page->inertiaProps('kinds'))->toBe(['user', 'campus', 'zone', 'building', 'room', 'travel_run', 'travel_override', 'travel_settings'])
         ->and($page->inertiaProps('people'))->toBe([
             ['id' => $this->manager->id, 'name' => 'Pengelola Contoh'],
             ['id' => $this->admin->id, 'name' => 'Super Admin Contoh'],

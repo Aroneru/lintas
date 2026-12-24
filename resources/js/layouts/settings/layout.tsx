@@ -3,33 +3,21 @@ import type { PropsWithChildren } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn, toUrl } from '@/lib/utils';
+import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
 import { t } from '@/lib/i18n';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: t('settings.profile'),
-        href: edit(),
-        icon: null,
-    },
-    {
-        title: t('settings.security'),
-        href: editSecurity(),
-        icon: null,
-    },
-    {
-        title: t('settings.appearance'),
-        href: editAppearance(),
-        icon: null,
-    },
-];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+
+    // In here, because there's no language yet while the server loads this file.
+    const items = [
+        { title: t('settings.profile'), href: edit() },
+        { title: t('settings.security'), href: editSecurity() },
+        { title: t('settings.appearance'), href: editAppearance() },
+    ];
 
     return (
         <div className="px-4 py-6">
@@ -44,21 +32,23 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label={t('settings.title')}
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {items.map(({ title, href }) => (
                             <Button
-                                key={`${toUrl(item.href)}-${index}`}
+                                key={toUrl(href)}
                                 size="sm"
                                 variant="ghost"
                                 asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
-                                })}
+                                className="w-full justify-start aria-[current=page]:bg-muted"
                             >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
-                                    {item.title}
+                                <Link
+                                    href={href}
+                                    aria-current={
+                                        isCurrentOrParentUrl(href)
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                >
+                                    {title}
                                 </Link>
                             </Button>
                         ))}

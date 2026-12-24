@@ -83,6 +83,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Our own rules for routes, with the real OSRM.
+  routes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install packages
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --no-progress
+          php artisan key:generate
+
+      - name: Test the rules for walking and riding
+        run: composer test:routing
+
+      - name: Test the tool that prepares the roads
+        if: ${{ !cancelled() }}
+        run: pipx run uv run --with pytest --with shapely --with pyproj --with defusedxml pytest data/tools
+
   # The app as on a server, with Octane in Docker.
   speed:
     runs-on: ubuntu-latest

@@ -29,6 +29,7 @@ Measured again on 2026-12-23 with the repaired speed test ([README](../../README
 
 - Code that runs while React draws can't use `window`, `document` or the size of the screen. Code in effects and event handlers can. Leaflet is only loaded in the browser.
 - The server draws pages for many people, so nothing about one person may stay in its memory. The language is set right before each page, and React draws a page in one go. The test with people who use the app at the same time checks this.
-- Every browser test also fails when the browser doesn't agree with what the server drew.
+- Server and browser must write exactly the same text, or React draws the whole page again. So our own code writes numbers and dates (`resources/js/lib/i18n.ts` and `format.ts`, dates since 2026-12-24): with `Intl`, Node and Chrome put different spaces in a period. Texts are only looked up while a page is drawn, because the server loads all files before it knows the language.
+- Every browser test also fails when the browser doesn't agree with what the server drew, and `tests/Browser/server-drawn.spec.ts` opens every page for that.
 - Pages that are too heavy for this, such as the timetable editor in Milestone 4, can be left out with Inertia's `withoutSsr`.
 - The map itself can't be drawn on the server, and on a slow phone it needs about 4 seconds for its code and its background. So the server also draws the campus with its zones and buildings as a picture, which the map page shows until the map is ready (`app/Gis/MapPreview.php`, added on 2026-12-22). The picture is part of the page. As a file of its own it shared the slow connection with the scripts and arrived only after 2.4 seconds.

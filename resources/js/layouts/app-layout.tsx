@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useState } from 'react';
 import { AppMenu } from '@/components/app-menu';
+import { AppearanceButton } from '@/components/appearance-button';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PrototypeNotice } from '@/components/prototype-notice';
 import { Button } from '@/components/ui/button';
@@ -92,6 +93,7 @@ export default function AppLayout({
                             </span>
                         </Button>
                         <Breadcrumbs items={breadcrumbs} />
+                        <AppearanceButton className="ml-auto shrink-0" />
                     </div>
                 </header>
                 <main

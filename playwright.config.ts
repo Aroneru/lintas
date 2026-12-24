@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const url = process.env.BASE_URL ?? 'http://127.0.0.1:8001';
+const files = 'storage/framework/testing/files';
 
 /**
  * Tests in a real browser, for what can't be checked without one: the map,
@@ -40,6 +41,8 @@ export default defineConfig({
                       // the next command would then empty your own database.
                       'php artisan config:clear',
                       'php artisan migrate:fresh --seed --force',
+                      // A test that was stopped can leave a file behind.
+                      `node -e "fs.rmSync('${files}', { recursive: true, force: true })"`,
                       'php artisan serve --host=127.0.0.1 --port=8001 --no-reload',
                   ].join(' && '),
                   url: `${url}/up`,
@@ -58,6 +61,7 @@ export default defineConfig({
                       INERTIA_SSR_THROW_ON_ERROR: 'true',
                       MAIL_MAILER: 'array',
                       MAP_TILE_URL: `${url}/test-tiles/{z}/{x}/{y}.png`,
+                      PRIVATE_FILES: files,
                   },
               },
           ],
