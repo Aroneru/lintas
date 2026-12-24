@@ -73,6 +73,15 @@ class Zone extends Model implements Recorded
         return $this->code === self::WHOLE_CAMPUS ? $campus : "{$campus} {$this->code}";
     }
 
+    /**
+     * Whether people travel to the other zone between two classes. Another
+     * region is too far away, and nobody travels inside a zone.
+     */
+    public function reaches(self $other): bool
+    {
+        return $this->isNot($other) && $this->campus->region === $other->campus->region;
+    }
+
     public function recordedRelations(): array
     {
         return [];

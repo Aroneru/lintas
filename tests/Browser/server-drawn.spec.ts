@@ -17,6 +17,8 @@ test.describe('without scripts, the server still shows', () => {
                 '/map/dramaga',
                 '/rooms',
                 '/settings/profile',
+                '/travel?peak=1',
+                '/travel/1/2',
             ],
         },
         {
@@ -32,6 +34,26 @@ test.describe('without scripts, the server still shows', () => {
         await page.getByRole('button', { name: 'Masuk', exact: true }).click();
 
         await expect(page).toHaveURL('/dashboard');
+    });
+
+    test.describe('to someone who has to go somewhere', () => {
+        test.use({ person: 'mahasiswa' });
+
+        test('a form that finds the travel time', async ({ page }) => {
+            await page.goto('/travel');
+            await page
+                .getByLabel('Dari', { exact: true })
+                .selectOption('Cilibende');
+            await page
+                .getByLabel('Ke', { exact: true })
+                .selectOption('Baranangsiang');
+            await page.getByRole('button', { name: 'Lihat waktunya' }).click();
+
+            await expect(page).toHaveURL(/\/travel\/\d+\/\d+$/);
+            await expect(
+                page.getByRole('region', { name: 'Di luar jam sibuk' }),
+            ).toContainText(/\d+ menit/);
+        });
     });
 
     test.describe('to someone who opens a map', () => {

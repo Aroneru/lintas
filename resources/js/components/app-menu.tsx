@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { DoorOpen, History, House, Map, Users } from 'lucide-react';
+import { DoorOpen, History, House, Map, Route, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { UserMenu } from '@/components/user-menu';
@@ -7,6 +7,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { t } from '@/lib/i18n';
 import { changeLog, dashboard, map } from '@/routes';
 import { index as rooms } from '@/routes/rooms';
+import { index as travel } from '@/routes/travel';
 import { index as users } from '@/routes/users';
 
 type Item = {
@@ -26,6 +27,7 @@ export function AppMenu({ onChoose }: { onChoose?: () => void }) {
     const items: Item[] = [
         { title: t('nav.dashboard'), href: dashboard(), icon: House },
         { title: t('nav.map'), href: map(), icon: Map },
+        { title: t('travel.title'), href: travel(), icon: Route },
         { title: t('nav.rooms'), href: rooms(), icon: DoorOpen },
     ];
 

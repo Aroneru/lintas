@@ -4,6 +4,9 @@ namespace App\Travel\Models;
 
 use App\Gis\Models\Zone;
 use App\Travel\Routing\Network;
+use Database\Factories\TravelRouteFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -21,9 +24,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read Zone $from
  * @property-read Zone $to
  */
+#[UseFactory(TravelRouteFactory::class)]
 class TravelRoute extends Model
 {
-    use BetweenZones;
+    /** @use HasFactory<TravelRouteFactory> */
+    use BetweenZones, HasFactory;
 
     public $timestamps = false;
 

@@ -3,6 +3,7 @@
 namespace App\Travel;
 
 use App\Travel\Enums\Origin;
+use App\Travel\Enums\PartKind;
 
 /**
  * What people entered for one way and one mode: minutes from door to door,
@@ -13,16 +14,24 @@ final readonly class EnteredTime
     public function __construct(public Origin $origin, public ?int $normal, public ?int $peak) {}
 
     /**
-     * Null if nobody knows. Whoever only knows how long it takes outside peak
-     * hours, gets the extra time that Lintas calculated for them.
+     * Nothing if nobody knows. Whoever only knows how long it takes outside
+     * peak hours, gets the extra time that Lintas calculated for them.
+     *
+     * @return list<Part>
      */
-    public function minutes(bool $peak, int $peakExtra): ?int
+    public function parts(bool $peak, int $peakExtra): array
     {
-        if (! $peak) {
-            return $this->normal;
+        if ($peak && $this->peak !== null) {
+            return [new Part(PartKind::Trip, $this->peak)];
         }
 
-        return $this->peak ?? ($this->normal === null ? null : $this->normal + $peakExtra);
+        if ($this->normal === null) {
+            return [];
+        }
+
+        $trip = new Part(PartKind::Trip, $this->normal);
+
+        return $peak && $peakExtra > 0 ? [$trip, new Part(PartKind::Peak, $peakExtra)] : [$trip];
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Travel\Enums\Origin;
 use App\Travel\Enums\PartKind;
 use App\Travel\Models\TravelRoute;
 use App\Travel\Models\TravelSettings;
+use App\Travel\Routing\Network;
 
 /**
  * How long people need from any zone to any other. Everything comes from
@@ -69,10 +70,10 @@ final readonly class TravelMatrix
         $values = $this->values($from, $to, $mode);
 
         foreach ($values as [$time, $otherWay]) {
-            $minutes = $time->minutes($peak, $this->peakExtra($from, $to, $mode));
+            $parts = $time->parts($peak, $this->peakExtra($from, $to, $mode));
 
-            if ($minutes !== null) {
-                return new Trip($mode, $time->origin, [new Part(PartKind::Trip, $minutes)], $otherWay);
+            if ($parts !== []) {
+                return new Trip($mode, $time->origin, $parts, $otherWay);
             }
         }
 
@@ -127,7 +128,7 @@ final readonly class TravelMatrix
     private function computed(int $from, int $to, Mode $mode, bool $peak): ?Trip
     {
         $parts = [];
-        foreach ($this->steps($from, $to, $mode) as $step) {
+        foreach ($this->steps($from, $to, $mode->network()) as $step) {
             if ($step['by'] === 'walk') {
                 $parts[] = [PartKind::Walk, $step['metres'] / 1000 / $this->settings->walk_kmh * 60, $step['to']];
             } else {
@@ -150,12 +151,17 @@ final readonly class TravelMatrix
     }
 
     /**
-     * How much longer the ride takes in peak hours.
+     * How much longer it takes in peak hours. All vehicles are stuck in the
+     * same traffic, also a bus whose own route nobody knows.
      */
     private function peakExtra(int $from, int $to, Mode $mode): int
     {
+        if ($mode === Mode::Walk) {
+            return 0;
+        }
+
         $metres = array_sum(array_column(
-            array_filter($this->steps($from, $to, $mode), fn (array $step): bool => $step['by'] === 'ride'),
+            array_filter($this->steps($from, $to, Network::Ride), fn (array $step): bool => $step['by'] === 'ride'),
             'metres',
         ));
 
@@ -165,9 +171,9 @@ final readonly class TravelMatrix
     /**
      * @return list<Step>
      */
-    private function steps(int $from, int $to, Mode $mode): array
+    private function steps(int $from, int $to, ?Network $network): array
     {
-        return $this->routes[$from][$to][$mode->network()?->value] ?? [];
+        return $this->routes[$from][$to][$network?->value] ?? [];
     }
 
     /**

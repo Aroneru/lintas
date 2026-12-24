@@ -12,14 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 trait ForTwoZones
 {
-    /**
-     * Nobody travels to another region between two classes, and the settings
-     * say how long it takes inside a zone.
-     */
     public function authorize(#[RouteParameter('from')] Zone $from, #[RouteParameter('to')] Zone $to): Response
     {
-        return $from->isNot($to) && $from->campus->region === $to->campus->region
-            ? Response::allow()
-            : Response::denyAsNotFound();
+        return $from->reaches($to) ? Response::allow() : Response::denyAsNotFound();
     }
 }

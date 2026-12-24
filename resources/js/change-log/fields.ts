@@ -42,8 +42,8 @@ export const fields: Record<Kind, Record<string, Field>> = {
         minutes: field('travel.minutes', inMinutes),
     },
     travel_override: {
-        minutes: field('travel.minutes_outside_peak', inMinutes),
-        peak_minutes: field('travel.minutes_in_peak', inMinutes),
+        minutes: field('travel.outside_peak', inMinutes),
+        peak_minutes: field('travel.in_peak', inMinutes),
     },
     user: {
         roles: field('users.roles', (roles: Role[]) =>

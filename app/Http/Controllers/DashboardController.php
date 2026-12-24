@@ -10,6 +10,7 @@ use App\Gis\MapData;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
+use App\Travel\TravelData;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -18,13 +19,13 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, MapData $map): Response
+    public function __invoke(Request $request, MapData $map, TravelData $travel): Response
     {
         return Inertia::render('dashboard', [
             'campuses' => Inertia::once(fn (): array => $map->campuses()),
             'counts' => $this->counts(),
-            'gaps' => $request->user()->canAny([Permission::EditShapes, Permission::ManageRooms])
-                ? $this->gaps($request->user())
+            'gaps' => $request->user()->canAny([Permission::EditShapes, Permission::ManageRooms, Permission::ManageTravel])
+                ? $this->gaps($request->user(), $travel)
                 : null,
         ]);
     }
@@ -63,7 +64,7 @@ class DashboardController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function gaps(Authorizable $user): array
+    private function gaps(Authorizable $user, TravelData $travel): array
     {
         return [
             'zones' => Zone::query()
@@ -95,6 +96,9 @@ class DashboardController extends Controller
             'rooms' => $user->can(Permission::ManageRooms)
                 ? Room::where('step_free', StepFree::Unknown)->count()
                 : 0,
+            'travel' => $user->can(Permission::ManageTravel)
+                ? array_map(count(...), $travel->problems())
+                : null,
         ];
     }
 

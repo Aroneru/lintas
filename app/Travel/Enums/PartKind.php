@@ -17,6 +17,9 @@ enum PartKind: string
     /** From door to door, because someone entered the whole trip. */
     case Trip = 'trip';
 
+    /** More of the same, because someone entered it for outside peak hours. */
+    case Peak = 'peak';
+
     /** To another room in the same zone. */
     case Within = 'within';
 }

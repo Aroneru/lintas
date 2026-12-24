@@ -28,6 +28,8 @@ final class Csv
     }
 
     /**
+     * Spreadsheets run a text such as =1+1 as a formula, so it gets a ' in front.
+     *
      * @param  iterable<array<string, string|int|float|null>>  $rows  All with the same keys, which become the header
      */
     public static function write(string $path, iterable $rows): void
@@ -39,8 +41,15 @@ final class Csv
             if ($header === null) {
                 fputcsv($file, $header = array_keys($row), escape: '');
             }
-            fputcsv($file, $row, escape: '');
+            fputcsv($file, array_map(self::plain(...), $row), escape: '');
         }
         fclose($file);
+    }
+
+    private static function plain(string|int|float|null $value): string|int|float|null
+    {
+        return is_string($value) && ! is_numeric($value) && preg_match('/^[=+\-@\t\r]/', $value) === 1
+            ? "'{$value}"
+            : $value;
     }
 }

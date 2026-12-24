@@ -12,6 +12,8 @@ use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
 use App\Http\Controllers\Rooms\RoomImportController;
+use App\Http\Controllers\Travel\TravelController;
+use App\Http\Controllers\Travel\TravelDataController;
 use App\Http\Controllers\Travel\TravelOverrideController;
 use App\Http\Controllers\Travel\TravelRunController;
 use App\Http\Controllers\UserController;
@@ -65,6 +67,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::get('rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 
+    Route::prefix('travel')->name('travel.')->group(function () {
+        Route::get('/', [TravelController::class, 'index'])->name('index');
+        Route::get('data', TravelDataController::class)->name('data');
+        Route::get('{from}/{to}', [TravelController::class, 'show'])->name('show');
+    });
     Route::middleware('can:'.Permission::ManageTravel->value)->prefix('travel')->name('travel.')->group(function () {
         $gone = fn (): RedirectResponse => back()->withErrors(['version' => __('common.gone')]);
 

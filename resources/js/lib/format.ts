@@ -36,3 +36,9 @@ export const area = (squareMetres: number): string =>
     squareMetres < 10_000
         ? t('map.m2', { area: number(squareMetres, 0) })
         : t('map.ha', { area: number(squareMetres / 10_000) });
+
+/** Such as "Senin, Rabu dan Jumat". */
+export const list = (parts: string[]): string =>
+    parts.length > 1
+        ? `${parts.slice(0, -1).join(', ')} ${t('common.and')} ${parts.at(-1)}`
+        : parts.join('');

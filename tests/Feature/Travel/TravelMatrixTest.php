@@ -131,6 +131,8 @@ it('takes cars and angkot from the same ride, and buses only when someone entere
         ['1>3' => ['bus' => [new EnteredTime(Origin::Manual, 20, null)]]],
     );
     expect($withBus->trip(1, 3, Mode::Bus, peak: false)->minutes())->toBe(20)
+        // It is stuck in the same traffic as everyone else.
+        ->and($withBus->trip(1, 3, Mode::Bus, peak: true)->minutes())->toBe(43)
         ->and($withBus->gap(1, 3, peak: false)->minutes())->toBe(55);
 });
 
@@ -157,8 +159,20 @@ it('adds the calculated extra time when nobody knows the peak hours', function (
     $trip = $matrix->trip(1, 3, Mode::Ojol, peak: true);
     expect($trip->minutes())->toBe(23)
         ->and($trip->origin)->toBe($origin)
-        ->and(partsOf($trip))->toBe(['trip 23']);
+        // Apart, because nobody measured this one.
+        ->and(partsOf($trip))->toBe(['trip 21', 'peak 2'])
+        ->and(partsOf($matrix->trip(1, 3, Mode::Ojol, peak: false)))->toBe(['trip 21']);
 })->with([Origin::Measured, Origin::Manual]);
+
+it('adds nothing in peak hours to a walk, or where people have entered them', function () {
+    $matrix = travelMatrix(exampleRoute(), ['1>3' => [
+        'walk' => [new EnteredTime(Origin::Measured, 24, null)],
+        'ojol' => [new EnteredTime(Origin::Measured, 21, 26)],
+    ]]);
+
+    expect(partsOf($matrix->trip(1, 3, Mode::Walk, peak: true)))->toBe(['trip 24'])
+        ->and(partsOf($matrix->trip(1, 3, Mode::Ojol, peak: true)))->toBe(['trip 26']);
+});
 
 it('is never slower outside peak hours than in them when someone only knows those', function (int $peakMinutes, int $minutes, Origin $origin) {
     $matrix = travelMatrix(exampleRoute(), ['1>3' => ['ojol' => [new EnteredTime(Origin::Measured, null, $peakMinutes)]]]);
