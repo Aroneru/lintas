@@ -12,6 +12,7 @@ use App\Travel\Models\TravelPoint;
 use App\Travel\Models\TravelRoute;
 use App\Travel\Models\TravelRun;
 use App\Travel\ReferencePoints;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 
 // Two zones on one campus, a second campus 12 km away, and a third one in Sukabumi.
@@ -191,6 +192,79 @@ it('shows every way to travel, also those without a time', function () {
         ['angkot', 91, 109, 'computed'],
         ['bus', 62, 80, 'measured'],
     ]);
+});
+
+it('has the stored routes for the map, and never asks a routing service for them', function () {
+    Http::fake();
+    TravelRoute::factory()->create(['from_zone_id' => $this->a->id, 'to_zone_id' => $this->dua->id]);
+
+    expect(openTravel("/travel/{$this->a->id}/{$this->dua->id}")->assertOk()->inertiaProps('routes'))->toBe([
+        ['network' => 'walk', 'steps' => [['by' => 'walk', 'to' => null, 'metres' => 600, 'line' => 'walk']]],
+        ['network' => 'ride', 'steps' => [
+            ['by' => 'walk', 'to' => 'Gerbang Contoh', 'metres' => 200, 'line' => 'walk'],
+            ['by' => 'ride', 'to' => 'Pintu Contoh', 'metres' => 12000, 'line' => 'ride'],
+            ['by' => 'walk', 'to' => null, 'metres' => 200, 'line' => 'walk'],
+        ]],
+    ])->and(openTravel("/travel/{$this->a->id}/{$this->a->id}")->inertiaProps('routes'))->toBe([]);
+
+    Http::assertNothingSent();
+});
+
+it('shows what people entered, when and why, only to those who can change it', function () {
+    $entered = ['from_zone_id' => $this->a->id, 'to_zone_id' => $this->dua->id, 'user_id' => User::factory()->create(['name' => 'Penjadwal Contoh'])->id];
+    $override = TravelOverride::factory()->create([...$entered, 'minutes' => 30, 'peak_minutes' => 45, 'reason' => 'Jembatan ditutup', 'updated_at' => '2026-12-20 09:00']);
+    $run = TravelRun::factory()->create([...$entered, 'started_at' => '2026-12-17 10:00', 'minutes' => 41, 'note' => 'Hujan deras']);
+    // The way back is another trip.
+    TravelRun::factory()->create(['from_zone_id' => $this->dua->id, 'to_zone_id' => $this->a->id]);
+
+    $address = "/travel/{$this->a->id}/{$this->dua->id}";
+    expect(openTravel($address, Role::Scheduler)->assertOk()->inertiaProps('entered'))->toBe([
+        'overrides' => [[
+            'id' => $override->id,
+            'mode' => 'ojol',
+            'minutes' => 30,
+            'peak_minutes' => 45,
+            'reason' => 'Jembatan ditutup',
+            'updated_at' => '2026-12-20T09:00:00+07:00',
+            'by' => 'Penjadwal Contoh',
+        ]],
+        'runs' => [[
+            'id' => $run->id,
+            'mode' => 'ojol',
+            'minutes' => 41,
+            'started_at' => '2026-12-17T10:00:00+07:00',
+            'in_peak' => false,
+            'note' => 'Hujan deras',
+            'by' => 'Penjadwal Contoh',
+        ]],
+    ]);
+
+    $page = openTravel($address)->assertOk();
+    expect($page->inertiaProps('entered'))->toBeNull()
+        ->and($page->getContent())->not->toContain('Penjadwal Contoh', 'Jembatan', 'Hujan');
+});
+
+it('lists the newest measurement first, and says which were in peak hours', function () {
+    $run = fn (string $moment, Mode $mode): TravelRun => TravelRun::factory()
+        ->create(['from_zone_id' => $this->a->id, 'to_zone_id' => $this->dua->id, 'started_at' => $moment, 'mode' => $mode]);
+    // A Thursday morning. Traffic doesn't make a walk longer.
+    $run('2026-12-17 07:00', Mode::Ojol);
+    $run('2026-12-17 08:30', Mode::Ojol);
+    $run('2026-12-17 08:00', Mode::Walk);
+
+    $runs = openTravel("/travel/{$this->a->id}/{$this->dua->id}", Role::Scheduler)->inertiaProps('entered.runs');
+
+    expect(array_map(fn (array $run): array => [$run['started_at'], $run['in_peak'], $run['by']], $runs))->toBe([
+        ['2026-12-17T08:30:00+07:00', false, null],
+        ['2026-12-17T08:00:00+07:00', false, null],
+        ['2026-12-17T07:00:00+07:00', true, null],
+    ]);
+});
+
+it('has nothing to enter where nobody travels', function () {
+    expect(openTravel("/travel/{$this->a->id}/{$this->jauh->id}", Role::Scheduler)->inertiaProps('entered'))->toBeNull()
+        ->and(openTravel("/travel/{$this->a->id}/{$this->a->id}", Role::Scheduler)->inertiaProps('entered'))->toBeNull()
+        ->and(openTravel("/travel/{$this->a->id}/{$this->b->id}", Role::Scheduler)->inertiaProps('entered'))->toBe(['overrides' => [], 'runs' => []]);
 });
 
 it('has only the minutes from the settings inside one zone', function () {

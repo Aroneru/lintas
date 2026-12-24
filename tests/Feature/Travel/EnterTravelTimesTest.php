@@ -125,6 +125,15 @@ it('replaces the manual time of the same way, and leaves the others alone', func
     ]);
 });
 
+it('accepts the version that the page shows', function () {
+    enterOverride();
+    $version = $this->get($this->pair)->inertiaProps('entered.overrides.0.updated_at');
+
+    enterOverride(['minutes' => 22, 'version' => $version])->assertSessionHasNoErrors();
+
+    expect(TravelOverride::sole()->minutes)->toBe(22);
+});
+
 it('does not take over a time when someone saves it without a change', function () {
     enterOverride();
     $before = TravelOverride::sole();

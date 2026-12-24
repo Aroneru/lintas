@@ -1,5 +1,6 @@
 <?php
 
+use App\Travel\Enums\Mode;
 use App\Travel\Models\TravelSettings;
 use App\Travel\PeakHours;
 use Illuminate\Support\Carbon;
@@ -23,13 +24,14 @@ it('only has peak hours on its days', function (int $weekday, bool $isPeak) {
     expect(TravelSettings::current()->peakHours()->includes($weekday, minuteOf('07:00')))->toBe($isPeak);
 })->with([[1, true], [5, true], [6, false], [7, false]]);
 
-it('knows for a date whether it was in peak hours', function () {
+it('knows whether traffic slowed a trip down', function () {
     $peakHours = new PeakHours([5], [['from' => '15:30', 'until' => '18:30']]);
 
     // A Friday, and the Saturday after it.
-    expect($peakHours->includesMoment(Carbon::parse('2026-12-18 15:50')))->toBeTrue()
-        ->and($peakHours->includesMoment(Carbon::parse('2026-12-18 18:30')))->toBeFalse()
-        ->and($peakHours->includesMoment(Carbon::parse('2026-12-19 15:50')))->toBeFalse();
+    expect($peakHours->slow(Mode::Ojol, Carbon::parse('2026-12-18 15:50')))->toBeTrue()
+        ->and($peakHours->slow(Mode::Ojol, Carbon::parse('2026-12-18 18:30')))->toBeFalse()
+        ->and($peakHours->slow(Mode::Ojol, Carbon::parse('2026-12-19 15:50')))->toBeFalse()
+        ->and($peakHours->slow(Mode::Walk, Carbon::parse('2026-12-18 15:50')))->toBeFalse();
 });
 
 it('can do without peak hours', function () {

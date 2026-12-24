@@ -1,5 +1,6 @@
 /** How people get from one class to the next, see App\Travel\Enums\Mode. */
-export type Mode = 'walk' | 'ojol' | 'car' | 'angkot' | 'bus';
+export const MODES = ['walk', 'ojol', 'car', 'angkot', 'bus'] as const;
+export type Mode = (typeof MODES)[number];
 
 /** How we know a time, see App\Travel\Enums\Origin. */
 export type Origin = 'computed' | 'measured' | 'manual';
@@ -49,4 +50,40 @@ export type Problems = {
     missing: [number, number][];
     /** Zones. */
     outdated: number[];
+};
+
+export type RouteStep = {
+    by: 'walk' | 'ride';
+    /** A pick-up point, or null for the place where the trip ends. */
+    to: string | null;
+    metres: number;
+    /** On the map, see map/polyline.ts. */
+    line: string;
+};
+
+/** A way that was calculated once, see App\Travel\Models\TravelRoute. */
+export type Route = { network: 'walk' | 'ride'; steps: RouteStep[] };
+
+/** A time that someone set by hand, from door to door. */
+export type Override = {
+    id: number;
+    mode: Mode;
+    minutes: number;
+    /** Null to add the estimate for peak hours. */
+    peak_minutes: number | null;
+    reason: string;
+    updated_at: string;
+    /** Who changed it last, or null when that account is gone. */
+    by: string | null;
+};
+
+/** A trip that someone timed. */
+export type Run = {
+    id: number;
+    mode: Mode;
+    minutes: number;
+    started_at: string;
+    in_peak: boolean;
+    note: string | null;
+    by: string | null;
 };

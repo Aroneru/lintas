@@ -1,7 +1,7 @@
 import { Maximize } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { Legend } from '@/components/map/legend';
-import { Notice } from '@/components/notice';
+import { TilesFailed } from '@/components/map/tiles-failed';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import type { CampusMap } from '@/map/campus-map';
@@ -105,16 +105,9 @@ export function MapView({
                     <Legend />
                     <div role="status" className="basis-full">
                         {tilesFailed && (
-                            <Notice className="max-w-md">
-                                {t('map.tiles_failed')}{' '}
-                                <button
-                                    type="button"
-                                    className="font-medium underline"
-                                    onClick={() => map.retryTiles()}
-                                >
-                                    {t('map.retry')}
-                                </button>
-                            </Notice>
+                            <TilesFailed onRetry={() => map.retryTiles()}>
+                                {t('map.tiles_failed')}
+                            </TilesFailed>
                         )}
                     </div>
                 </div>

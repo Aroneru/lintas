@@ -3,14 +3,27 @@ import { ArrowLeftRight } from 'lucide-react';
 import { DataTable } from '@/components/data-table';
 import { Notice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
+import { ManualTimes } from '@/components/travel/manual-times';
+import { Measurements } from '@/components/travel/measurements';
+import { RouteView } from '@/components/travel/route-view';
 import { TripForm } from '@/components/travel/trip-form';
 import { TripSteps } from '@/components/travel/trip-steps';
 import { Button } from '@/components/ui/button';
 import { t, tn } from '@/lib/i18n';
+import type { Tiles } from '@/map/types';
 import { index, show } from '@/routes/travel';
 import { peakHours } from '@/travel/peak-hours';
 import { longPlaceName, placeName, placesOf } from '@/travel/places';
-import type { Campus, Gap, Mode, PeakHours, Trip } from '@/travel/types';
+import type {
+    Campus,
+    Gap,
+    Mode,
+    Override,
+    PeakHours,
+    Route,
+    Run,
+    Trip,
+} from '@/travel/types';
 
 type Props = {
     campuses: Campus[];
@@ -22,6 +35,11 @@ type Props = {
     /** Every way to travel. Empty when there is nothing to know. */
     modes: { mode: Mode; normal: Trip | null; peak: Trip | null }[];
     peak_hours: PeakHours;
+    /** Calculated once, not for this page. */
+    routes: Route[];
+    tiles: Tiles;
+    /** Null for people who can't change them, and where nobody travels. */
+    entered: { overrides: Override[]; runs: Run[] } | null;
 };
 
 export default function TravelTime({
@@ -31,9 +49,13 @@ export default function TravelTime({
     gap,
     modes,
     peak_hours,
+    routes,
+    tiles,
+    entered,
 }: Props) {
     const names = namesOf(campuses, from, to);
     const rush = peakHours(peak_hours);
+    const usual = gap.normal?.trip.mode ?? 'ojol';
 
     return (
         <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
@@ -83,6 +105,16 @@ export default function TravelTime({
                 <p>{t('travel.too_far', names.short)}</p>
             )}
 
+            {routes.length > 0 && (
+                <RouteView
+                    routes={routes}
+                    first={usual === 'walk' ? 'walk' : 'ride'}
+                    from={names.short.from}
+                    to={names.short.to}
+                    tiles={tiles}
+                />
+            )}
+
             {modes.length > 0 && (
                 <section className="space-y-3">
                     <h2 className="text-lg font-semibold">
@@ -124,6 +156,22 @@ export default function TravelTime({
                         </p>
                     )}
                 </section>
+            )}
+
+            {entered && (
+                <>
+                    <ManualTimes
+                        way={[from, to]}
+                        overrides={entered.overrides}
+                        usual={usual}
+                        hasPeak={rush !== null}
+                    />
+                    <Measurements
+                        way={[from, to]}
+                        runs={entered.runs}
+                        usual={usual}
+                    />
+                </>
             )}
         </div>
     );

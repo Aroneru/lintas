@@ -1,7 +1,8 @@
 import type {} from '@geoman-io/leaflet-geoman-free';
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { t } from '@/lib/i18n';
+import { BaseMap, label, text } from '@/map/base-map';
+import type { MapOptions } from '@/map/base-map';
 import { OutlineEditor, toLatLngs } from '@/map/outline-editor';
 import type { EditHandlers } from '@/map/outline-editor';
 import { outlineOf } from '@/map/outline';
@@ -14,19 +15,12 @@ import type {
     Places,
     Selection,
     Shape,
-    Tiles,
     Zone,
 } from '@/map/types';
-import '../../css/map.css';
 
-type Options = {
-    tiles: Tiles;
+type Options = MapOptions & {
     onSelect: (selection: Selection | null) => void;
-    /** Whether the background fails to load, for example without internet. */
-    onTilesFailed: (failed: boolean) => void;
 };
-
-const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 
 /** Further away than this zoom, codes of zones would cover each other. */
 const NEAR = 16;
@@ -53,16 +47,9 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const longitude = (text: string): number =>
     Number(/"coordinates":\[+(-?[\d.]+)/.exec(text)?.[1] ?? 0);
 
-/**
- * The map, without React. It wraps Leaflet, so only this folder knows which
- * library draws the map (ADR 0007).
- */
-export class CampusMap {
-    private map: L.Map;
-    private tiles: L.TileLayer;
+/** A campus with its zones, buildings and gates. */
+export class CampusMap extends BaseMap {
     private styles: Styles;
-    private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    private resize = new ResizeObserver(() => this.map.invalidateSize());
     private theme = new MutationObserver(() => this.updateColors());
 
     private outline = L.layerGroup();
@@ -82,17 +69,10 @@ export class CampusMap {
     private drawing = 0;
 
     constructor(
-        private element: HTMLElement,
+        element: HTMLElement,
         private options: Options,
     ) {
-        this.styles = readStyles(element);
-        this.map = L.map(element, {
-            attributionControl: false,
-            zoomControl: false,
-            fadeAnimation: !this.still,
-            markerZoomAnimation: !this.still,
-            zoomAnimation: !this.still,
-            minZoom: 11,
+        super(element, options, t('map.shapes_by'), {
             // Hundreds of buildings are much faster on one canvas than as
             // separate elements. A finger is less precise than a mouse.
             renderer: L.canvas({
@@ -100,9 +80,7 @@ export class CampusMap {
                 tolerance: matchMedia('(pointer: coarse)').matches ? 8 : 2,
             }),
         });
-
-        this.tiles = this.addTiles();
-        this.addControls();
+        this.styles = readStyles(element);
 
         for (const layer of [
             this.outline,
@@ -126,7 +104,6 @@ export class CampusMap {
                 (gate as L.CircleMarker).setRadius(this.gateSize()),
             );
         });
-        this.resize.observe(element);
         this.theme.observe(document.documentElement, {
             attributeFilter: ['class'],
         });
@@ -211,10 +188,6 @@ export class CampusMap {
         }
     }
 
-    retryTiles(): void {
-        this.tiles.redraw();
-    }
-
     /**
      * Lets someone change an outline, or draw one if there is none yet. Until
      * stopEditing() nothing can be selected on the map.
@@ -285,16 +258,11 @@ export class CampusMap {
         }
     }
 
-    remove(): void {
+    override remove(): void {
         this.drawing++;
         this.stopEditing();
         this.theme.disconnect();
-        this.resize.disconnect();
-        // Leaflet ends a zoom 250 ms after it began. On a map that is gone by
-        // then, that would fail.
-        (this.map as unknown as { _animatingZoom: boolean })._animatingZoom =
-            false;
-        this.map.remove();
+        super.remove();
     }
 
     private isFar(): boolean {
@@ -304,54 +272,6 @@ export class CampusMap {
     /** Far away, gates would hide the buildings around them. */
     private gateSize(): number {
         return this.isFar() ? 3 : 5;
-    }
-
-    private addTiles(): L.TileLayer {
-        const { url, attribution, max_zoom } = this.options.tiles;
-        let loaded = 0;
-        let failed = 0;
-
-        return L.tileLayer(url, {
-            attribution,
-            maxNativeZoom: max_zoom,
-            maxZoom: 20,
-            // OpenStreetMap only serves tiles to sites that say who they are.
-            referrerPolicy: 'strict-origin-when-cross-origin',
-        })
-            .on('loading', () => {
-                loaded = 0;
-                failed = 0;
-            })
-            .on('tileload', () => loaded++)
-            .on('tileerror', () => failed++)
-            .on('load', () =>
-                this.options.onTilesFailed(failed > 0 && loaded === 0),
-            )
-            .addTo(this.map);
-    }
-
-    private addControls(): void {
-        const attribution = L.control.attribution({
-            prefix: '<a href="https://leafletjs.com">Leaflet</a>',
-        });
-
-        // The shapes come from OpenStreetMap too, also with other tiles.
-        if (!this.options.tiles.attribution.includes(OSM_COPYRIGHT)) {
-            attribution.addAttribution(
-                `<a href="${OSM_COPYRIGHT}">${t('map.shapes_by')}</a>`,
-            );
-        }
-
-        attribution.addTo(this.map);
-
-        L.control
-            .zoom({
-                position: 'topright',
-                zoomInTitle: t('map.zoom_in'),
-                zoomOutTitle: t('map.zoom_out'),
-            })
-            .addTo(this.map);
-        L.control.scale({ imperial: false }).addTo(this.map);
     }
 
     private drawOutline(): void {
@@ -410,7 +330,7 @@ export class CampusMap {
             zone.name,
         ).addTo(this.zones);
 
-        this.label(zone.code, layer.getBounds().getCenter()).addTo(this.zones);
+        label(zone.code, layer.getBounds().getCenter()).addTo(this.zones);
     }
 
     private drawBuilding(building: Building, rooms: Places['rooms']): void {
@@ -480,22 +400,6 @@ export class CampusMap {
         });
     }
 
-    private label(code: string, place: L.LatLng): L.Marker {
-        const plate = text(code);
-        plate.className = 'plate';
-
-        return L.marker(place, {
-            icon: L.divIcon({
-                className: 'map-label',
-                html: plate,
-                iconSize: [90, 22],
-            }),
-            interactive: false,
-            keyboard: false,
-            pmIgnore: true,
-        });
-    }
-
     private click(selection: Selection | null): void {
         if (!this.editor) {
             this.clicked = selection && keyOf(selection);
@@ -522,12 +426,4 @@ export class CampusMap {
 
     private tooltip = (layer: L.Layer): HTMLElement =>
         text((layer.options as { title?: string }).title ?? '');
-}
-
-/** People type names, so they must never be read as HTML. */
-function text(value: string): HTMLElement {
-    const element = document.createElement('span');
-    element.textContent = value;
-
-    return element;
 }

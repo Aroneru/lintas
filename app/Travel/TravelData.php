@@ -6,6 +6,11 @@ use App\Gis\Enums\Region;
 use App\Gis\Models\Zone;
 use App\Travel\Enums\Mode;
 use App\Travel\Enums\Origin;
+use App\Travel\Models\TravelOverride;
+use App\Travel\Models\TravelRoute;
+use App\Travel\Models\TravelRun;
+use App\Travel\Models\TravelSettings;
+use App\Travel\Routing\Network;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -105,6 +110,83 @@ class TravelData
             'normal' => $trip($mode, false),
             'peak' => $trip($mode, true),
         ], Mode::cases());
+    }
+
+    /**
+     * The calculated ways for the map: on foot, by vehicle, or both.
+     *
+     * @return list<array{network: Network, steps: list<array{by: string, to: string|null, metres: int, line: string}>}>
+     */
+    public function routes(Zone $from, Zone $to): array
+    {
+        return array_values(TravelRoute::query()
+            ->whereBelongsTo($from, 'from')
+            ->whereBelongsTo($to, 'to')
+            ->get()
+            ->sortBy(fn (TravelRoute $route): bool => $route->network !== Network::Walk)
+            ->map(fn (TravelRoute $route): array => [
+                'network' => $route->network,
+                'steps' => array_map(fn (array $step, string $line): array => [
+                    'by' => $step['by'],
+                    'to' => $step['to'],
+                    'metres' => $step['metres'],
+                    'line' => $line,
+                ], $route->steps, $route->lines),
+            ])
+            ->all());
+    }
+
+    /**
+     * Who entered which times, when and why. Only for people who can change
+     * them. Null where nobody travels.
+     *
+     * @return array{
+     *     overrides: list<array{id: int, mode: Mode, minutes: int, peak_minutes: int|null, reason: string, updated_at: string, by: string|null}>,
+     *     runs: list<array{id: int, mode: Mode, minutes: int, started_at: string, in_peak: bool, note: string|null, by: string|null}>,
+     * }|null
+     */
+    public function entered(Zone $from, Zone $to): ?array
+    {
+        if (! $from->reaches($to)) {
+            return null;
+        }
+
+        $peakHours = TravelSettings::current()->peakHours();
+
+        return [
+            'overrides' => array_values(TravelOverride::query()
+                ->whereBelongsTo($from, 'from')
+                ->whereBelongsTo($to, 'to')
+                ->with('user:id,name')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (TravelOverride $override): array => [
+                    'id' => $override->id,
+                    'mode' => $override->mode,
+                    'minutes' => $override->minutes,
+                    'peak_minutes' => $override->peak_minutes,
+                    'reason' => $override->reason,
+                    'updated_at' => $override->updated_at->toIso8601String(),
+                    'by' => $override->user?->name,
+                ])
+                ->all()),
+            'runs' => array_values(TravelRun::query()
+                ->whereBelongsTo($from, 'from')
+                ->whereBelongsTo($to, 'to')
+                ->with('user:id,name')
+                ->latest('started_at')
+                ->get()
+                ->map(fn (TravelRun $run): array => [
+                    'id' => $run->id,
+                    'mode' => $run->mode,
+                    'minutes' => $run->minutes,
+                    'started_at' => $run->started_at->toIso8601String(),
+                    'in_peak' => $peakHours->slow($run->mode, $run->started_at),
+                    'note' => $run->note,
+                    'by' => $run->user?->name,
+                ])
+                ->all()),
+        ];
     }
 
     /**

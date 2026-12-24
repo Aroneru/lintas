@@ -37,6 +37,15 @@ export const area = (squareMetres: number): string =>
         ? t('map.m2', { area: number(squareMetres, 0) })
         : t('map.ha', { area: number(squareMetres / 10_000) });
 
+/** Up to a kilometre in steps of ten metres: nobody can tell more exactly. */
+export const distance = (metres: number): string => {
+    const rounded = Math.max(10, Math.round(metres / 10) * 10);
+
+    return rounded < 1000
+        ? t('map.m', { m: rounded })
+        : t('map.km', { km: number(metres / 1000) });
+};
+
 /** Such as "Senin, Rabu dan Jumat". */
 export const list = (parts: string[]): string =>
     parts.length > 1

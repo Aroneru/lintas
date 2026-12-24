@@ -35,7 +35,7 @@ class TravelController extends Controller
         ]);
     }
 
-    public function show(TravelData $travel, Zone $from, Zone $to): Response
+    public function show(Request $request, TravelData $travel, Zone $from, Zone $to): Response
     {
         return Inertia::render('travel/show', [
             ...$this->shared($travel),
@@ -46,6 +46,9 @@ class TravelController extends Controller
                 'peak' => $travel->gap($from, $to, peak: true),
             ],
             'modes' => $travel->modes($from, $to),
+            'routes' => $travel->routes($from, $to),
+            'tiles' => Inertia::once(fn (): array => config('lintas.map.tiles')),
+            'entered' => $request->user()->can(Permission::ManageTravel) ? $travel->entered($from, $to) : null,
         ]);
     }
 

@@ -65,9 +65,7 @@ class LoadTravelMatrix
                 new EnteredTime(Origin::Manual, $override->minutes, $override->peak_minutes);
         }
 
-        // Traffic doesn't make a walk longer, so those all count as normal.
-        $inPeak = fn (stdClass $run): bool => $run->mode !== Mode::Walk->value
-            && $peakHours->includesMoment(Date::parse($run->started_at));
+        $inPeak = fn (stdClass $run): bool => $peakHours->slow(Mode::from($run->mode), Date::parse($run->started_at));
 
         foreach (DB::table('travel_runs')->get()->groupBy(['from_zone_id', 'to_zone_id', 'mode'])->all() as $from => $byZone) {
             foreach ($byZone as $to => $byMode) {

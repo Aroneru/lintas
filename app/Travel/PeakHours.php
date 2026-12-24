@@ -2,6 +2,7 @@
 
 namespace App\Travel;
 
+use App\Travel\Enums\Mode;
 use Carbon\CarbonInterface;
 
 /**
@@ -27,9 +28,13 @@ final readonly class PeakHours
         );
     }
 
-    public function includesMoment(CarbonInterface $moment): bool
+    /**
+     * Whether a trip that starts then takes longer. Traffic doesn't make a
+     * walk longer.
+     */
+    public function slow(Mode $mode, CarbonInterface $start): bool
     {
-        return $this->includes($moment->dayOfWeekIso, $moment->hour * 60 + $moment->minute);
+        return $mode !== Mode::Walk && $this->includes($start->dayOfWeekIso, $start->hour * 60 + $start->minute);
     }
 
     private function minute(string $time): int

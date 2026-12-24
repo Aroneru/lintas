@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import en from '@lang/en.json';
 import id from '@lang/id.json';
-import { area, moment, number, period } from '@/lib/format';
+import { area, distance, moment, number, period } from '@/lib/format';
 import { setMessages } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
 
@@ -20,6 +20,20 @@ describe('format', () => {
         setMessages('en', en);
         expect(number(1234.56)).toBe('1,234.6');
         expect(number(1234.56, 0)).toBe('1,235');
+    });
+
+    it('writes distances the way people say them', () => {
+        setMessages('id', id);
+        expect(distance(543)).toBe('540 m');
+        expect(distance(994)).toBe('990 m');
+        expect(distance(995)).toBe('1 km');
+        expect(distance(1139)).toBe('1,1 km');
+        expect(distance(13_053)).toBe('13,1 km');
+        // Two doors next to each other are never at the same place.
+        expect(distance(3)).toBe('10 m');
+
+        setMessages('en', en);
+        expect(distance(1139)).toBe('1.1 km');
     });
 
     it('writes numbers exactly like the browser would', () => {
