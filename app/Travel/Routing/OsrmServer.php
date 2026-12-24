@@ -6,7 +6,6 @@ use Closure;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use RuntimeException;
 
 /**
  * OSRM in Docker. It only runs while routes are calculated.
@@ -59,7 +58,7 @@ class OsrmServer
             $started = $compose(['up', '--detach', '--force-recreate', '--wait']);
 
             if ($started->failed()) {
-                throw new RuntimeException(implode("\n", [
+                throw new OsrmFailed(implode("\n", [
                     "OSRM didn't start. Is Docker running?",
                     trim($started->errorOutput()),
                     trim($compose(['logs', '--no-log-prefix', '--tail', '20'])->output()),

@@ -58,7 +58,7 @@ The way back is longer. Jalan Raya Pajajaran is divided, so on the map a vehicle
 | Taman Kencana | Baranangsiang, or back | 1.7–2.4 km | 25–35 min | 23–25 min | 25–28 min |
 | Sukabumi | Any Bogor campus | | | Never on the same day | |
 
-Directions differ because of one-way streets. All values are in [travel_campuses_draft.csv](../../data/seed/travel_campuses_draft.csv).
+Directions differ because of one-way streets. Milestone 2 replaced these estimates with calculated routes, see [travel_routes.csv](../../data/seed/osm/travel_routes.csv).
 
 Three lessons:
 
@@ -75,7 +75,7 @@ The same problem exists inside one campus. I estimated the walk between all 120 
 | Longer than 10 minutes | 59 of 120 pairs | 92 of 120 pairs |
 | Longer than 20 minutes | 6 pairs | 37 pairs |
 
-For 49 pairs the mapped route is more than twice the straight line, so they need a real measurement. The Common Class Room to the Faculty of Fisheries, for example, could take 17 or 33 minutes. All values are in [travel_dramaga_zones_draft.csv](../../data/seed/travel_dramaga_zones_draft.csv).
+For 49 pairs the mapped route is more than twice the straight line, so they need a real measurement. The Common Class Room to the Faculty of Fisheries, for example, could take 17 or 33 minutes.
 
 ## Modes and peak hours
 

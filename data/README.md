@@ -9,8 +9,9 @@
 | `seed/osm/roads.osm.gz` | The streets and paths around Bogor from 2026-12-24, for calculating routes. With our own corridors and doors between Dramaga's buildings, which are a guess ([why](../docs/decisions/0005-travel-time-matrix.md)). They have the tag `lintas` | ODbL 1.0, © OpenStreetMap contributors |
 | `seed/building_names.csv` | Names for 122 buildings that OpenStreetMap has no name for. 120 are **invented**; Gedung CA and CB at Cilibende were named by the project owner. Lintas uses them only while OpenStreetMap has no name, and never over a name changed in Lintas | This project |
 | `seed/rooms_synthetic.csv` | 60 **invented** rooms for development | This project |
-| `seed/travel_campuses_draft.csv` | Estimated travel times between campuses | ODbL 1.0, calculated from OpenStreetMap |
-| `seed/travel_dramaga_zones_draft.csv` | Estimated walks between Dramaga zones | ODbL 1.0, calculated from OpenStreetMap |
+| `seed/pickup_points.csv` | Where a driver can stop at each campus, for calculating routes | Coordinates: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
+| `seed/osm/travel_points.csv` | The building where the routes from and to each zone start and end | ODbL 1.0, © OpenStreetMap contributors |
+| `seed/osm/travel_routes.csv` | The routes between all zones around Bogor, one line per step, with metres, seconds for rides, and the line on the map as an [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) | ODbL 1.0, calculated from OpenStreetMap |
 | `templates/` | Room data template for the academic office, in Indonesian | This project |
 | `cache/osm/` | Raw OpenStreetMap downloads from 2026-12-18, streets and paths from 2026-12-24 | ODbL 1.0, © OpenStreetMap contributors |
 
@@ -33,8 +34,8 @@ uv run --with shapely --with pyproj --with defusedxml data/tools/build_roads.py 
 # Test that tool.
 uv run --with pytest --with shapely --with pyproj --with defusedxml pytest data/tools
 
-# Estimate travel times.
-uv run --with shapely data/tools/draft_travel_times.py data/cache/osm data/seed
+# Calculate the routes between all zones, and write them to seed/osm. Needs Docker and the database.
+php artisan lintas:travel-times --export
 
 # Draw the preview maps in docs/research/maps.
 uv run --with matplotlib --with shapely data/tools/preview_maps.py data docs/research/maps

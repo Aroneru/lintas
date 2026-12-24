@@ -102,6 +102,21 @@ class MapData
     }
 
     /**
+     * The outlines of all campuses as one GeoJSON file.
+     */
+    public function outlines(): string
+    {
+        return DB::scalar(<<<'SQL'
+            select json_build_object('type', 'FeatureCollection', 'features', coalesce(json_agg(json_build_object(
+                'type', 'Feature',
+                'properties', json_build_object('campus', code),
+                'geometry', ST_AsGeoJSON(shape, 7)::json
+            ) order by sort_order), '[]'))::text
+            from campuses
+            SQL);
+    }
+
+    /**
      * Everything that came from OpenStreetMap, including corrections made here,
      * as one GeoJSON file. Its license (ODbL) asks us to share it alike.
      * Invented names stay out: they are neither from there nor true.

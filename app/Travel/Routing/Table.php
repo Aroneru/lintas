@@ -44,6 +44,6 @@ final readonly class Table
     {
         $date = $this->answer['data_version'] ?? '';
 
-        return $date === '' ? null : CarbonImmutable::parse($date);
+        return $date === '' ? null : CarbonImmutable::parse($date)->timezone(config('app.timezone'));
     }
 }
