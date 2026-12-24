@@ -6,7 +6,7 @@ Three things make this less work:
 
 - **Only the first twelve are needed before Milestone 3.** They decide how classes, groups and weeks are stored. The others have a starting value that is easy to change later.
 - **One real schedule file answers most of 1, 2, 3, 12, 44 and 46.** It should have no names of people in it. A student's own schedule helps too.
-- **Rough answers are fine.** Write down the date and the job of the person who answered, not their name.
+- **Rough answers are fine.** Each one is kept with its date and the job of the person who answered, without their name.
 
 ## Bagian akademik: yang paling penting
 
@@ -100,7 +100,7 @@ The template that question 6 mentions is [template-data-ruang.xlsx](../../data/t
 
 ## Routes to time
 
-Each needs a start and an end at a classroom door, not at a gate. Write down the date, time, mode and minutes. Three runs per route are enough to start. Someone with the scheduler role enters them on the page of the two places, under "Pengukuran".
+Each trip starts and ends at a classroom door, not at a gate, and is kept with its date, time, mode and minutes. Three trips per route are enough to start. Someone with the scheduler role enters them on the page of the two places, under "Pengukuran".
 
 1. Cilibende, Gedung CB, to Baranangsiang: on foot, then by ojol
 2. Cilibende to Gunung Gede: on foot
