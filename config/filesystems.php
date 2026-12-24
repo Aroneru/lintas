@@ -32,7 +32,9 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app/private'),
+            // The path is relative to the project folder. The browser tests
+            // use another one, so they never change your own files.
+            'root' => base_path((string) env('PRIVATE_FILES', 'storage/app/private')),
             'serve' => true,
             'throw' => false,
             'report' => false,
