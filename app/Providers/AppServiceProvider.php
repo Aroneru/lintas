@@ -11,6 +11,7 @@ use App\Http\ErrorPage;
 use App\Models\User;
 use App\Travel\Models\TravelOverride;
 use App\Travel\Models\TravelRun;
+use App\Travel\Models\TravelSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -100,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
             'room' => Room::class,
             'travel_run' => TravelRun::class,
             'travel_override' => TravelOverride::class,
+            'travel_settings' => TravelSettings::class,
         ]);
 
         Model::shouldBeStrict(! app()->isProduction());

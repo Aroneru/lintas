@@ -2,12 +2,12 @@ import { Form, Head, Link, router } from '@inertiajs/react';
 import RoomController from '@/actions/App/Http/Controllers/Rooms/RoomController';
 import { ConflictNotice } from '@/components/conflict-notice';
 import { CheckboxGroup, Field, FocusFirstError } from '@/components/field';
+import { LeaveWarning } from '@/components/leave-warning';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { shortName } from '@/lib/campus';
 import { errorIn } from '@/lib/forms';
 import { t } from '@/lib/i18n';
@@ -313,12 +313,6 @@ export default function RoomForm({
             </Form>
         </div>
     );
-}
-
-function LeaveWarning({ when }: { when: boolean }) {
-    useLeaveWarning(when, t('common.discard'));
-
-    return null;
 }
 
 RoomForm.layout = ({ room }: Props) => ({

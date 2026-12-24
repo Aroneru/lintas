@@ -227,6 +227,14 @@ it('keeps every change in the log, but not the notes and reasons', function () {
         ->and($entries->toJson())->not->toContain('Hujan', 'Jembatan');
 });
 
+it('logs only what changed, also when the numbers come from a form', function () {
+    enterOverride(['minutes' => '20', 'peak_minutes' => '30']);
+    enterOverride(['minutes' => '20', 'peak_minutes' => '35', 'version' => TravelOverride::sole()->updated_at->toJSON()]);
+
+    expect(Activity::orderBy('id')->get()->last()->attribute_changes->toArray())
+        ->toBe(['old' => ['peak_minutes' => 30], 'attributes' => ['peak_minutes' => 35]]);
+});
+
 it('shows changes in the log together with the way to travel', function () {
     enterOverride();
 

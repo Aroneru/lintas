@@ -42,7 +42,7 @@ class TravelOverride extends Model implements Recorded
      */
     protected function casts(): array
     {
-        return ['mode' => Mode::class];
+        return ['mode' => Mode::class, 'minutes' => 'integer', 'peak_minutes' => 'integer'];
     }
 
     /**

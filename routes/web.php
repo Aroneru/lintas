@@ -16,6 +16,7 @@ use App\Http\Controllers\Travel\TravelController;
 use App\Http\Controllers\Travel\TravelDataController;
 use App\Http\Controllers\Travel\TravelOverrideController;
 use App\Http\Controllers\Travel\TravelRunController;
+use App\Http\Controllers\Travel\TravelSettingsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +75,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::middleware('can:'.Permission::ManageTravel->value)->prefix('travel')->name('travel.')->group(function () {
         $gone = fn (): RedirectResponse => back()->withErrors(['version' => __('common.gone')]);
+
+        Route::get('settings', [TravelSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [TravelSettingsController::class, 'update'])->name('settings.update');
 
         Route::post('{from}/{to}/runs', [TravelRunController::class, 'store'])->name('runs.store');
         Route::delete('runs/{run}', [TravelRunController::class, 'destroy'])->name('runs.destroy')->missing($gone);

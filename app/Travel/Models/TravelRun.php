@@ -40,7 +40,7 @@ class TravelRun extends Model implements Recorded
      */
     protected function casts(): array
     {
-        return ['mode' => Mode::class, 'started_at' => 'datetime'];
+        return ['mode' => Mode::class, 'started_at' => 'datetime', 'minutes' => 'integer'];
     }
 
     /**

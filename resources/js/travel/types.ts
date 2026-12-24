@@ -45,6 +45,19 @@ export type PeakHours = {
     peak_periods: { from: string; until: string }[];
 };
 
+/** How routes become minutes, see App\Travel\Models\TravelSettings. */
+export type Settings = PeakHours & {
+    walk_kmh: number;
+    pickup_minutes: number;
+    /** To another room. */
+    same_zone_minutes: number;
+    buffer_within: number;
+    buffer_between: number;
+    /** Extra for a ride in peak hours. */
+    peak_minutes_per_km: number;
+    version: string;
+};
+
 export type Problems = {
     /** Zones, from and to. */
     missing: [number, number][];

@@ -2,6 +2,7 @@
 
 namespace App\Travel\Models;
 
+use App\ChangeLog\Recorded;
 use App\Travel\PeakHours;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -20,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property list<array{from: string, until: string}> $peak_periods
  * @property Carbon $updated_at
  */
-class TravelSettings extends Model
+class TravelSettings extends Model implements Recorded
 {
     protected $guarded = [];
 
@@ -31,7 +32,11 @@ class TravelSettings extends Model
     {
         return [
             'walk_kmh' => 'float',
+            'pickup_minutes' => 'integer',
             'peak_minutes_per_km' => 'float',
+            'buffer_between' => 'integer',
+            'buffer_within' => 'integer',
+            'same_zone_minutes' => 'integer',
             'peak_days' => 'array',
             'peak_periods' => 'array',
         ];
@@ -45,5 +50,33 @@ class TravelSettings extends Model
     public function peakHours(): PeakHours
     {
         return new PeakHours($this->peak_days, $this->peak_periods);
+    }
+
+    /**
+     * Everything that people can change.
+     *
+     * @return array<string, mixed>
+     */
+    public function values(): array
+    {
+        return $this->except(['id', 'created_at', 'updated_at']);
+    }
+
+    public function recordedRelations(): array
+    {
+        return [];
+    }
+
+    public function recordedValues(): array
+    {
+        return $this->values();
+    }
+
+    /**
+     * There is only one.
+     */
+    public function recordedName(): null
+    {
+        return null;
     }
 }

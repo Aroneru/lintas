@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Download, SlidersHorizontal } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { GapLegend } from '@/components/travel/gap-legend';
@@ -11,6 +11,7 @@ import { shortName } from '@/lib/campus';
 import { list } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { data, index } from '@/routes/travel';
+import { edit as editSettings } from '@/routes/travel/settings';
 import { peakHours } from '@/travel/peak-hours';
 import { placesOf } from '@/travel/places';
 import type { Campus, PeakHours, Problems, Table } from '@/travel/types';
@@ -35,6 +36,7 @@ export default function TravelTimes({
     calculated,
     problems,
 }: Props) {
+    const { can } = usePage().props.auth;
     const rush = peakHours(peak_hours);
     const inTable = (campus: Campus) =>
         tables.some(({ region }) => region === campus.region);
@@ -47,7 +49,16 @@ export default function TravelTimes({
             <PageHeader
                 title={t('travel.title')}
                 description={t('travel.intro')}
-            />
+            >
+                {can.manageTravel && (
+                    <Button variant="secondary" asChild>
+                        <Link href={editSettings()}>
+                            <SlidersHorizontal aria-hidden />
+                            {t('travel.settings')}
+                        </Link>
+                    </Button>
+                )}
+            </PageHeader>
             <TripForm campuses={campuses} />
             {problems && (
                 <ProblemList places={placesOf(campuses)} problems={problems} />

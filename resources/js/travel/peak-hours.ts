@@ -12,10 +12,14 @@ export function peakHours({
         return null;
     }
 
-    return `${inWords(days)}, ${list(
-        periods.map(({ from, until }) => `${time(from)}–${time(until)}`),
-    )}`;
+    return `${inWords(days)}, ${list(periods.map(hours))}`;
 }
+
+/** Such as "06.30–08.30". */
+export const hours = ({
+    from,
+    until,
+}: PeakHours['peak_periods'][number]): string => `${time(from)}–${time(until)}`;
 
 function inWords(days: number[]): string {
     const names = days.map((day) => t(`day.${day}` as MessageKey));
@@ -26,5 +30,5 @@ function inWords(days: number[]): string {
         : list(names);
 }
 
-const time = (hours: string): string =>
-    locale() === 'id' ? hours.replace(':', '.') : hours;
+const time = (at: string): string =>
+    locale() === 'id' ? at.replace(':', '.') : at;
