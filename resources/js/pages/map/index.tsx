@@ -1,6 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import {
+    useDeferredValue,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from 'react';
 import { CampusLine } from '@/components/campus-line';
 import { CampusFacts } from '@/components/map/campus-facts';
 import { MapView } from '@/components/map/map-view';
@@ -38,6 +44,7 @@ export default function MapPage({
 }: Props) {
     const { url } = usePage();
     const [map, setMap] = useState<CampusMap | null>(null);
+    const panel = useRef<PanelHandle>(null);
     const selection = readSelection(url);
     // The list next to the map is long. React makes it in small steps, so
     // that a slow phone keeps reacting meanwhile. The map gets them at once.
@@ -53,12 +60,14 @@ export default function MapPage({
 
     useEffect(() => map?.select(selection), [map, places, selection]);
 
-    const select = (place: Selection | null) =>
+    const select = (place: Selection | null) => {
+        panel.current?.remember();
         router.push({
             url: placeUrl(campus.code, place),
             preserveScroll: true,
             preserveState: true,
         });
+    };
 
     return (
         <div className="flex flex-col lg:h-0 lg:min-h-[34rem] lg:grow">
@@ -75,6 +84,7 @@ export default function MapPage({
                 <div className="p-4 sm:px-6 lg:overflow-y-auto lg:overscroll-contain lg:border-r">
                     <Panel
                         key={campus.code}
+                        ref={panel}
                         campus={campus}
                         places={listed}
                         map={map}
@@ -109,14 +119,27 @@ type Task =
     | { kind: 'campus' }
     | { kind: 'zone' | 'building'; id: number | null };
 
+/** What someone typed and opened in the list of a campus. */
+type List = { search: string; opened: string | null };
+
+type PanelHandle = {
+    /**
+     * Keeps the list with the current address. The browser's back button
+     * builds the page again, and the list then starts as it was.
+     */
+    remember: () => void;
+};
+
 /** Next to the map: the list of places, one place, or a form. */
 function Panel({
+    ref,
     campus,
     places,
     map,
     selection,
     onSelect,
 }: {
+    ref: React.Ref<PanelHandle>;
     campus: Campus;
     places?: Places;
     map: CampusMap | null;
@@ -126,9 +149,18 @@ function Panel({
     const { can } = usePage().props.auth;
     const [task, setTask] = useState<Task | null>(null);
     const [attempt, setAttempt] = useState(0);
-    const [search, setSearch] = useState('');
-    const arriving = useRef(false);
-    const opened = useRef<string | null>(null);
+    const listKey = `list-${campus.code}`;
+    const [before] = useState(
+        () => router.restore(listKey) as List | undefined,
+    );
+    const [search, setSearch] = useState(before?.search ?? '');
+    const opened = useRef(before?.opened ?? null);
+    const arriving = useRef(before !== undefined);
+
+    useImperativeHandle(ref, () => ({
+        remember: () =>
+            router.remember({ search, opened: opened.current }, listKey),
+    }));
 
     /** For steps inside the panel. Focus follows them, see useArrive. */
     const go = (step: () => void) => {
