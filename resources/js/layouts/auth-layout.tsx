@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
+import { AppearanceButton } from '@/components/appearance-button';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrototypeNotice } from '@/components/prototype-notice';
 import { useFocusTitle } from '@/hooks/use-focus-title';
@@ -21,11 +22,14 @@ export default function AuthLayout({
     return (
         <div className="flex min-h-svh flex-col">
             <PrototypeNotice />
-            <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <header className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6">
                 <Link href={home()} className="flex items-center gap-2">
                     <AppLogo />
                 </Link>
-                <LanguageSwitcher />
+                <div className="flex items-center gap-1">
+                    <LanguageSwitcher />
+                    <AppearanceButton className="-mr-2" />
+                </div>
             </header>
             <main className="mx-auto w-full max-w-sm flex-1 px-4 py-10 sm:py-16">
                 <h1 tabIndex={-1} className="text-2xl font-semibold">

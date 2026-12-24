@@ -34,7 +34,7 @@ So Lintas doesn't check schedules yet. Milestones 1 and 2 are the data that need
 - **Rooms.** Search, filter, add, change, and close a room for some time. Or import up to 5,000 rooms from Excel or CSV: you first see what would change and every mistake with its row, and nothing is saved until you agree.
 - **Roles.** Students, lecturers, department admins, schedulers, room managers and super admins each see and change only what they need.
 - **Change log.** Who changed what and when, with the old and the new value. Entries are deleted after two years.
-- **Indonesian and English**, light and dark, on phones and large screens.
+- **Indonesian and English**, light and dark at the press of a button, on phones and large screens.
 
 ![The trip from Cilibende to Baranangsiang: 19 minutes, or 21 in peak hours, with each part of the trip and the route on the map.](docs/images/travel.png)
 

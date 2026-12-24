@@ -70,6 +70,34 @@ const mediaQuery = (): MediaQueryList | null => {
 
 const handleSystemThemeChange = (): void => applyTheme(currentAppearance);
 
+const show = (mode: Appearance): void => {
+    currentAppearance = mode;
+    applyTheme(mode);
+    notify();
+};
+
+const updateAppearance = (mode: Appearance): void => {
+    show(mode);
+
+    // Store in localStorage for client-side persistence...
+    localStorage.setItem('appearance', mode);
+
+    // Store in cookie for SSR...
+    setCookie('appearance', mode);
+};
+
+/**
+ * Light becomes dark, and the other way round. Whoever goes back to what their
+ * device uses, follows the device again.
+ */
+export function toggleAppearance(): void {
+    const next = isDarkMode(currentAppearance) ? 'light' : 'dark';
+
+    updateAppearance(
+        isDarkMode('system') === (next === 'dark') ? 'system' : next,
+    );
+}
+
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
@@ -80,11 +108,17 @@ export function initializeTheme(): void {
         setCookie('appearance', 'system');
     }
 
-    currentAppearance = getStoredAppearance();
-    applyTheme(currentAppearance);
+    show(getStoredAppearance());
 
     // Set up system theme change listener
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+
+    // Someone switched in another tab.
+    window.addEventListener('storage', ({ key }) => {
+        if (key === 'appearance') {
+            show(getStoredAppearance());
+        }
+    });
 }
 
 export function useAppearance(): UseAppearanceReturn {
@@ -97,19 +131,6 @@ export function useAppearance(): UseAppearanceReturn {
     const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)
         ? 'dark'
         : 'light';
-
-    const updateAppearance = (mode: Appearance): void => {
-        currentAppearance = mode;
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', mode);
-
-        applyTheme(mode);
-        notify();
-    };
 
     return { appearance, resolvedAppearance, updateAppearance } as const;
 }

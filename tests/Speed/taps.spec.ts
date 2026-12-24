@@ -116,6 +116,8 @@ test('the screen reacts in time while someone looks for rooms and buildings', as
     await open('Peta kampus');
     const search = page.getByLabel('Cari gedung atau zona');
     await expect(page.getByText(/^\d+ gedung, \d+ zona/)).toBeVisible();
+    // Draws all of them again, in other colors.
+    await page.getByRole('button', { name: 'Ganti ke mode gelap' }).tap();
     await search.tap();
     await page.keyboard.type('graha wid', { delay: 60 });
     // The zone with this name comes first, then the building.
@@ -128,7 +130,7 @@ test('the screen reacts in time while someone looks for rooms and buildings', as
         page.getByRole('heading', { level: 2, name: 'GWW Graha Widya Wisuda' }),
     ).toBeVisible();
 
-    await expectQuick(page, 16);
+    await expectQuick(page, 17);
 });
 
 test('the screen reacts in time while someone looks up travel times', async ({
@@ -138,6 +140,7 @@ test('the screen reacts in time while someone looks up travel times', async ({
 
     // A table with 400 numbers, and another one for peak hours.
     await open('Waktu tempuh');
+    await page.getByRole('button', { name: 'Ganti ke mode gelap' }).tap();
     const peak = page.getByRole('link', { name: 'Di jam sibuk' });
     await peak.tap();
     await expect(peak).toHaveAttribute('aria-current', 'true');
@@ -157,5 +160,5 @@ test('the screen reacts in time while someone looks up travel times', async ({
         .tap();
     await page.getByRole('button', { name: 'Seluruh rute' }).tap();
 
-    await expectQuick(page, 6);
+    await expectQuick(page, 7);
 });

@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
+import { AppearanceButton } from '@/components/appearance-button';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PrototypeNotice } from '@/components/prototype-notice';
 import { Button } from '@/components/ui/button';
@@ -48,11 +49,14 @@ export default function Welcome() {
         <div className="flex min-h-svh flex-col">
             <Head title={t('welcome.title')} />
             <PrototypeNotice />
-            <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <header className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6">
                 <span className="flex items-center gap-2">
                     <AppLogo />
                 </span>
-                <LanguageSwitcher />
+                <div className="flex items-center gap-1">
+                    <LanguageSwitcher />
+                    <AppearanceButton className="-mr-2" />
+                </div>
             </header>
             <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 sm:py-20">
                 <h1
