@@ -2,15 +2,21 @@
 
 use App\Academic\Actions\SaveRoom;
 use App\Academic\Enums\RoomType;
+use App\Academic\Models\Lecturer;
 use App\Academic\Models\Room;
+use App\Academic\Models\Term;
 use App\Academic\RoomData;
+use App\ChangeLog\ChangeLog;
 use App\Enums\Role;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
 use App\Models\User;
 use Database\Factories\Square;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     $this->admin = User::factory()->withRole(Role::SuperAdmin)->create(['name' => 'Super Admin Contoh']);
@@ -94,6 +100,35 @@ it('still makes sense when the person or the room is gone', function () {
         ->and($delete)->toMatchArray(['kind' => 'room', 'name' => 'G1 1.01', 'event' => 'deleted', 'by' => ['name' => null]]);
 });
 
+it('names a lecturer only as long as the lecturer is there', function () {
+    $lecturer = Lecturer::factory()->create(['code' => 'D01', 'name' => 'Ani Contoh']);
+    ChangeLog::record($lecturer, fn () => $lecturer->times()->create([
+        'term_id' => Term::factory()->create()->id, 'day' => 1, 'from' => '08:00', 'until' => '10:00',
+    ]));
+
+    [$entry] = entries();
+    expect($entry)->toMatchArray([
+        'kind' => 'lecturer',
+        'name' => 'Ani Contoh',
+        'changes' => [['field' => 'times', 'old' => [], 'new' => [['day' => 1, 'from' => '08:00', 'until' => '10:00']]]],
+    ])
+        ->and(Activity::sole()->toJson())->not->toContain('Ani', 'D01');
+
+    $lecturer->delete();
+    expect(entries()[0]['name'])->toBeNull();
+});
+
+it('only looks for lecturers if an entry is about one', function () {
+    changeRoom(40);
+    $asked = [];
+    DB::listen(function (QueryExecuted $query) use (&$asked) {
+        $asked[] = $query->sql;
+    });
+
+    entries();
+    expect(implode("\n", $asked))->toContain('"activity_log"')->not->toContain('"lecturers"');
+});
+
 it('keeps apart what a person did and what a command did', function () {
     Auth::logout();
     app(SaveRoom::class)->all([[new RoomData('G1 1.02', $this->building->id, 1, 40, RoomType::Classroom), new Room]], ['source' => 'import']);
@@ -117,7 +152,10 @@ it('finds entries by kind and by person', function () {
 
     $page = $this->get('/change-log?kind=room');
     expect($page->inertiaProps('filters'))->toBe(['kind' => 'room', 'person' => ''])
-        ->and($page->inertiaProps('kinds'))->toBe(['user', 'campus', 'zone', 'building', 'room', 'travel_run', 'travel_override', 'travel_settings'])
+        ->and($page->inertiaProps('kinds'))->toBe([
+            'user', 'campus', 'zone', 'building', 'room', 'term', 'course', 'student_group', 'lecturer',
+            'schedule_rules', 'travel_run', 'travel_override', 'travel_settings',
+        ])
         ->and($page->inertiaProps('people'))->toBe([
             ['id' => $this->manager->id, 'name' => 'Pengelola Contoh'],
             ['id' => $this->admin->id, 'name' => 'Super Admin Contoh'],

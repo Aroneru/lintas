@@ -47,6 +47,8 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'editShapes' => (bool) $user?->can(Permission::EditShapes),
                     'manageRooms' => (bool) $user?->can(Permission::ManageRooms),
+                    'manageRules' => (bool) $user?->can(Permission::ManageRules),
+                    'manageSchedules' => (bool) $user?->can(Permission::ManageSchedules),
                     'manageTravel' => (bool) $user?->can(Permission::ManageTravel),
                     'manageUsers' => (bool) $user?->can(Permission::ManageUsers),
                     'viewChangeLog' => (bool) $user?->can(Permission::ViewChangeLog),

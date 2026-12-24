@@ -2,13 +2,18 @@
 
 namespace App\Providers;
 
+use App\Academic\Models\Course;
+use App\Academic\Models\Lecturer;
 use App\Academic\Models\Room;
+use App\Academic\Models\StudentGroup;
+use App\Academic\Models\Term;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Gate;
 use App\Gis\Models\Zone;
 use App\Http\ErrorPage;
 use App\Models\User;
+use App\Scheduling\Models\ScheduleRules;
 use App\Travel\Models\TravelOverride;
 use App\Travel\Models\TravelRun;
 use App\Travel\Models\TravelSettings;
@@ -99,6 +104,11 @@ class AppServiceProvider extends ServiceProvider
             'building' => Building::class,
             'gate' => Gate::class,
             'room' => Room::class,
+            'term' => Term::class,
+            'course' => Course::class,
+            'student_group' => StudentGroup::class,
+            'lecturer' => Lecturer::class,
+            'schedule_rules' => ScheduleRules::class,
             'travel_run' => TravelRun::class,
             'travel_override' => TravelOverride::class,
             'travel_settings' => TravelSettings::class,

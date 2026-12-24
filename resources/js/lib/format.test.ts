@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import en from '@lang/en.json';
 import id from '@lang/id.json';
-import { area, distance, moment, number, period } from '@/lib/format';
+import {
+    area,
+    clock,
+    day,
+    distance,
+    moment,
+    number,
+    period,
+} from '@/lib/format';
 import { setMessages } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
 
@@ -34,6 +42,26 @@ describe('format', () => {
 
         setMessages('en', en);
         expect(distance(1139)).toBe('1.1 km');
+    });
+
+    it('writes the time of a class, from a text or from minutes', () => {
+        setMessages('id', id);
+        expect(clock('07:00')).toBe('07.00');
+        expect(clock(7 * 60)).toBe('07.00');
+        expect(clock(15 * 60 + 50)).toBe('15.50');
+        expect(clock(5)).toBe('00.05');
+
+        setMessages('en', en);
+        expect(clock(15 * 60 + 50)).toBe('15:50');
+    });
+
+    it('writes a date without a time, wherever the reader is', () => {
+        setMessages('id', id);
+        expect(day('2026-08-18')).toBe('18 Agu 2026');
+        expect(day('2026-12-31')).toBe('31 Des 2026');
+
+        setMessages('en', en);
+        expect(day('2026-08-18')).toBe('Aug 18, 2026');
     });
 
     it('writes numbers exactly like the browser would', () => {

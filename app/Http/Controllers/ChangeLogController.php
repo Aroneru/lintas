@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Academic\Models\Lecturer;
 use App\ChangeLog\Recorded;
 use App\Models\User;
 use App\Support\Text;
@@ -54,27 +55,29 @@ class ChangeLogController extends Controller
     }
 
     /**
-     * The log itself has no names of people. They come from the accounts, so
-     * they disappear together with an account.
+     * The log itself has no names of people. They come from the accounts and
+     * the list of lecturers, so they disappear from here when they are deleted
+     * there.
      *
      * @param  Collection<int, Activity>  $entries
-     * @return Collection<int, string> By the id of the account
+     * @return array{user: Collection<int, string>, lecturer: Collection<int, string>} By id
      */
-    private function names(Collection $entries): Collection
+    private function names(Collection $entries): array
     {
-        $ids = $entries->flatMap(fn (Activity $entry): array => [
-            $entry->causer_id,
-            $entry->subject_type === 'user' ? $entry->subject_id : null,
-        ]);
+        $subjects = $entries->groupBy('subject_type')->map->pluck('subject_id');
+        $lecturers = $subjects->get('lecturer');
 
-        return User::whereKey($ids->filter()->unique())->pluck('name', 'id');
+        return [
+            'user' => User::whereKey($entries->pluck('causer_id')->merge($subjects->get('user'))->filter()->unique())->pluck('name', 'id'),
+            'lecturer' => $lecturers === null ? new Collection : Lecturer::whereKey($lecturers->unique())->pluck('name', 'id'),
+        ];
     }
 
     /**
-     * @param  Collection<int, string>  $names
+     * @param  array{user: Collection<int, string>, lecturer: Collection<int, string>}  $names
      * @return array<string, mixed>
      */
-    private function entry(Activity $entry, Collection $names): array
+    private function entry(Activity $entry, array $names): array
     {
         $old = $entry->attribute_changes['old'] ?? [];
         $new = $entry->attribute_changes['attributes'] ?? [];
@@ -91,14 +94,14 @@ class ChangeLogController extends Controller
             'id' => $entry->id,
             'at' => $entry->created_at?->toIso8601String(),
             'kind' => $entry->subject_type,
-            'name' => $entry->subject_type === 'user'
-                ? $names->get($entry->subject_id)
+            'name' => isset($names[$entry->subject_type])
+                ? $names[$entry->subject_type]->get($entry->subject_id)
                 : $entry->properties['name'] ?? null,
             // How people travel, for times between zones.
             'mode' => $entry->properties['mode'] ?? null,
             'event' => $entry->event,
             'source' => $entry->properties['source'] ?? null,
-            'by' => $entry->causer_id === null ? null : ['name' => $names->get($entry->causer_id)],
+            'by' => $entry->causer_id === null ? null : ['name' => $names['user']->get($entry->causer_id)],
             'redrawn' => isset($old['shape'], $new['shape']),
             'changes' => array_map(fn (string $field): array => [
                 'field' => $field,

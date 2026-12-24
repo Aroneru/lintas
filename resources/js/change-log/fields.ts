@@ -1,12 +1,13 @@
 import { asIs, field } from '@/lib/changes';
 import type { Field } from '@/lib/changes';
-import { moment, number } from '@/lib/format';
+import { clock, day, moment, number } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
 import type { Role } from '@/types';
 import { roomFields } from '@/rooms/fields';
-import { hours } from '@/travel/peak-hours';
+import { daysInWords, hours } from '@/travel/peak-hours';
 import type { PeakHours } from '@/travel/types';
+import type { Break, WeeklyTime } from '@/schedules/types';
 
 /** Everything that the change log keeps, see App\ChangeLog\Recorded. */
 export type Kind =
@@ -14,6 +15,11 @@ export type Kind =
     | 'zone'
     | 'building'
     | 'room'
+    | 'term'
+    | 'course'
+    | 'student_group'
+    | 'lecturer'
+    | 'schedule_rules'
     | 'travel_run'
     | 'travel_override'
     | 'travel_settings'
@@ -42,6 +48,50 @@ export const fields: Record<Kind, Record<string, Field>> = {
         area_m2,
     },
     room: roomFields,
+    term: {
+        name: field('terms.name', asIs),
+        starts_on: field('terms.starts_on', day),
+        midterm_from: field('terms.midterm_from', day),
+        midterm_until: field('terms.midterm_until', day),
+        finals_from: field('terms.finals_from', day),
+        finals_until: field('terms.finals_until', day),
+        holidays: field('terms.holidays', (holidays: string[]) => holidays),
+    },
+    course: {
+        code: field('courses.code', asIs),
+        name: field('courses.name', asIs),
+    },
+    student_group: {
+        name: field('groups.name', asIs),
+        semester: field('groups.semester', number),
+        parent: field('groups.parent', asIs),
+        size: field('groups.size', number),
+    },
+    lecturer: {
+        times: field('lecturers.times', (times: WeeklyTime[]) =>
+            times.map(
+                (time) =>
+                    `${t(`day.${time.day}` as MessageKey)} ${hours(time)}`,
+            ),
+        ),
+    },
+    schedule_rules: {
+        days: field('rules.days', (days: number[]) =>
+            days.map((day) => t(`day.${day}` as MessageKey)),
+        ),
+        opens: field('rules.opens', clock),
+        closes: field('rules.closes', clock),
+        lecture_minutes: field('rules.lecture_minutes', inMinutes),
+        practical_minutes: field('rules.practical_minutes', inMinutes),
+        recitation_minutes: field('rules.recitation_minutes', inMinutes),
+        breaks: field('rules.breaks', (breaks: Break[]) =>
+            breaks.map(
+                (one) =>
+                    `${one.name} ${hours(one)} (${one.active ? daysInWords(one.days) : t('rules.break_off')})`,
+            ),
+        ),
+        longest_walk: field('rules.longest_walk', inMinutes),
+    },
     travel_run: {
         started_at: field('travel.started_at', moment),
         minutes: field('travel.minutes', inMinutes),
