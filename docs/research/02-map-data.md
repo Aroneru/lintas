@@ -36,7 +36,7 @@ Dramaga is too large to treat as one place, so I propose 16 walking zones. Twelv
 
 ![The 16 proposed zones in Dramaga](maps/dramaga-zones.png)
 
-Please check whether these zones match how people think about the campus.
+[Question 61](06-questions.md) asks whether these zones match the places where people have classes.
 
 ## Buses inside Dramaga
 
@@ -57,7 +57,7 @@ IPB started a free shuttle called Si Bolang in October 2026 [I15].
 | Route | When | Useful between classes? |
 |---|---|---|
 | Dramaga to Bogor city and back, past Taman Kencana, the School of Business, Sekolah Vokasi and Baranangsiang | Monday to Friday, 06:00–18:00, five round trips a day | Rarely. Five trips a day leave long gaps |
-| Sekolah Vokasi Bogor to Sekolah Vokasi Sukabumi | Monday, Wednesday and Friday. Leaves Bogor at 05:00 and Sukabumi at 16:00 | No. It supports your rule of no same-day moves |
+| Sekolah Vokasi Bogor to Sekolah Vokasi Sukabumi | Monday, Wednesday and Friday. Leaves Bogor at 05:00 and Sukabumi at 16:00 | No. It supports the rule of no same-day moves |
 
 City transport is mapped too: 51 bus, angkot and train routes. Examples are angkot 05 Ciampea and 17 Kampus Dalam from Terminal Laladon, and BisKita K1 between Bubulak and Cidangiang, next to Baranangsiang. None of them has a timetable in OpenStreetMap.
 

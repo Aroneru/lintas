@@ -5,7 +5,7 @@
 
 ## Context
 
-You develop on Windows. Laravel Horizon requires PHP's `pcntl` extension, which isn't available in PHP for Windows. Octane's documentation points Windows users of FrankenPHP to its Docker image [M8]. Memory on this machine is limited, so every extra service counts.
+Development happens on Windows. Laravel Horizon requires PHP's `pcntl` extension, which isn't available in PHP for Windows. Octane's documentation points Windows users of FrankenPHP to its Docker image [M8]. Memory on this machine is limited, so every extra service counts.
 
 ## Decision
 

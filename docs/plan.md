@@ -1,28 +1,28 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestone 1 is finished. Milestone 2 is ready for you to test ([steps](plans/2026-12-24-milestone-2.md)).
+**Status:** approved on 2026-12-18. Milestone 1 is finished. Milestone 2 is built and being tested ([steps](plans/2026-12-24-milestone-2.md)). Milestone 3 waits for answers from IPB ([questions](research/06-questions.md)).
 **Date:** 2026-12-18
 
-Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. You're also using it to learn scheduling algorithms and GIS.
+Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. It is also a way to learn scheduling algorithms and GIS.
 
-This plan builds on [your specification](spec.md). Section 1 lists where it differs.
+This plan builds on [the specification](spec.md). Section 1 lists where it differs.
 
 Background: [campuses](research/01-campuses.md) · [map data](research/02-map-data.md) · [rooms](research/03-rooms.md) · [travel times](research/04-travel-times.md) · [algorithms](research/05-algorithms.md) · [questions for IPB](research/06-questions.md) · [sources](research/sources.md) · [setup](setup.md). Codes such as [N2] refer to the sources.
 
 ## 1. Decisions
 
-You decided numbers 1 to 3 on 2026-12-18 and asked IPB about Saturday (number 7). For the others I use the recommendation until you or IPB say otherwise.
+Numbers 1 to 3 were decided on 2026-12-18, and IPB answered part of number 7. The others are starting points that can still change.
 
 | # | Decision | Outcome | Needed for |
 |---|---|---|---|
 | 1 | Map library. react-leaflet uses the Hippocratic License, which isn't a standard open-source license | **Decided:** Leaflet with a small wrapper of our own ([ADR 0007](decisions/0007-leaflet-without-react-leaflet.md)) | Milestone 1 |
-| 2 | Git | **Decided:** a repository on your GitHub account. It was private at first, and is public with the MIT License since 2026-12-22 | Milestone 1 |
-| 3 | React UI kit | **Decided:** there is none. I build the components in React, starting from the ones in Laravel's starter kit | Milestone 1 |
+| 2 | Git | **Decided:** a repository on GitHub. It was private at first, and is public with the MIT License since 2026-12-22 | Milestone 1 |
+| 3 | React UI kit | **Decided:** none. The components are built in React, starting from the ones in Laravel's starter kit | Milestone 1 |
 | 4 | The travel mode that sets the hard limit | The faster of walking and ojol, so nobody needs their own vehicle ([ADR 0004](decisions/0004-travel-time-matrix.md)) | Milestone 2 |
 | 5 | The pilot | Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi | Milestone 3 |
 | 6 | When a two-unit class ends | 09:40, as in PPKU's published schedule, not 09:50. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
-| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (your answer of 2026-12-22), so any course can get a class then. Still open: at what hours. Until IPB answers, Saturday has the weekday hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
-| 8 | Real room data | Send the template or ask for an export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
+| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (answer of 2026-12-22), so any course can get a class then. Still open: at what hours. Until IPB answers, Saturday has the weekday hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
+| 8 | Real room data | From the template or an official export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
 
 Where to host it, and for how much, can wait until Milestone 7.
 
@@ -40,47 +40,47 @@ Where to host it, and for how much, can wait until Milestone 7.
 
 **It would fail if** schedulers stop trusting it because of false alarms, if people mistake it for an official IPB system, or if real personal data ends up in the repository.
 
-**MVP:** Milestones 1 to 3. You import a schedule, audit it, and see every impossible move with an explanation and a map. That is useful even if nothing else gets built.
+**MVP:** Milestones 1 to 3. A scheduler imports a schedule, audits it, and sees every impossible move with an explanation and a map. That is useful even if nothing else gets built.
 
 ## 3. Milestones
 
-I stop after each one so you can test it.
+Each one is tested by hand before the next one starts.
 
 **1. Campus map and master data**
-- You get: login with roles, the campus map, editing of campus, building and zone shapes, rooms with facilities, accessibility, blocked times and CSV or XLSX import, a change log, Indonesian and English.
+- Adds: login with roles, the campus map, editing of campus, building and zone shapes, rooms with facilities, accessibility, blocked times and CSV or XLSX import, a change log, Indonesian and English.
 - Done when: one command loads the seed data, an edited zone is saved and logged, and a broken room file gives an error for each wrong row.
-- I explain: coordinates and projections, spatial indexes, OpenStreetMap's license.
+- Concepts: coordinates and projections, spatial indexes, OpenStreetMap's license.
 
 **2. Travel time matrix**
 - First, a small repair of Milestone 1: after the browser's back button, the list next to the map forgets the search. It should come back as it was, as after "Kembali ke daftar".
-- You get: calculated times between all zones, measured and manual values with a reason, and a peak-hour setting.
+- Adds: calculated times between all zones, measured and manual values with a reason, and a peak-hour setting.
 - Done when: every pair of zones has a value or is listed as missing, and a manual value wins and shows who entered it.
-- I explain: road networks as graphs, shortest paths, routing profiles.
+- Concepts: road networks as graphs, shortest paths, routing profiles.
 
 **3. Import and audit (MVP)**
-- You get: schedule import with a preview of errors, simple forms for classes, groups and lecturers, the validator, a list of problems, and impossible moves on the map.
-- Done when: the audit finds every problem planted in the synthetic schedule and reports no others, and your Cilibende example shows the gap, the time needed and the shortfall.
-- I explain: hard and soft constraints, and how overlaps and travel are checked quickly.
+- Adds: schedule import with a preview of errors, simple forms for classes, groups and lecturers, the validator, a list of problems, and impossible moves on the map.
+- Done when: the audit finds every problem planted in the synthetic schedule and reports no others, and the example from Cilibende shows the gap, the time needed and the shortfall.
+- Concepts: hard and soft constraints, and how overlaps and travel are checked quickly.
 
 **4. Portals and timetable editor**
-- You get: student and lecturer pages, the route to the next class, room search on the map, problem reports, lecturer availability, and the editor with live checks and suggestions.
+- Adds: student and lecturer pages, the route to the next class, room search on the map, problem reports, lecturer availability, and the editor with live checks and suggestions.
 - Done when: the student schedule opens offline, a move that breaks a hard rule isn't saved and says why, everything works with a keyboard, and student pages stay within the size budget.
-- I explain: searching for neighbouring solutions, and why valid slots are computed once per drag.
+- Concepts: searching for neighbouring solutions, and why valid slots are computed once per drag.
 
 **5. Automatic generation**
-- You get: schedules made by CP-SAT, progress while it runs, a score for each goal, and an explanation when no schedule is possible.
+- Adds: schedules made by CP-SAT, progress while it runs, a score for each goal, and an explanation when no schedule is possible.
 - Done when: the pilot gets a schedule without hard violations, or a list of the rules that conflict, and the benchmark compares it with the greedy baseline.
-- I explain: constraint programming, and why a result can be "best", "good so far" or "ran out of time".
+- Concepts: constraint programming, and why a result can be "best", "good so far" or "ran out of time".
 
 **6. Changes and publishing**
-- You get: requests to reschedule, make-up classes, repair with few moves, draft reviews, approval, publishing, version comparison, notifications, calendar feeds and exports.
+- Adds: requests to reschedule, make-up classes, repair with few moves, draft reviews, approval, publishing, version comparison, notifications, calendar feeds and exports.
 - Done when: closing a room is repaired by moving as few classes as possible, and a published version can't be edited.
-- I explain: the minimal perturbation problem.
+- Concepts: the minimal perturbation problem.
 
 **7. Analytics, report and deployment**
-- You get: room use by campus and time, the before-and-after report, a running server near Jakarta or Singapore, and the README.
-- Done when: one command produces the report, and the README covers everything you listed.
-- I explain: how to read the results, and what they don't prove.
+- Adds: room use by campus and time, the before-and-after report, a running server near Jakarta or Singapore, and the README.
+- Done when: one command produces the report, and the README covers everything in the specification.
+- Concepts: how to read the results, and what they don't prove.
 
 ## 4. Approaches
 
@@ -88,9 +88,9 @@ I stop after each one so you can test it.
 |---|---|---|---|
 | Idea | One app holds the data, rules and pages. A small service solves | UniTime makes the schedules. We add maps, audits and student pages | A Python backend holds the rules and the solver, with React on top |
 | Good | Saving never waits for the solver. The starter kit gives login, queues and pages | Used by real universities, and it already knows travel times | One language for rules and solver |
-| Bad | Two languages must agree on the rules | A large Java system with its own data model. Little left for you to learn | No starter kit, so login, queues and pages take longer |
+| Bad | Two languages must agree on the rules | A large Java system with its own data model. Little left to learn | No starter kit, so login, queues and pages take longer |
 
-**Recommended: A**, which is also your specification. [ADR 0002](decisions/0002-one-validator.md) covers its weak point.
+**Chosen: A**, as in the specification. [ADR 0002](decisions/0002-one-validator.md) covers its weak point.
 
 ## 5. Architecture
 
@@ -160,7 +160,7 @@ The main columns:
 | `placements` | version, session, day, start minute, room or field location, locked |
 | `violations` | audit, rule, who, both sessions, both places, gap, required minutes, shortfall with and without the buffer |
 
-Six choices behind it:
+Seven choices behind it:
 
 1. **Travel goes from zone to zone.** Every campus has at least one zone, and Dramaga has 16. The minutes follow from the stored route, the settings and what people entered, so a changed setting counts at once.
 2. **Student groups form a tree.** A practical group belongs to a lecture group. Overlaps are checked for the smallest groups.
@@ -168,6 +168,7 @@ Six choices behind it:
 4. **The database accepts invalid schedules**, because the audit has to store and show them. Only the validator judges.
 5. **A published version never changes.** Every change creates a new version.
 6. **The table is called `class_sessions`** because Laravel already has one called `sessions`.
+7. **A time grid has a first and a last day**, because class hours may change within a semester. Ramadan is expected from 8 February 2027 [N4].
 
 ## 7. Scheduling rules
 
@@ -253,7 +254,7 @@ Berangkat paling lambat 15.39 · perlu 21 menit dari Cilibende
 
 For the first class of the day, the student can pick a starting point. The app never tracks location.
 
-**The editor.** Days and times run across, rooms run down. It can also show one student group, lecturer or campus. Blocks keep their length while you drag them. Picking up a session lights up valid slots, and hovering over another slot says which rule it breaks. A move is saved only if it adds no new hard violation. Sessions can be parked in an "unplaced" list, so larger changes never need an invalid schedule. Keyboard users choose "Pindahkan" and pick from a list of valid slots.
+**The editor.** Days and times run across, rooms run down. It can also show one student group, lecturer or campus. Blocks keep their length while they are dragged. Picking up a session lights up valid slots, and hovering over another slot says which rule it breaks. A move is saved only if it adds no new hard violation. Sessions can be parked in an "unplaced" list, so larger changes never need an invalid schedule. Keyboard users choose "Pindahkan" and pick from a list of valid slots.
 
 ## 10. Performance
 
@@ -266,7 +267,7 @@ For the first class of the day, the student can pick a starting point. The app n
 | Valid slots appear within 50 ms | Benchmark with the pilot data |
 | 2,000 sessions audited within 5 s | Benchmark in the test suite |
 
-The other frontend and backend rules in [your specification](spec.md) apply as written: React Compiler, server rendering ([for every page](decisions/0011-server-draws-first-view.md)), split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
+The other frontend and backend rules in [the specification](spec.md) apply as written: React Compiler, server rendering ([for every page](decisions/0011-server-draws-first-view.md)), split code, lazy maps and editor, prefetching, deferred and once props, virtual lists, self-hosted fonts, query caching and database indexes.
 
 One limit: the offline schedule can't include OpenStreetMap tiles, because their policy forbids storing them. It shows a simple campus outline of our own.
 
@@ -303,11 +304,11 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | People see a page before its scripts have arrived | Playwright, with scripts turned off |
 | Style, types and speed | Pint, Larastan, TypeScript, Oxlint, Oxfmt, ruff, mypy, Lighthouse CI, size-limit |
 
-I run all of them after each milestone, fix what fails, and list anything I couldn't check.
+All of them run after each milestone. What fails is fixed, and what couldn't be checked is listed.
 
 ## 13. Evaluation
 
-The pilot dataset imitates Sekolah Vokasi: about 300 weekly sessions, 36 student groups of about 40, 60 lecturers and the 60 synthetic rooms. It includes a few classes at Baranangsiang and Dramaga, like your example. A fixed seed makes it repeatable, and the script records every problem it plants, so the right answers are known.
+The pilot dataset imitates Sekolah Vokasi: about 300 weekly sessions, 36 student groups of about 40, 60 lecturers and the 60 synthetic rooms. It includes a few classes at Baranangsiang and Dramaga, as in the specification's example. A fixed seed makes it repeatable, and the script records every problem it plants, so the right answers are known.
 
 In the "before" schedule, each program places its own classes without looking at travel, which is my guess at how such clashes arise. The report compares it with the greedy and CP-SAT schedules on hard violations, impossible moves, campus changes, idle gaps, room use and runtime.
 
@@ -322,24 +323,24 @@ Because the data is invented, this shows that the method works. It doesn't show 
 | Rules in PHP, solver in Python | Saving never waits for the solver | Shared test cases must keep both in step |
 | Travel between zones, not rooms | A small table that people can check by hand | Large buildings get an average time |
 | One weekly pattern, not a date for each class | A much smaller problem | Make-up classes and holidays need extra handling |
-| Our own timetable grid | The exact behaviour you described, with a free license | More work in Milestone 4 |
+| Our own timetable grid | The exact behaviour in the specification, with a free license | More work in Milestone 4 |
 | Page asks for progress every two seconds | No extra server | A short delay |
 
 ## 15. Risks
 
 | Risk | What I do about it |
 |---|---|
-| Rough travel times cause false alarms | Two levels of travel problem, visible origin of each value, and your own measurements |
-| IPB's real rules differ | Rules are settings. The eight most important questions come first in the list |
+| Rough travel times cause false alarms | Two levels of travel problem, visible origin of each value, and trips timed by people |
+| IPB's real rules differ | Rules are settings. The twelve most important questions come first in the list |
 | The CP-SAT model is too large | Measure first, then split by time and room, or by campus cluster |
-| The map has no building names in the city campuses | You marked CA and CB. The others have invented names until someone who knows them gives them their real ones ([questions 7 and 41](research/06-questions.md)) |
+| The map has no building names in the city campuses | CA and CB have their names. The others have invented ones until someone who knows them gives them their real ones ([questions 7 and 41](research/06-questions.md)) |
 | This laptop runs out of memory | Docker gets a limit, and OSRM runs only when needed ([setup](setup.md)) |
 | No permission for real data | Everything works with synthetic data |
 | The project is large for one person | The MVP stands on its own after Milestone 3 |
 
 ## 16. Assumptions
 
-All of these are settings. Question numbers refer to [06-questions.md](research/06-questions.md).
+All of these are settings. Question numbers refer to [06-questions.md](research/06-questions.md), which has a starting value for every other question too.
 
 | Assumption | Starting value | Confirm with |
 |---|---|---|
@@ -364,7 +365,7 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 | Services | PostGIS image 18-3.7, FrankenPHP image 1-php8.5, Node image 24 |
 | Tests | Pest 5.4, Vitest 5.1, Playwright 1.66, Lighthouse CI 0.18, size-limit 14.3 |
 
-Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.
+Three of these differ from the first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.
 
 **Added in Milestone 2:** OSRM 26.11, in Docker.
 
@@ -377,7 +378,7 @@ Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ repl
 
 ## 18. Not verified
 
-- IPB's websites didn't respond from this machine on 18 December. I read official pages through a search index, so please open the main ones once.
+- IPB's websites didn't respond from this machine on 18 December. Official pages were read through a search index, so the main ones still have to be opened once.
 - Travel times are calculated, but nobody has timed a trip yet. In Dramaga they also depend on corridors and doors that I guessed.
 - Whether CP-SAT solves the pilot within a few minutes. Milestone 5 answers that first.
 - My reading of the licenses and the privacy law isn't legal advice.

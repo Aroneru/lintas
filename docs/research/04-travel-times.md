@@ -28,7 +28,7 @@ Short city trips use the same speed as the long one. That is rough, because shor
 
 Schedulers can change walking speed, pick-up time, buffers and peak hours on a page. All times follow at once.
 
-## Your example, worked out
+## The specification's example, worked out
 
 A class ends at 15:50 at Cilibende and the next starts at 16:00 at Baranangsiang. The gap is 10 minutes, and 15:50 on a weekday is in peak hours.
 
@@ -114,11 +114,11 @@ Peak hours are a setting. I start with 06:30–08:30 and 15:30–18:30 on weekda
 2. Someone times a trip and enters it. The middle one of all measurements counts, and peak hours are counted separately.
 3. A scheduler sets a time by hand, with a reason. It counts before everything else.
 
-The origin of every time stays visible. The next step is yours: time the routes at the end of [06-questions.md](06-questions.md). Then we can compare them with the calculated times and correct the speeds.
+The origin of every time stays visible. The next step is to time [these routes](06-questions.md#routes-to-time). Comparing them with the calculated times shows which speeds to correct.
 
 ## Limits
 
-- OSRM doesn't know Bogor's traffic. Peak values depend on IPB's advice and on your measurements.
+- OSRM doesn't know Bogor's traffic. Peak values depend on IPB's advice and on trips timed by people.
 - The corridors and doors in Dramaga are a guess, and so is the exact spot of the Grab shelter.
 - A zone counts as one place: the building in the middle of it. In a large zone, a room can be some minutes further.
 - There are no step-free walking times yet.

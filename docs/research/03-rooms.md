@@ -4,7 +4,7 @@ Researched 2026-12-18. Codes such as [I25] refer to [sources.md](sources.md). I 
 
 ## What the codes mean
 
-The "CB" in your example is a Sekolah Vokasi building at Cilibende.
+The "CB" in the specification's example is a Sekolah Vokasi building at Cilibende.
 
 | Code | Meaning | Evidence | Confidence |
 |---|---|---|---|

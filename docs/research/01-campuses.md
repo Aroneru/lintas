@@ -2,7 +2,7 @@
 
 Researched 2026-12-18. Codes such as [I1] refer to [sources.md](sources.md). Each campus has a full record, with its source link, in [campuses.csv](../../data/seed/campuses.csv).
 
-IPB's websites timed out from this machine, so these facts come from search-index excerpts of official pages. Open the main links once before you quote them in a proposal.
+IPB's websites timed out from this machine, so these facts come from search-index excerpts of official pages. The main links still have to be opened once before anyone quotes them in a proposal.
 
 ## Summary
 
@@ -32,11 +32,11 @@ Cilibende and Gunung Gede are next to each other, so a gate on their shared edge
 
 ![Outlines, buildings and gates of the six campuses, each at its own scale](maps/campus-outlines.png)
 
-## What differs from your notes
+## What differs from the specification
 
 **Dramaga** matches. One recent change: in January 2026 the Faculty of Agricultural Engineering and the School of Engineering merged into the Faculty of Engineering and Technology [I27].
 
-**Baranangsiang** matches, and part of the Science Techno Park is also here [I11]. I found no official page about undergraduate or vocational classes at this campus. Your example says there are some, so please tell me which programs use it.
+**Baranangsiang** matches, and part of the Science Techno Park is also here [I11]. I found no official page about undergraduate or vocational classes at this campus. The example in the specification says there are some. [Question 39](06-questions.md) asks which programs use it.
 
 **Gunung Gede** matches. The School of Business has Buildings A, B and C [I10]. Sekolah Vokasi has laboratories, the Dean's room and the Delta building [I7]. The outline in OpenStreetMap is 4 ha smaller than IPB's number. That number may include Cilibende: the two outlines together have 14.1 ha, and a thesis from 2024 treats the two as one campus [N3]. Its maps would settle this, but only people who can log in to IPB's repository can open them.
 
