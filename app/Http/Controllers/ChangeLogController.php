@@ -94,6 +94,8 @@ class ChangeLogController extends Controller
             'name' => $entry->subject_type === 'user'
                 ? $names->get($entry->subject_id)
                 : $entry->properties['name'] ?? null,
+            // How people travel, for times between zones.
+            'mode' => $entry->properties['mode'] ?? null,
             'event' => $entry->event,
             'source' => $entry->properties['source'] ?? null,
             'by' => $entry->causer_id === null ? null : ['name' => $names->get($entry->causer_id)],

@@ -5,7 +5,6 @@ namespace App\Travel\Models;
 use App\Gis\Models\Zone;
 use App\Travel\Routing\Network;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The way from one zone to another. On foot that is one step. By vehicle there
@@ -24,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class TravelRoute extends Model
 {
+    use BetweenZones;
+
     public $timestamps = false;
 
     protected $guarded = [];
@@ -38,17 +39,5 @@ class TravelRoute extends Model
             'steps' => 'array',
             'lines' => 'array',
         ];
-    }
-
-    /** @return BelongsTo<Zone, $this> */
-    public function from(): BelongsTo
-    {
-        return $this->belongsTo(Zone::class, 'from_zone_id');
-    }
-
-    /** @return BelongsTo<Zone, $this> */
-    public function to(): BelongsTo
-    {
-        return $this->belongsTo(Zone::class, 'to_zone_id');
     }
 }

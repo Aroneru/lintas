@@ -16,17 +16,19 @@ final class Version
      * Call this inside the transaction that saves the change. It locks the
      * row, so two people who save at the same moment can't both get through.
      *
+     * @param  CarbonInterface|null  $seen  Null if there was nothing yet when the person looked
+     *
      * @throws ValidationException
      */
-    public static function check(Model $model, CarbonInterface $seen): void
+    public static function check(Model $model, ?CarbonInterface $seen): void
     {
         $latest = $model->newQuery()->whereKey($model->getKey())->lockForUpdate()->value('updated_at');
 
-        if ($latest === null) {
+        if ($latest === null && $seen !== null) {
             throw ValidationException::withMessages(['version' => __('common.gone')]);
         }
 
-        if (! $seen->equalTo($latest)) {
+        if ($latest !== null && $seen?->equalTo($latest) !== true) {
             throw ValidationException::withMessages(['version' => __('common.changed_meanwhile')]);
         }
     }

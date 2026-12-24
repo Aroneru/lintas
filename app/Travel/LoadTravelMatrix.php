@@ -3,8 +3,12 @@
 namespace App\Travel;
 
 use App\Gis\Enums\Region;
+use App\Travel\Enums\Mode;
+use App\Travel\Enums\Origin;
 use App\Travel\Models\TravelSettings;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Reads everything that decides about travel times at once.
@@ -13,7 +17,9 @@ class LoadTravelMatrix
 {
     public function handle(): TravelMatrix
     {
-        return new TravelMatrix($this->zones(), $this->routes(), [], TravelSettings::current());
+        $settings = TravelSettings::current();
+
+        return new TravelMatrix($this->zones(), $this->routes(), $this->entered($settings->peakHours()), $settings);
     }
 
     /**
@@ -43,5 +49,35 @@ class LoadTravelMatrix
         }
 
         return $routes;
+    }
+
+    /**
+     * What people entered: the time that someone set by hand first, and then
+     * what the measurements say together.
+     *
+     * @return array<int, array<int, array<string, list<EnteredTime>>>>
+     */
+    private function entered(PeakHours $peakHours): array
+    {
+        $entered = [];
+        foreach (DB::table('travel_overrides')->get() as $override) {
+            $entered[$override->from_zone_id][$override->to_zone_id][$override->mode][] =
+                new EnteredTime(Origin::Manual, $override->minutes, $override->peak_minutes);
+        }
+
+        // Traffic doesn't make a walk longer, so those all count as normal.
+        $inPeak = fn (stdClass $run): bool => $run->mode !== Mode::Walk->value
+            && $peakHours->includesMoment(Date::parse($run->started_at));
+
+        foreach (DB::table('travel_runs')->get()->groupBy(['from_zone_id', 'to_zone_id', 'mode'])->all() as $from => $byZone) {
+            foreach ($byZone as $to => $byMode) {
+                foreach ($byMode as $mode => $runs) {
+                    [$peak, $normal] = $runs->partition($inPeak);
+                    $entered[$from][$to][$mode][] = EnteredTime::measured($normal->pluck('minutes')->all(), $peak->pluck('minutes')->all());
+                }
+            }
+        }
+
+        return $entered;
     }
 }

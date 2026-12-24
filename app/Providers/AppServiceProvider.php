@@ -9,6 +9,8 @@ use App\Gis\Models\Gate;
 use App\Gis\Models\Zone;
 use App\Http\ErrorPage;
 use App\Models\User;
+use App\Travel\Models\TravelOverride;
+use App\Travel\Models\TravelRun;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -96,6 +98,8 @@ class AppServiceProvider extends ServiceProvider
             'building' => Building::class,
             'gate' => Gate::class,
             'room' => Room::class,
+            'travel_run' => TravelRun::class,
+            'travel_override' => TravelOverride::class,
         ]);
 
         Model::shouldBeStrict(! app()->isProduction());

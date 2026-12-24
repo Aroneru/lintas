@@ -18,6 +18,7 @@ export type Role =
 export type Can = {
     editShapes: boolean;
     manageRooms: boolean;
+    manageTravel: boolean;
     manageUsers: boolean;
     viewChangeLog: boolean;
 };

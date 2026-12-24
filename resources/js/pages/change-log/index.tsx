@@ -15,6 +15,7 @@ import type { Change } from '@/lib/changes';
 import { moment } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
 import { changeLog } from '@/routes';
+import type { Mode } from '@/travel/types';
 import type { Paginated } from '@/types';
 
 type Entry = {
@@ -23,6 +24,8 @@ type Entry = {
     kind: Kind;
     /** Null for a building without a name, or an account that is gone. */
     name: string | null;
+    /** Only for times between two zones. */
+    mode: Mode | null;
     event: 'created' | 'updated' | 'deleted';
     source: 'import' | null;
     /** Null for a command on the server. The name goes with the account. */
@@ -151,7 +154,9 @@ export default function ChangeLog({ entries, filters, kinds, people }: Props) {
     );
 }
 
-function Subject({ entry: { kind, name, event, source } }: { entry: Entry }) {
+function Subject({ entry }: { entry: Entry }) {
+    const { kind, name, mode, event, source } = entry;
+
     return (
         <span className="min-w-0">
             {t(`log.kind_${kind}`)}{' '}
@@ -165,6 +170,7 @@ function Subject({ entry: { kind, name, event, source } }: { entry: Entry }) {
                             : t('log.unnamed'))}
                 </span>
             )}
+            {mode && `, ${t(`travel.mode_${mode}`)}`}
             <span className="block text-muted-foreground">
                 {t(`log.${event}`)}
                 {source === 'import' && ` ${t('log.with_file')}`}

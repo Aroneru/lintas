@@ -7,6 +7,8 @@ use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Map\ZoneRequest;
+use App\Travel\Models\TravelOverride;
+use App\Travel\Models\TravelRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -40,6 +42,12 @@ class ZoneController extends Controller
         // Travel times go from zone to zone, so a campus can't do without.
         if (Zone::where('campus_id', $zone->campus_id)->count() === 1) {
             throw ValidationException::withMessages(['zone' => __('zones.last_one')]);
+        }
+
+        $times = TravelRun::touching($zone)->count() + TravelOverride::touching($zone)->count();
+
+        if ($times > 0) {
+            throw ValidationException::withMessages(['zone' => trans_choice('zones.has_times', $times)]);
         }
 
         $this->changePlace->delete($zone);
