@@ -17,6 +17,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Any other text isn't a number that the database can look up, so there is no
+// such page.
+Route::patterns(array_fill_keys(['block', 'building', 'room', 'user', 'zone'], '[0-9]{1,18}'));
+
 Route::inertia('/', 'welcome')->name('home');
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
 
