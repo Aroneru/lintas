@@ -12,7 +12,7 @@ These eight answers change the design. The rest can wait until Milestone 3.
 | 2 | Pada jam berapa tidak boleh ada kuliah, termasuk istirahat siang dan salat Jumat? | Daily and Friday breaks |
 | 3 | ~~Apakah hari Sabtu dipakai?~~ **Ya, ada jadwal di hari Sabtu** (konfirmasi IPB, 18 Desember 2026), **untuk sebagian mata kuliah, tergantung jadwal yang ditetapkan** (22 Desember 2026). Masih perlu: dari pukul berapa sampai pukul berapa? | Days in the grid: six, and any course can get a Saturday class. Until the hours are known, Saturday has the weekday hours |
 | 4 | Jika satu kelas diajar beberapa dosen, apakah semua hadir di setiap pertemuan atau bergantian per minggu? | Whether team teaching blocks every lecturer every week |
-| 5 | Berapa jeda minimum yang dianggap wajar untuk pindah kampus, dan dengan kendaraan apa? | Which travel mode sets the hard limit |
+| 5 | Berapa jeda minimum yang dianggap wajar untuk pindah kampus, dan dengan kendaraan apa? | Which travel mode sets the hard limit. Until then it is the faster of walking and ojol |
 | 6 | Bolehkah kami mendapat ekspor resmi data ruang (kode, gedung, lantai, kapasitas, jenis)? Siapa pengelolanya? | Real room data instead of synthetic rooms |
 | 7 | Apa arti kode ruang seperti CA, CB, CC, dan D.1.13? Apakah satu ruang bisa punya dua kode, misalnya ICCR105 dan CCR 1.05? **Sebagian sudah diketahui** (22 Desember 2026): CA dan CB adalah gedung di Cilibende, dan Gedung Delta ada di Gunung Gede. Masih perlu: di mana Gedung CC, gedung mana yang Delta, dan apa arti D.1.13? | Import rules and the alias table. CA and CB are named on the map |
 | 8 | Apakah jadwal disusun sebelum atau sesudah data KRS tersedia? | Whether student conflicts come from curriculum plans or enrolments |
@@ -63,16 +63,18 @@ These eight answers change the design. The rest can wait until Milestone 3.
 |---|---|---|
 | 34 | Apa saja rute, halte, dan jarak waktu antarbus di Dramaga saat ini? | Campus bus times |
 | 35 | Pukul berapa saja bus Si Bolang berangkat dari setiap titik? | Whether the shuttle can be used between classes |
-| 36 | Gerbang mana yang boleh dilewati pejalan kaki, motor, dan mobil? Pukul berapa dibuka? | Entry points for routing |
-| 37 | Bolehkah mahasiswa membawa motor sampai ke gedung fakultas di Dramaga? | Walking time at the Dramaga end |
+| 36 | Gerbang mana yang boleh dilewati pejalan kaki, motor, dan mobil? Pukul berapa dibuka? | Entry points for routing. Now: the main gate, the BNI gate and the Grab shelter in Dramaga |
+| 37 | Bolehkah mahasiswa membawa motor sampai ke gedung fakultas di Dramaga? | Walking time at the Dramaga end. Now: no, only to the places in question 36 |
 | 38 | Gedung Zeta berada di Kampus Cilibende atau Gunung Gede? | Two IPB pages disagree |
 | 39 | Program studi apa saja yang berkuliah di Kampus Baranangsiang? | Who can get classes there, and who travels between Baranangsiang and other campuses |
 | 40 | Apakah luas 14,5 hektare Kampus Gunung Gede sudah termasuk Cilibende? Kalau belum, bolehkah kami mendapat denah resmi beserta batas kampusnya? | The campus outline. The one from OpenStreetMap is 4 hectares smaller than IPB's figure, but together with Cilibende it almost matches |
 | 41 | Bolehkah kami mendapat denah dengan nama gedung di Cilibende, Taman Kencana, Sukabumi, dan Gunung Gede, atau memakai data peta IPMaps untuk keperluan ini? | Real building names instead of invented ones such as "Gedung Fiktif A" |
+| 42 | Di mana tepatnya Shelter Grab di FEM, dan apakah ojol boleh menurunkan penumpang di tempat lain di Dramaga? | Where rides to and from Dramaga start and end. The spot on my map is a guess |
+| 43 | Koridor dan pintu mana di gedung-gedung fakultas Dramaga yang terkunci, dan pukul berapa? | Walking times. Lintas now assumes that people can walk through all buildings that touch |
 
 ## Routes to time yourself
 
-Each needs a start and an end at a classroom door, not at a gate. Write down the date, time, mode and minutes. Three runs per route are enough to start.
+Each needs a start and an end at a classroom door, not at a gate. Write down the date, time, mode and minutes. Three runs per route are enough to start. Someone with the scheduler role enters them on the page of the two places, under "Pengukuran".
 
 1. Cilibende, Gedung CB, to Baranangsiang: on foot, then by ojol
 2. Cilibende to Gunung Gede: on foot

@@ -1,6 +1,6 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestone 1 is finished. Milestone 2 is being built ([steps](plans/2026-12-24-milestone-2.md)).
+**Status:** approved on 2026-12-18. Milestone 1 is finished. Milestone 2 is ready for you to test ([steps](plans/2026-12-24-milestone-2.md)).
 **Date:** 2026-12-18
 
 Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. You're also using it to learn scheduling algorithms and GIS.
@@ -112,7 +112,7 @@ OSRM runs only while the travel matrix is calculated.
 | Folder | Job |
 |---|---|
 | `app/Gis` | Campus, building, gate and zone shapes, OpenStreetMap import |
-| `app/Travel` | Travel matrix, manual values, the OSRM command |
+| `app/Travel` | Routes from OSRM, times that people measured or set, the travel matrix |
 | `app/Academic` | Terms, courses, groups, lecturers, rooms, imports |
 | `app/ChangeLog` | Who changed what |
 | `app/Validation` | The scheduling rules |
@@ -140,7 +140,7 @@ Rules between the parts:
 |---|---|
 | Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates`, and `removed_places`, so loading the files again doesn't bring back what someone deleted |
 | Rooms | `rooms`, `room_aliases`, `facilities`, `room_blocks` |
-| Travel | `travel_times`, `peak_hours` |
+| Travel | `travel_points`, `travel_routes`, `travel_settings`, `travel_runs`, `travel_overrides` |
 | Calendar | `terms`, `time_grids`, `breaks`, `holidays` |
 | Teaching | `units`, `programs`, `student_groups`, `courses`, `curriculum_courses`, `course_classes`, `lecturers`, `lecturer_times` |
 | What must be scheduled | `class_sessions`, linked to groups and lecturers |
@@ -152,14 +152,17 @@ The main columns:
 
 | Table | Columns |
 |---|---|
-| `travel_times` | from zone, to zone, mode, normal or peak, minutes, parts of the trip, route line, origin, reason, author, date |
+| `travel_routes` | from zone, to zone, on foot or by road, each part with metres and seconds, the lines for the map |
+| `travel_settings` | walking speed, pick-up time, buffers, peak hours |
+| `travel_runs` | from zone, to zone, mode, minutes, when it was, note, author |
+| `travel_overrides` | from zone, to zone, mode, normal and peak minutes, reason, author |
 | `class_sessions` | class, length in minutes, weeks, room type, on site, in the field or online |
 | `placements` | version, session, day, start minute, room or field location, locked |
 | `violations` | audit, rule, who, both sessions, both places, gap, required minutes, shortfall with and without the buffer |
 
 Six choices behind it:
 
-1. **Travel goes from zone to zone.** Every campus has at least one zone, and Dramaga has 16. One table covers all cases.
+1. **Travel goes from zone to zone.** Every campus has at least one zone, and Dramaga has 16. The minutes follow from the stored route, the settings and what people entered, so a changed setting counts at once.
 2. **Student groups form a tree.** A practical group belongs to a lecture group. Overlaps are checked for the smallest groups.
 3. **Sessions and placements are separate.** A session is what must be taught. A placement is when and where, in one version of the schedule.
 4. **The database accepts invalid schedules**, because the audit has to store and show them. Only the validator judges.
@@ -226,9 +229,9 @@ The validator checks every result before it is saved. Milestone 5 starts by meas
   13.00–15.50   Praktikum Basis Data   SIN-CLB-A1.04, Cilibende
   16.00–16.50   Statistika             SIN-BRN-A2.02, Baranangsiang
 
-  Jeda 10 menit · Perlu 25 menit · Kurang 15 menit
-  Tercepat dengan ojol: jalan ke gerbang 3, menunggu 5, perjalanan 7,
-  jalan ke ruang 5, cadangan 5
+  Jeda 10 menit · Perlu 21 menit · Kurang 11 menit
+  Tercepat dengan ojol: jalan ke Pintu 2 (2), menunggu (5), perjalanan (6),
+  jalan ke ruang (3), cadangan (5)
 
   [Lihat di peta]   [Cari waktu lain]
 ```
@@ -244,7 +247,7 @@ Travel problems have two levels, each with its own icon and words:
 Kelas berikutnya · Senin 16.00
 Statistika
 SIN-BRN-A2.02, Kampus Baranangsiang
-Berangkat paling lambat 15.35 · perlu 25 menit dari Cilibende
+Berangkat paling lambat 15.39 · perlu 21 menit dari Cilibende
 [Lihat rute]
 ```
 
@@ -281,9 +284,9 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | Student | Own schedule, rooms | Own reports and settings |
 | Lecturer | Own schedule, rooms | Own availability, change requests |
 | Department admin | Classes and drafts of their unit | Classes, assignments, sizes and draft reviews of their unit |
-| Scheduler | All schedules, lecturers' available times | Schedules, imports, approval, publishing |
+| Scheduler | All schedules, lecturers' available times | Schedules, imports, approval, publishing, travel times |
 | Room manager | Rooms and room use, without names | Rooms and blocked times |
-| Super admin | Users, roles, settings, change log | Users, roles, settings |
+| Super admin | Users, roles, settings, change log | Users, roles, settings, travel times |
 
 ## 12. Testing
 
@@ -293,6 +296,7 @@ One limit: the offline schedule can't include OpenStreetMap tiles, because their
 | Shared cases, so PHP, TypeScript and Python agree | Pest, Vitest, pytest |
 | Random schedules: the fast validator must match a slow, simple one | Pest |
 | Small problems with a known best answer | pytest |
+| The rules for walking and riding, on a small invented map | Pest with a real OSRM in Docker |
 | Each role sees only what it may see | Pest |
 | Map and editor with mouse and keyboard, small screens, offline schedule | Vitest, Playwright |
 | Nothing of one person reaches another while the app and the program that draws pages stay in memory | Playwright against the app in Docker |
@@ -362,17 +366,18 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 
 Three of these differ from my first list. TypeScript stays at 5.9 and Vite+ replaces ESLint and Prettier, because Laravel's starter kit comes with them. Playwright replaces Pest's browser tests, because those need PHP's `sockets` extension, which isn't turned on in this PHP for Windows.
 
+**Added in Milestone 2:** OSRM 26.11, in Docker.
+
 **Planned**, the latest stable versions on 2026-12-18:
 
 | Part | Versions |
 |---|---|
 | Editor | Pragmatic drag and drop 4.0, TanStack Virtual 3.15 |
 | Solver | Python 3.13, FastAPI 0.168, OR-Tools 9.15, pytest 9.2 |
-| Services | OSRM 26.11 |
 
 ## 18. Not verified
 
-- IPB's websites didn't respond from this machine. I read official pages through a search index, so please open the main ones once.
-- All travel times are estimates until Milestone 2.
+- IPB's websites didn't respond from this machine on 18 December. I read official pages through a search index, so please open the main ones once.
+- Travel times are calculated, but nobody has timed a trip yet. In Dramaga they also depend on corridors and doors that I guessed.
 - Whether CP-SAT solves the pilot within a few minutes. Milestone 5 answers that first.
 - My reading of the licenses and the privacy law isn't legal advice.

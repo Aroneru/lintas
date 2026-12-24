@@ -1,8 +1,8 @@
 # Sources
 
-Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
+Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17 and I29 on 2026-12-24.
 
-**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine that evening, so no ipb.ac.id page was opened directly. I read their text through a search index instead.
+**How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine on 18 December, so I read their text through a search index instead. On 24 December I could open three of their pages.
 
 | Code | Meaning |
 |---|---|
@@ -28,9 +28,9 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 | I13 | [Graduate School contact](https://pasca.ipb.ac.id/en/kontak-en-translation/) | Index | Baranangsiang postal code |
 | I14 | [IPB Museum on Baranangsiang](https://museum.ipb.ac.id/72-tahun-peletakan-batu-pertama-kampus-ipb-baranangsiang/) | Index | History and heritage status |
 | I15 | [Si Bolang bus, October 2026](https://www.ipb.ac.id/news/index/2026/10/free-and-disability-friendly-the-si-bolang-bus-now-connects-ipb-university-campuses-from-darmaga-to-sukabumi), [service page](https://www.ipb.ac.id/news/index/2026/10/si-bolang-regular-shuttle-service) | Index | Shuttle between campuses |
-| I16 | [Campus transportation](https://www.ipb.ac.id/page/campus-transportation/) | Index | Dramaga bus corridors, hours and fleet |
-| I17 | [Campus bus, November 2025](https://www.ipb.ac.id/news/index/2025/11/campus-bus-your-mobility-companion/) | Index | Bus still running in late 2025 |
-| I18 | [Rector's regulation on vehicles](https://ppid.ipb.ac.id/wp-content/uploads/2023/06/11.iv_1_Peraturan-Rektor-Pembatasan-Kendaraan.pdf) | Index | Internal transport hours, five road corridors |
+| I16 | [Campus transportation](https://www.ipb.ac.id/?p=66842) | Opened | Dramaga bus corridors, hours and fleet. No timetable |
+| I17 | [Campus bus, November 2025](https://www.ipb.ac.id/?p=95837) | Opened | Bus still running in late 2025. No stops or timetable |
+| I18 | [Rector's regulation on vehicles](https://ppid.ipb.ac.id/wp-content/uploads/2023/06/11.iv_1_Peraturan-Rektor-Pembatasan-Kendaraan.pdf) | Index | Internal transport hours, five road corridors, and where motorcycles from outside may go. Its date is unknown, so it may be outdated |
 | I19 | [UTBK announcement, April 2026](https://www.ipb.ac.id/news/index/2026/04/ipb-university-becomes-the-center-for-utbk-snbt-prospective-participants-come-on-over/) | Index | Travel times from Bogor city to Dramaga |
 | I20 | [UTBK locations, April 2024](https://www.ipb.ac.id/news/index/2024/04/utbk-ipb-university-spread-in-three-locations-dont-get-the-exam-location-and-time-wrong/) | Index | Older travel times, two hours by public transport |
 | I21 | [Rector Regulation 52/2025](https://panduan.ipb.ac.id/wp-content/uploads/2026/06/Salinan-Peraturan-No-52-Tahun-2025-tentang-Peraturan-Tata-Tertib-Penyelenggaraan-Prog.-Sarjana-sarjana-terapan-magister-doktor-dan-profesi.pdf) | Index | 50 minutes per lecture SKS, 170 per practical SKS |
@@ -41,6 +41,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 | I26 | [UTBK rooms](https://utbk.ipb.ac.id/lokasi-kampus/) | Index | Labkom SV CA and CB rooms, with address |
 | I27 | [Faculty of Engineering and Technology, January 2026](https://www.ipb.ac.id/news/index/2026/01/ipb-university-inaugurates-faculty-of-engineering-and-technology-rector-appoints-interim-dean) | Index | Fateta and the School of Engineering merged |
 | I28 | [Faculties and schools](https://www.ipb.ac.id/page/weblink/) | Index | Unit names |
+| I29 | [IPB and Grab, February 2025](https://www.ipb.ac.id/?p=87847) | Opened | Grab shelter at the Faculty of Economics and Management. The page doesn't say where exactly |
 
 ## News and studies
 
@@ -56,7 +57,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23.
 
 | ID | Page | Read | Used for |
 |---|---|---|---|
-| M1 | OpenStreetMap through the Overpass API, snapshot 2026-12-18 12:36–12:43 UTC | Opened | All shapes in `data/seed/osm` |
+| M1 | OpenStreetMap through the Overpass API. Shapes: 2026-12-18 12:36–12:43 UTC. Streets: 2026-12-24 04:26 UTC | Opened | Everything in `data/seed/osm` |
 | M2 | [OSM copyright](https://www.openstreetmap.org/copyright) | Opened | Attribution and share-alike |
 | M3 | [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) | Opened | Map tile rules |
 | M4 | [ODbL community guidelines](https://osmfoundation.org/wiki/Licence/Community_Guidelines) | Opened | Keeping our data separate from OSM data |

@@ -6,7 +6,7 @@
 |---|---|---|
 | `seed/campuses.csv` | Facts about the six campuses from IPB sources, with confidence levels | Coordinates, map areas and gate names: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
 | `seed/osm/` | Campus outlines, buildings, gates, paths and proposed Dramaga zones | ODbL 1.0, © OpenStreetMap contributors |
-| `seed/osm/roads.osm.gz` | The streets and paths around Bogor from 2026-12-24, for calculating routes. With our own corridors and doors between Dramaga's buildings, which are a guess ([why](../docs/decisions/0005-travel-time-matrix.md)). They have the tag `lintas` | ODbL 1.0, © OpenStreetMap contributors |
+| `seed/osm/roads.osm.gz` | The streets and paths around Bogor from 2026-12-24, for calculating routes. With our own corridors and doors between Dramaga's buildings, which are a guess ([why](../docs/decisions/0005-osrm-campus-profiles.md)). They have the tag `lintas` | ODbL 1.0, © OpenStreetMap contributors |
 | `seed/building_names.csv` | Names for 122 buildings that OpenStreetMap has no name for. 120 are **invented**; Gedung CA and CB at Cilibende were named by the project owner. Lintas uses them only while OpenStreetMap has no name, and never over a name changed in Lintas | This project |
 | `seed/rooms_synthetic.csv` | 60 **invented** rooms for development | This project |
 | `seed/pickup_points.csv` | Where a driver can stop at each campus, for calculating routes | Coordinates: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
