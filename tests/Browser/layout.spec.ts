@@ -85,6 +85,19 @@ test.describe('the menu', () => {
         await expect(page).toHaveURL('/settings/profile');
     });
 
+    test('the one of the settings says which page is open', async ({
+        page,
+    }) => {
+        await page.goto('/settings/appearance');
+        const current = page
+            .getByRole('navigation', { name: 'Pengaturan akun' })
+            .locator('[aria-current="page"]');
+
+        await expect(current).toHaveText(['Tampilan']);
+        await page.getByRole('link', { name: 'Profil', exact: true }).click();
+        await expect(current).toHaveText(['Profil']);
+    });
+
     test('the keyboard can skip the menu', async ({ page }) => {
         await page.goto('/rooms');
         await page.keyboard.press('Tab');
