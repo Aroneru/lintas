@@ -1,6 +1,6 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestones 1 and 2 are finished ([steps of the second](plans/2026-12-24-milestone-2.md)). Milestone 3 waits for answers from IPB ([questions](research/06-questions.md)).
+**Status:** approved on 2026-12-18. Milestones 1 and 2 are finished. Milestone 3 is being built ([steps](plans/2026-12-25-milestone-3.md)), with the [answers](research/06-questions.md#answers-so-far) that came in on 2026-12-24.
 **Date:** 2026-12-18
 
 Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. It is also a way to learn scheduling algorithms and GIS.
@@ -11,7 +11,7 @@ Background: [campuses](research/01-campuses.md) · [map data](research/02-map-da
 
 ## 1. Decisions
 
-Numbers 1 to 3 were decided on 2026-12-18, and IPB answered part of number 7. The others are starting points that can still change.
+Numbers 1 to 3 were decided on 2026-12-18. Numbers 5 to 7 follow answers from IPB and from someone who knows the classes at Sekolah Vokasi. The others are starting points that can still change.
 
 | # | Decision | Outcome | Needed for |
 |---|---|---|---|
@@ -19,9 +19,9 @@ Numbers 1 to 3 were decided on 2026-12-18, and IPB answered part of number 7. Th
 | 2 | Git | **Decided:** a repository on GitHub. It was private at first, and is public with the MIT License since 2026-12-22 | Milestone 1 |
 | 3 | React UI kit | **Decided:** none. The components are built in React, starting from the ones in Laravel's starter kit | Milestone 1 |
 | 4 | The travel mode that sets the hard limit | The faster of walking and ojol, so nobody needs their own vehicle ([ADR 0004](decisions/0004-travel-time-matrix.md)) | Milestone 2 |
-| 5 | The pilot | Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi | Milestone 3 |
-| 6 | When a two-unit class ends | 09:40, as in PPKU's published schedule, not 09:50. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
-| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (answer of 2026-12-22), so any course can get a class then. Still open: at what hours. Until IPB answers, Saturday has the weekday hours. Breaks stay daily 12:00–13:00 and Friday 11:30–13:00 until IPB confirms them | Milestone 3 |
+| 5 | The pilot | **Decided:** Sekolah Vokasi, because it teaches at Cilibende, Gunung Gede and Sukabumi. The answers of 2026-12-24 describe its schedule | Milestone 3 |
+| 6 | How long a class is | **Answered:** 50 minutes per SKS of lecture and 100 per SKS of practical, not the 170 of the regulation. So a two-unit lecture that starts at 08:00 ends at 09:40, as in PPKU's published schedule. Classes still start on the hour ([ADR 0003](decisions/0003-exact-minutes.md)) | Milestone 3 |
+| 7 | Saturday and breaks | **Confirmed by IPB:** there are classes on Saturday, so the timetable has six days, Monday to Saturday. According to IPB's pages the campus bus and the shuttle between campuses only run Monday to Friday [I15, I16], so a Saturday trip can't count on them. Only some courses use Saturday, depending on the schedule that is set (answer of 2026-12-22), so any course can get a class then. Saturday has the hours and breaks of a weekday. The breaks themselves aren't confirmed: daily 12:00–13:00 and Friday 11:30–13:00 to start with. Schedulers and super admins can change them, or keep only the one on Friday | Milestone 3 |
 | 8 | Real room data | From the template or an official export. Synthetic rooms until then ([ADR 0010](decisions/0010-room-and-personal-data.md)) | Any time |
 
 Where to host it, and for how much, can wait until Milestone 7.
@@ -113,11 +113,11 @@ OSRM runs only while the travel matrix is calculated.
 |---|---|
 | `app/Gis` | Campus, building, gate and zone shapes, OpenStreetMap import |
 | `app/Travel` | Routes from OSRM, times that people measured or set, the travel matrix |
-| `app/Academic` | Terms, courses, groups, lecturers, rooms, imports |
+| `app/Academic` | Terms, courses, groups, lecturers, rooms, import of rooms |
 | `app/ChangeLog` | Who changed what |
 | `app/Validation` | The scheduling rules |
 | `app/Solver` | Sends problems to the solver, keeps results, runs the benchmark |
-| `app/Scheduling` | Schedule versions, audits, change requests, publishing |
+| `app/Scheduling` | Schedules with their classes, import of schedules, audits, change requests, publishing |
 | `app/Outbound` | Notifications, calendar feeds, exports |
 | `resources/js` | Pages and shared components, with `map/` and `timetable/` loaded only when needed |
 | `solver/` | The Python service and its tests |
@@ -141,10 +141,9 @@ Rules between the parts:
 | Places, from OpenStreetMap | `campuses`, `zones`, `buildings`, `gates`, and `removed_places`, so loading the files again doesn't bring back what someone deleted |
 | Rooms | `rooms`, `room_aliases`, `facilities`, `room_blocks` |
 | Travel | `travel_points`, `travel_routes`, `travel_settings`, `travel_runs`, `travel_overrides` |
-| Calendar | `terms`, `time_grids`, `breaks`, `holidays` |
-| Teaching | `units`, `programs`, `student_groups`, `courses`, `curriculum_courses`, `course_classes`, `lecturers`, `lecturer_times` |
-| What must be scheduled | `class_sessions`, linked to groups and lecturers |
-| Schedules | `schedule_versions`, `placements`, `audits`, `violations`, `solver_runs` |
+| Calendar and rules | `terms`, `holidays`, `schedule_rules` |
+| Teaching | `courses`, `student_groups`, `lecturers`, `lecturer_times`. When a later milestone needs them: `units`, `programs`, `curriculum_courses` |
+| Schedules | `schedules`, `class_sessions` with their groups, lecturers and facilities, `audits`, `audit_violations`, `solver_runs` |
 | Changes | `change_requests`, `approvals`, `activity_log` |
 | People | `users`, roles, `students`, `enrollments`, `calendar_tokens`, `notifications`, `problem_reports` |
 
@@ -156,19 +155,20 @@ The main columns:
 | `travel_settings` | walking speed, pick-up time, buffers, peak hours |
 | `travel_runs` | from zone, to zone, mode, minutes, when it was, note, author |
 | `travel_overrides` | from zone, to zone, mode, normal and peak minutes, reason, author |
-| `class_sessions` | class, length in minutes, weeks, room type, on site, in the field or online |
-| `placements` | version, session, day, start minute, room or field location, locked |
-| `violations` | audit, rule, who, both sessions, both places, gap, required minutes, shortfall with and without the buffer |
+| `terms` | first day of classes, first and last day of UTS and of UAS |
+| `schedule_rules` | teaching days and hours, minutes per SKS, breaks, longest walk |
+| `class_sessions` | schedule, course, lecture, practical or recitation, SKS, size, length in minutes, weeks, types of rooms that fit, on site, in the field or online, day, start minute, room or field location |
+| `audit_violations` | audit, rule, who, both classes, both places, weeks, gap, required minutes, shortfall with and without the buffer |
 
 Seven choices behind it:
 
 1. **Travel goes from zone to zone.** Every campus has at least one zone, and Dramaga has 16. The minutes follow from the stored route, the settings and what people entered, so a changed setting counts at once.
 2. **Student groups form a tree.** A practical group belongs to a lecture group. Overlaps are checked for the smallest groups.
-3. **Sessions and placements are separate.** A session is what must be taught. A placement is when and where, in one version of the schedule.
+3. **Every schedule has its own classes**, with their groups, lecturers, time and room ([ADR 0012](decisions/0012-each-schedule-has-its-own-classes.md)). At first, what must be taught was going to be apart from when and where.
 4. **The database accepts invalid schedules**, because the audit has to store and show them. Only the validator judges.
 5. **A published version never changes.** Every change creates a new version.
 6. **The table is called `class_sessions`** because Laravel already has one called `sessions`.
-7. **A time grid has a first and a last day**, because class hours may change within a semester. Ramadan is expected from 8 February 2027 [N4].
+7. **Weeks are numbered as in IPB's calendar:** 1 to 7, then UTS in week 8, then 9 to 15. Week 3 of a Monday class is its third Monday, so holidays and make-up days don't change the number.
 
 ## 7. Scheduling rules
 
@@ -177,7 +177,7 @@ Seven choices behind it:
 | Code | Broken when |
 |---|---|
 | `ROOM_OVERLAP`, `LECTURER_OVERLAP`, `GROUP_OVERLAP` | Two sessions use the same room, lecturer or group at the same time |
-| `ROOM_TOO_SMALL`, `ROOM_WRONG_TYPE` | The class doesn't fit the room |
+| `ROOM_TOO_SMALL`, `ROOM_WRONG_TYPE`, `ROOM_LACKS_FACILITY` | The class doesn't fit the room |
 | `ROOM_BLOCKED`, `LECTURER_UNAVAILABLE` | The time is blocked |
 | `OUTSIDE_HOURS`, `BREAK_TIME` | The session is outside teaching hours or inside a break |
 | `TRAVEL_TOO_SHORT` | The gap between two consecutive sessions is shorter than travel plus buffer |
@@ -350,8 +350,9 @@ All of these are settings. Question numbers refer to [06-questions.md](research/
 | Peak hours | 06:30–08:30 and 15:30–18:30 on weekdays | Measuring |
 | Longest walk between classes in Dramaga | 20 minutes | Question 29 |
 | Teaching hours | 07:00–18:00, as in IPB's guide [I22] | Question 11 |
-| Practical block | 170 minutes, such as 08:00–10:50 | Question 12 |
-| Team teaching | All lecturers attend every week | Question 4 |
+| Minutes per SKS | 50 for a lecture or a recitation, 100 for a practical | Questions 1 and 12 |
+| Breaks | Every day 12:00–13:00, Friday 11:30–13:00 | Question 2 |
+| Team teaching | A lecturer without weeks of their own attends every week | Question 4 |
 
 ## 17. Versions
 

@@ -1,6 +1,6 @@
 # Sources
 
-Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17, I29 to I35 and N4 on 2026-12-24.
+Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17, I29 to I36 and N4 on 2026-12-24.
 
 **How it was read** matters here. IPB's web servers (202.124.205.x) timed out from this machine on 18 December, so I read their text through a search index instead. On 24 December I could open three of their pages.
 
@@ -8,6 +8,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17, I2
 |---|---|
 | Opened | I read the page or file itself |
 | Index | I read excerpts through a search index. The link still has to be opened once before anyone quotes it in a proposal |
+| Picture | Someone sent a picture of it, and I read that |
 
 ## IPB
 
@@ -48,6 +49,7 @@ Everything was accessed on 2026-12-18, except N3 on 2026-12-23, and I16, I17, I2
 | I33 | [PPKU on the KRS of new students, 2025](https://ppku.ipb.ac.id/sosialisasi-pengisian-krs-online-dan-perkuliahan-semester-gasal-2025-2026-mahasiswa-baru-pku-ipb-angkatan-62/) | Index | First-year students choose from schedules that already exist |
 | I34 | [Graduate School, dates](https://pasca.ipb.ac.id/jadwal-pendaftaran/) | Index | Its even semester starts on 25 January 2027. I didn't find the date for undergraduates and Sekolah Vokasi |
 | I35 | [Sekolah Vokasi, news](https://sv.ipb.ac.id/berita/page/41/) | Index | Names of groups such as "INF A P1" and "TRPL B P2" |
+| I36 | IPB's account on Instagram, revised academic calendar of the odd semester 2026/2027 | Picture | The dates in `data/seed/terms.csv` and `data/seed/holidays.csv`. Counted by hand, they give every weekday 7 class days before UTS and 7 after it |
 
 ## News and studies
 

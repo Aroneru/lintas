@@ -4,9 +4,20 @@ These 62 questions decide how Lintas should work. They are in Indonesian and sor
 
 Three things make this less work:
 
-- **Only the first twelve are needed before Milestone 3.** They decide how classes, groups and weeks are stored. The others have a starting value that is easy to change later.
-- **One real schedule file answers most of 1, 2, 3, 12, 44 and 46.** It should have no names of people in it. A student's own schedule helps too.
+- **The first twelve have [answers](#answers-so-far) since 2026-12-24.** They decide how classes, groups and weeks are stored. They come from someone who knows the classes at Sekolah Vokasi and not from the academic office, so Lintas keeps them as settings. What they left open is in the first table. The other questions have a starting value that is easy to change later.
+- **One real schedule file would settle most of what is open.** It should have no names of people in it. A student's own schedule helps too.
 - **Rough answers are fine.** Each one is kept with its date and the job of the person who answered, without their name.
+
+## Masih terbuka
+
+| No. | Pertanyaan |
+|---|---|
+| 1, 12 | Apakah 50 menit per SKS kuliah dan 100 menit per SKS praktikum berlaku di semua fakultas? Peraturan Rektor menyebut 170 menit untuk praktikum. Berapa menit per SKS untuk responsi? |
+| 2 | Adakah aturan resmi untuk istirahat siang dan salat Jumat? Dari pukul berapa sampai pukul berapa? |
+| 3 | Pukul berapa kelas pertama dimulai dan kelas terakhir selesai pada hari Sabtu? |
+| 44 | Kelas "TPL A" terdiri dari kelompok "TPL A P1" dan "TPL A P2". Apakah keduanya bersama saat kuliah dan terpisah saat praktikum? |
+| 47 | Kapan semester genap 2026/2027 dimulai, dan kapan UTS dan UAS-nya? |
+| 51 | Bolehkah kuliah biasa memakai laboratorium? Apakah laboratorium perlu waktu untuk disiapkan di antara dua kelas? |
 
 ## Bagian akademik: yang paling penting
 
@@ -109,29 +120,43 @@ Each trip starts and ends at a classroom door, not at a gate, and is kept with i
 
 ## Answers so far
 
+"Sekolah Vokasi" stands for someone who knows the classes there and answered from experience on 2026-12-24.
+
 | No. | Answer | From |
 |---|---|---|
-| 3 | There are classes on Saturday, for some courses, depending on the schedule that is set. The hours are still open | IPB, 2026-12-18 and 2026-12-22 |
+| 1 | One SKS is 50 minutes of lecture or 100 minutes of practical. The regulation has 170 minutes for a practical [I21] | Sekolah Vokasi |
+| 2 | Not known. Either lunch and Friday prayer are free, or only Friday prayer, so schedulers and super admins should be able to change it | Sekolah Vokasi |
+| 3 | There are classes on Saturday, for some courses, depending on the schedule that is set | IPB, 2026-12-18 and 2026-12-22 |
+| 3 | Saturday has the same breaks as other days, and probably the same hours | Sekolah Vokasi |
+| 4 | It depends on the lecturers. They are free to divide the weeks | Sekolah Vokasi |
 | 7 | CA and CB are buildings at Cilibende, and Delta is at Gunung Gede. Which buildings are CC and Delta is still open | Someone who knows the campuses, 2026-12-22 |
+| 10 | The campus can't be asked for a schedule file | Sekolah Vokasi |
+| 12 | Usually at least one SKS every week for each course | Sekolah Vokasi |
+| 44 | A class such as "TPL A" consists of the groups "TPL A P1" and "TPL A P2". A group usually stays together in all courses | Sekolah Vokasi |
+| 45 | Only the lecturer has to be there. Nobody teaches two classes at the same time: another lecturer takes the parallel class | Sekolah Vokasi |
+| 46 | Usually in one block | Sekolah Vokasi |
+| 47 | IPB publishes the dates on Instagram. In the odd semester 2026/2027, classes start on 18 August, UTS is on 7–20 October, classes go on from 21 October, and UAS is on 9–22 December. The holidays on 17 and 25 August are made up on 5 and 6 October [I36] | Sekolah Vokasi, with a picture of the calendar |
+| 48 | The schedule itself doesn't change. In practice, a class gets a break or moves to another hour | Sekolah Vokasi |
+| 51 | A lecture needs a room with chairs, desks and a whiteboard. A practical needs what fits the course, such as a computer lab, a plant lab or a place for livestock | Sekolah Vokasi |
 
 ## What each answer decides
 
-Codes such as [I30] refer to [sources.md](sources.md). The last column names the milestone that uses the answer.
+Codes such as [I30] refer to [sources.md](sources.md). The third column follows the answer where there is one. Otherwise it is the starting value. The last column names the milestone that uses it.
 
-| No. | What it decides | Until there is an answer | For |
+| No. | What it decides | What Lintas does | For |
 |---|---|---|---|
-| 1 | The time grid | A two-unit class ends at 09:40, as in PPKU's schedule [I23]. Classes start on the hour | 3 |
-| 2 | Breaks | Every day 12:00–13:00, Friday 11:30–13:00. No class runs through them | 3 |
-| 3 | The hours on Saturday | The same as on weekdays | 3 |
-| 4 | Whether team teaching blocks every lecturer every week | All of them attend every week | 3 |
+| 1 | The time grid | 50 minutes per SKS of lecture and 100 per SKS of practical, as settings. So a two-unit class that starts at 08:00 ends at 09:40, as in PPKU's schedule [I23]. Classes start on the hour | 3 |
+| 2 | Breaks | Every day 12:00–13:00, Friday 11:30–13:00. No class runs through them. Schedulers and super admins can change every break or turn it off, and one button keeps only the one on Friday | 3 |
+| 3 | The hours on Saturday | The same hours and breaks as on weekdays | 3 |
+| 4 | Whether team teaching blocks every lecturer every week | Each lecturer of a class can have weeks of their own. Without them, a lecturer attends every week | 3 |
 | 5 | The travel mode that sets the hard limit | The faster of walking and ojol. Nobody may be late: IPB's guide wants students in the room before class starts [I30] | 3 |
 | 6 | Real rooms | 60 invented rooms | Any time |
 | 7 | Building names, and other codes for the same room | CA and CB are on the map. Lintas never guesses a building or floor from a code | Any time |
 | 8 | Whether student conflicts come from enrolments or from curriculum plans | Curriculum plans, with class sizes entered by hand. KRS-A is at the start of the semester [I32], so the schedule probably comes first. For first-year students it does [I33] | 5 |
 | 9 | Roles and approval | A study program prepares its classes, a scheduler approves and publishes | 4 |
-| 10 | The import | Lintas has a template of its own | 3 |
+| 10 | The import | Lintas has a template of its own, with one row for each class | 3 |
 | 11 | The first and last hour | 07:00–18:00 [I22] | 3 |
-| 12 | The length of practicals | 170 minutes [I21], every week | 3 |
+| 12 | The length of practicals | 100 minutes per SKS, every week. A responsi has 50 minutes per SKS [I31] | 3 |
 | 13 | A rule about order | None | 5 |
 | 14 | The rule about Sukabumi | Never on the same day as Bogor | 3 |
 | 15 | A limit per day | None. More than 6 hours a day counts against a schedule | 5 |
@@ -163,19 +188,19 @@ Codes such as [I30] refer to [sources.md](sources.md). The last column names the
 | 41 | Real building names | Invented ones such as "Gedung Fiktif A" | Any time |
 | 42 | Where rides to and from Dramaga start | The spot on the map is a guess | Any time |
 | 43 | Walking times in Dramaga | People can walk through all buildings that touch | Any time |
-| 44 | How groups are stored, and when a group is double-booked | A practical group belongs to one class and stays the same in all courses. Sekolah Vokasi uses names such as "INF A P1" [I35] | 3 |
-| 45 | When a lecturer is double-booked | Everyone who is entered for a class has to be there, assistants too | 3 |
-| 46 | How many blocks a course gets | One block a week | 3 |
-| 47 | The dates of a semester, and in which weeks a class meets | 14 weeks of classes [I30], every week | 3 |
-| 48 | Whether class hours can change within a semester | The same hours all semester. Ramadan is expected from 8 February 2027 [N4], so it falls in the next one | 3 |
+| 44 | How groups are stored, and when a group is double-booked | A practical group belongs to one class and stays the same in all courses. "TPL A P1" belongs to "TPL A" because its name starts with it | 3 |
+| 45 | When a lecturer is double-booked | As soon as two of their classes overlap. Assistants aren't entered | 3 |
+| 46 | How many blocks a course gets | One block a week. A course with two has two rows in the file | 3 |
+| 47 | The dates of a semester, and in which weeks a class meets | A semester has its own dates and holidays. A class meets in all 14 weeks [I30], or in the weeks that are entered for it | 3 |
+| 48 | Whether class hours can change within a semester | The same hours all semester, also in Ramadan | 3 |
 | 49 | Online classes | They have no place. The whole trip between the classes around them must fit in one of the gaps | 3 |
 | 50 | Places outside the campuses | They are zones, with travel times entered by hand | 3 |
-| 51 | Which rooms fit a course | A class asks for one type of room, and only that type fits | 3 |
+| 51 | Which rooms fit a course | A class can name the types of rooms that fit, and the facilities it needs. Without them, every room fits | 3 |
 | 52 | Whether a full room is a hard limit | Never more students than seats | 3 |
 | 53 | Classes that can't be moved | None, but a scheduler can lock a class | 5 |
 | 54 | The size of the pilot | About 300 classes a week, 36 groups, 60 lecturers and 60 rooms | 3 |
 | 55 | The "before" schedule in the report | Each program places its own classes, without looking at travel | 3 |
-| 56 | Hours when a lecturer can't teach | Lecturers enter them, and they are a hard limit | 3 |
+| 56 | Hours when a lecturer can't teach | Schedulers enter them, and from Milestone 4 also the lecturers. They are a hard limit | 3 |
 | 57 | Where problem reports go | To the schedulers | 4 |
 | 58 | How much each wish of students counts | See 23 | 5 |
 | 59 | How people hear about a change | Inside Lintas and by email | 6 |

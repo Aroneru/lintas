@@ -1,6 +1,6 @@
 # ADR 0003: Store exact minutes, and derive slots
 
-**Status:** Accepted on 2026-12-18. IPB still has to confirm the default grid.
+**Status:** Accepted on 2026-12-18. Someone who knows the classes at Sekolah Vokasi confirmed the lengths on 2026-12-24 ([questions 1 and 12](../research/06-questions.md#answers-so-far)). The academic office hasn't.
 **Date:** 2026-12-18
 
 ## Context
@@ -12,12 +12,12 @@ A travel rule is only right if the gap is right. Counting slots would hide the d
 ## Decision
 
 - Store each placement as a day, a start minute and a length in minutes.
-- Describe the grid as data: start times, unit length, changeover and breaks, per term and per unit if needed.
+- Describe the grid as data: class hours, minutes per SKS and breaks. They are settings for all classes. If faculties turn out to differ, they can get settings of their own.
 - The validator compares exact minutes. The solver uses slots derived from the grid, rounded up so it is never less strict than the validator.
 - Store which weeks a class meets. The default is every week.
 
 ## Consequences
 
 - Both timing patterns work without code changes.
-- A practical of one SKS lasts 170 minutes by regulation [I21]. Three units on the default grid, 08:00 to 10:50, are exactly 170 minutes.
+- A practical of one SKS lasts 170 minutes by regulation [I21], and 100 minutes at Sekolah Vokasi. Lintas starts with 100. A class whose length doesn't match its SKS is pointed out, but keeps the length that someone entered.
 - All times are Asia/Jakarta. Calendar dates are only worked out for feeds, make-up classes and the next-class card.
