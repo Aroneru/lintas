@@ -16,6 +16,10 @@ arch('travel times know nothing about rooms or pages')
     ->expect('App\Travel')
     ->not->toUse(['App\Academic', 'App\Http', 'App\Scheduling']);
 
+arch('schedules know nothing about pages')
+    ->expect('App\Scheduling')
+    ->not->toUse('App\Http');
+
 arch('minutes follow from plain values, without a database')
     ->expect(['App\Travel\TravelMatrix', 'App\Travel\Trip', 'App\Travel\RequiredGap', 'App\Travel\EnteredTime', 'App\Travel\PeakHours'])
     ->not->toUse(['Illuminate\Database', 'Illuminate\Support\Facades']);

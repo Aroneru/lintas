@@ -7,6 +7,8 @@ use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Map\ZoneRequest;
+use App\Scheduling\Models\ClassSession;
+use App\Scheduling\UsedByClasses;
 use App\Travel\Models\TravelOverride;
 use App\Travel\Models\TravelRun;
 use Illuminate\Http\RedirectResponse;
@@ -50,7 +52,7 @@ class ZoneController extends Controller
             throw ValidationException::withMessages(['zone' => trans_choice('zones.has_times', $times)]);
         }
 
-        $this->changePlace->delete($zone);
+        UsedByClasses::check(fn () => $this->changePlace->delete($zone), ClassSession::where('zone_id', $zone->id), 'zone');
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('zones.deleted', ['name' => $zone->code])]);
 

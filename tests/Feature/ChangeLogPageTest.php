@@ -154,7 +154,7 @@ it('finds entries by kind and by person', function () {
     expect($page->inertiaProps('filters'))->toBe(['kind' => 'room', 'person' => ''])
         ->and($page->inertiaProps('kinds'))->toBe([
             'user', 'campus', 'zone', 'building', 'room', 'term', 'course', 'student_group', 'lecturer',
-            'schedule_rules', 'travel_run', 'travel_override', 'travel_settings',
+            'schedule', 'schedule_rules', 'travel_run', 'travel_override', 'travel_settings',
         ])
         ->and($page->inertiaProps('people'))->toBe([
             ['id' => $this->manager->id, 'name' => 'Pengelola Contoh'],

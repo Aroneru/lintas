@@ -19,6 +19,7 @@ export type Kind =
     | 'course'
     | 'student_group'
     | 'lecturer'
+    | 'schedule'
     | 'schedule_rules'
     | 'travel_run'
     | 'travel_override'
@@ -74,6 +75,11 @@ export const fields: Record<Kind, Record<string, Field>> = {
                     `${t(`day.${time.day}` as MessageKey)} ${hours(time)}`,
             ),
         ),
+    },
+    schedule: {
+        name: field('schedules.name', asIs),
+        term: field('schedules.term', asIs),
+        classes: field('schedules.classes', number),
     },
     schedule_rules: {
         days: field('rules.days', (days: number[]) =>

@@ -5,6 +5,7 @@ import RoomBlockController from '@/actions/App/Http/Controllers/Rooms/RoomBlockC
 import RoomController from '@/actions/App/Http/Controllers/Rooms/RoomController';
 import { Facts } from '@/components/facts';
 import { Field, FocusFirstError } from '@/components/field';
+import InputError from '@/components/input-error';
 import { placeUrl } from '@/components/map/place-link';
 import { Notice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
@@ -161,22 +162,30 @@ function DeleteRoom({ room }: { room: RoomDetails }) {
                     {t('rooms.delete_title', { code: room.code })}
                 </DialogTitle>
                 <DialogDescription>{t('rooms.delete_note')}</DialogDescription>
-                <Form {...RoomController.destroy.form(room.id)}>
-                    {({ processing }) => (
-                        <DialogFooter>
-                            <DialogClose>
-                                <Button type="button" variant="secondary">
-                                    {t('common.cancel')}
+                <Form
+                    {...RoomController.destroy.form(room.id)}
+                    className="grid gap-4"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <div role="alert">
+                                <InputError message={errors.room} />
+                            </div>
+                            <DialogFooter>
+                                <DialogClose>
+                                    <Button type="button" variant="secondary">
+                                        {t('common.cancel')}
+                                    </Button>
+                                </DialogClose>
+                                <Button
+                                    type="submit"
+                                    variant="destructive"
+                                    disabled={processing}
+                                >
+                                    {t('rooms.delete')}
                                 </Button>
-                            </DialogClose>
-                            <Button
-                                type="submit"
-                                variant="destructive"
-                                disabled={processing}
-                            >
-                                {t('rooms.delete')}
-                            </Button>
-                        </DialogFooter>
+                            </DialogFooter>
+                        </>
                     )}
                 </Form>
             </DialogContent>
