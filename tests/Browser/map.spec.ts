@@ -7,6 +7,11 @@ const point = (page: Page) =>
 /** Only there when it's open. In the list, its zone has a heading of level 3. */
 const gwwTitle = (page: Page) =>
     page.getByRole('heading', { level: 2, name: 'GWW Graha Widya Wisuda' });
+/**
+ * Whether the map has moved to one building. On its way there, a click would
+ * hit another place. The scale only changes when the map has arrived.
+ */
+const zoomedIn = (page: Page) => map(page).getByText('50 m', { exact: true });
 
 /** Clicks next to the middle of the map. Positive is right and down. */
 async function clickMap(page: Page, right: number, down: number) {
@@ -36,7 +41,7 @@ async function openGww(page: Page) {
         .last()
         .click();
     await expect(gwwTitle(page)).toBeFocused();
-    await expect(page.locator('.leaflet-zoom-anim')).toHaveCount(0);
+    await expect(zoomedIn(page)).toBeVisible();
 }
 
 test.describe('looking around', () => {
@@ -79,6 +84,7 @@ test.describe('looking around', () => {
 
         await page.goForward();
         await expect(gwwTitle(page)).toBeFocused();
+        await expect(zoomedIn(page)).toBeVisible();
         await page.getByRole('button', { name: 'Kembali ke daftar' }).click();
         await expect(search).toHaveValue('gww');
         await expect(link).toBeFocused();
