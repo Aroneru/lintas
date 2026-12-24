@@ -190,18 +190,21 @@ GitHub runs all of these on every push, and also starts the app as on a server t
 
 GitHub measures the speed on every push. The app runs as it would on a server, in Docker, with first views drawn by Node.js. The browser plays a mid-range Android phone on slow 4G (1.6 Mbit/s, 150 ms delay). It is the phone that [Lighthouse](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) plays by default: a fast desktop computer, slowed down 4 times. GitHub's computers aren't all equally fast, so the one at hand is measured first and then slowed down to that same phone. Each page is opened three times, and the middle result counts. The limits are Google's "good" values for the Core Web Vitals.
 
-Four measurements on 23 December 2026, on computers of different speeds:
+Four measurements on 24 December 2026, on computers of different speeds:
 
 | Page | Largest paint, LCP (limit 2.5 s) | Layout shift, CLS (limit 0.1) | Blocking time, TBT (limit 200 ms) |
 |---|---|---|---|
-| Login | 1.1 to 1.2 s | under 0.001 | 0 ms |
-| Dashboard | 1.2 s | under 0.001 | 0 ms |
-| Rooms | 1.2 to 1.3 s | under 0.002 | 0 ms |
-| Campus map of Dramaga, 774 buildings | 1.2 to 1.3 s | under 0.001 | 49 to 88 ms |
+| Login | 1.2 s | under 0.001 | 0 ms |
+| Dashboard | 1.2 to 1.3 s | under 0.001 | 0 to 1 ms |
+| Rooms | 1.3 s | under 0.002 | 0 to 12 ms |
+| Campus map of Dramaga, 774 buildings | 1.3 s | under 0.001 | 48 to 168 ms |
+| Travel times between all places of Dramaga | 1.4 to 1.5 s | under 0.001 | 0 to 48 ms |
+| One trip, with its route on a map | 1.2 to 1.3 s | 0.012 | 0 ms |
 
-- **Taps and keys:** on a walk through the login, the menu, the room search and the map search, the slowest answer took 72 to 88 ms. The limit is 200 ms.
+- **Taps and keys:** on a walk through the login, the menu, the room search, the map search and the travel times, the slowest answer took 80 to 120 ms. The limit is 200 ms.
 - **JavaScript:** at most 178 kB compressed for one page, and the build fails above 200 kB. The map library adds 47 kB, which loads after the page.
 - **The map page is the heaviest.** React, the map library and 774 buildings keep the phone busy for about two seconds after the page appears, in pieces that are short enough to answer taps in between.
+- **The same version differs from one computer to the next.** The map page was blocked for 168 ms on one of GitHub's computers and for 48 ms on another. The version from before the travel times took 55 and 76 ms on the kind of computer that gave 48, so the new pages didn't make the map slower.
 - Reports from before 23 December 2026 can't be compared with these. The phone was only about half as fast then, and mistakes in the simulated connection damaged some of the files.
 
 ## Evaluation
