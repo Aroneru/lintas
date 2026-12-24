@@ -23,7 +23,7 @@ Three things make this less work:
 | 12 | Berapa lama satu blok praktikum dan satu blok responsi? Apakah selalu setiap minggu? |
 | 47 | Menurut panduan IPB, satu semester berisi 14 minggu kuliah, 2 minggu UTS, dan 2 minggu UAS. Kapan semester genap 2026/2027 dimulai, dan kapan UTS dan UAS-nya? Adakah mata kuliah yang hanya berjalan di sebagian minggu, misalnya setengah semester atau minggu ganjil saja? |
 | 48 | Apakah jam kuliah berubah selama Ramadan: menit per SKS, jam mulai, dan istirahat? |
-| 51 | Bagaimana ditentukan mata kuliah mana yang harus memakai ruang atau laboratorium tertentu? Bolehkah kuliah biasa memakai laboratorium, dan apakah laboratorium perlu jeda untuk disiapkan di antara dua kelas? |
+| 51 | Bagaimana cara menentukan mata kuliah mana yang harus memakai ruang atau laboratorium tertentu? Bolehkah kuliah biasa memakai laboratorium, dan apakah laboratorium perlu jeda untuk disiapkan di antara dua kelas? |
 
 ## Bagian akademik: lainnya
 
@@ -41,12 +41,12 @@ Three things make this less work:
 | 18 | Bagaimana aturan kuliah pengganti? Siapa yang menyetujui, dan apa batas waktunya? Apakah kelas yang jatuh pada hari libur harus diganti? |
 | 19 | Setelah jadwal terbit, perubahan apa yang masih boleh dilakukan, dan sampai kapan? Kalau satu kelas harus berubah, mana yang paling ringan: ganti ruang, ganti jam di hari yang sama, atau ganti hari? |
 | 20 | Siapa yang berwenang mengizinkan uji coba dan pemakaian data? Apakah IPB punya pejabat pelindungan data pribadi? Berapa lama data boleh disimpan, dan haruskah di server IPB? |
-| 39 | Di kampus mana saja tiap program studi Sekolah Vokasi berkuliah? Program studi apa yang memakai Baranangsiang atau Taman Kencana, dan di gedung mana? |
+| 39 | Di kampus mana saja mahasiswa tiap program studi Sekolah Vokasi berkuliah? Program studi apa saja yang memakai Baranangsiang atau Taman Kencana, dan di gedung mana? |
 | 49 | Adakah kelas daring atau hibrida yang rutin? Kalau sebelum atau sesudahnya ada kelas tatap muka, dari mana mahasiswa mengikutinya? |
 | 50 | Di mana saja praktikum lapangan diadakan, berapa lama perjalanannya, dan apakah IPB menyediakan kendaraan? |
 | 52 | Bolehkah peserta kelas melebihi jumlah kursi? Kalau boleh, sampai berapa? |
-| 53 | Mata kuliah apa yang waktunya sudah ditetapkan dan tidak bisa dipindahkan, misalnya mata kuliah umum? |
-| 54 | Kira-kira berapa mata kuliah, kelas, kelompok praktikum, dosen, dan ruang di Sekolah Vokasi dalam satu semester? |
+| 53 | Mata kuliah apa saja yang waktunya sudah ditetapkan dan tidak bisa dipindahkan, misalnya mata kuliah umum? |
+| 54 | Kira-kira ada berapa mata kuliah, kelas, kelompok praktikum, dosen, dan ruang di Sekolah Vokasi dalam satu semester? |
 | 55 | Bagaimana jadwal semester ini dibuat: dari nol atau dari jadwal tahun lalu, dengan alat apa, dan berapa lama? Apakah waktu pindah kampus ikut dihitung? Bagian mana yang paling sering salah? |
 | 56 | Bolehkah dosen menolak jam tertentu? Berapa banyak, dan siapa yang memutuskan? Bagaimana dengan dosen dari luar IPB? |
 | 57 | Ke mana mahasiswa dan dosen melaporkan jadwal yang bermasalah sekarang, dan siapa yang menindaklanjutinya? |
@@ -95,7 +95,7 @@ The template that question 6 mentions is [template-data-ruang.xlsx](../../data/t
 | 41 | Bolehkah kami mendapat denah dengan nama gedung di Cilibende, Taman Kencana, Sukabumi, dan Gunung Gede, atau memakai data peta IPMaps untuk keperluan ini? |
 | 42 | Di mana tepatnya Shelter Grab di FEM, dan bolehkah ojol menurunkan penumpang di tempat lain di Dramaga? |
 | 43 | Koridor dan pintu mana di gedung-gedung fakultas Dramaga yang terkunci, dan pukul berapa? |
-| 60 | Di mana peminjaman dan penutupan ruang di luar kuliah dicatat, misalnya untuk rapat, acara, atau perbaikan, dan bisakah diekspor? Pukul berapa gedung dibuka dan dikunci, juga pada hari Sabtu? |
+| 60 | Di mana peminjaman dan penutupan ruang di luar kuliah dicatat, misalnya untuk rapat, acara, atau perbaikan, dan bisakah diekspor? Pukul berapa gedung dibuka dan dikunci, termasuk pada hari Sabtu? |
 | 61 | Peta ini membagi Dramaga menjadi 16 zona. Apakah sesuai dengan tempat kuliah yang sebenarnya, dan apa yang kurang? |
 
 ## Routes to time
@@ -116,7 +116,7 @@ Each needs a start and an end at a classroom door, not at a gate. Write down the
 
 ## What each answer decides
 
-Codes such as [I30] refer to [sources.md](sources.md). The last column names the milestone that needs the answer.
+Codes such as [I30] refer to [sources.md](sources.md). The last column names the milestone that uses the answer.
 
 | No. | What it decides | Until there is an answer | For |
 |---|---|---|---|
