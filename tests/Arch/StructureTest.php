@@ -4,17 +4,21 @@
 // places, and places use neither. That keeps the OpenStreetMap data apart and
 // lets each part be tested on its own.
 
-arch('places know nothing about rooms or pages')
+arch('places know nothing about rooms, travel times or pages')
     ->expect('App\Gis')
-    ->not->toUse(['App\Academic', 'App\Http']);
+    ->not->toUse(['App\Academic', 'App\Http', 'App\Travel']);
 
 arch('rooms know nothing about pages')
     ->expect('App\Academic')
     ->not->toUse('App\Http');
 
+arch('travel times know nothing about rooms or pages')
+    ->expect('App\Travel')
+    ->not->toUse(['App\Academic', 'App\Http']);
+
 arch('the change log knows nothing about what it records')
     ->expect('App\ChangeLog')
-    ->not->toUse(['App\Academic', 'App\Gis', 'App\Http', 'App\Models']);
+    ->not->toUse(['App\Academic', 'App\Gis', 'App\Http', 'App\Models', 'App\Travel']);
 
 arch('nothing is left behind from debugging')
     ->expect(['dd', 'dump', 'ray', 'var_dump', 'die'])

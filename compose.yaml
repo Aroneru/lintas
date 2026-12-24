@@ -95,6 +95,37 @@ services:
     healthcheck:
       disable: true
 
+  # Calculates routes. Only runs during "php artisan lintas:travel-times", which
+  # starts and stops it (docs/decisions/0005).
+  osrm:
+    profiles: [routing]
+    image: ghcr.io/project-osrm/osrm-backend:v26.11.0-debian
+    command: ["bash", "/osrm/start.sh"]
+    init: true
+    # The routes don't need the other services.
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${OSRM_WALK_PORT:-5441}:5001"
+      - "127.0.0.1:${OSRM_RIDE_PORT:-5442}:5002"
+    volumes:
+      - ./osrm:/osrm:ro
+      - type: bind
+        source: ${OSRM_ROADS:-./data/seed/osm/roads.osm.gz}
+        target: /in/roads.osm.gz
+        read_only: true
+      - type: bind
+        source: ${OSRM_CAMPUSES:-./data/seed/osm/campuses.geojson}
+        target: /in/campuses.geojson
+        read_only: true
+    # Twice what it needs for Bogor.
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5001 && </dev/tcp/127.0.0.1/5002"]
+      interval: 1s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+
 volumes:
   db-data:
   app-files:
