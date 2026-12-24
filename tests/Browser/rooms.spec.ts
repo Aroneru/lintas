@@ -97,7 +97,14 @@ test.describe('as a room manager', () => {
         await dialog.getByRole('button', { name: 'Tutup ruang' }).click();
         await expect(dialog).toBeHidden();
         await expect(page.getByText('Pengecatan')).toBeVisible();
-        await page.getByRole('button', { name: /^Buka lagi/ }).click();
+        // Whoever opens this page later gets it from the server first. If the
+        // browser wrote the time differently, React would report an error.
+        await page.reload();
+        await page
+            .getByRole('button', {
+                name: 'Buka lagi 6 Jan 2031, 07.00 – 7 Jan 2031, 17.00',
+            })
+            .click();
         await expect(page.getByText('Pengecatan')).toBeHidden();
 
         await page.getByRole('link', { name: 'Ubah' }).click();

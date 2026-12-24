@@ -86,11 +86,64 @@ describe('format', () => {
     it('always shows the time in Jakarta', () => {
         setMessages('id', id);
         expect(moment('2026-12-21T00:00:00Z')).toBe('21 Des 2026, 07.00');
-        expect(period('2026-12-21T00:00:00Z', '2026-12-21T10:30:00Z')).toBe(
-            '21 Des 2026 07.00–17.30',
-        );
+        expect(moment('2026-12-21T07:00:00+07:00')).toBe('21 Des 2026, 07.00');
+        expect(moment('2026-12-31T16:59:59Z')).toBe('31 Des 2026, 23.59');
+        expect(moment('2026-12-31T17:00:00Z')).toBe('1 Jan 2027, 00.00');
 
         setMessages('en', en);
         expect(moment('2026-12-21T00:00:00Z')).toBe('Dec 21, 2026, 7:00 AM');
+        expect(moment('2026-05-21T05:05:00Z')).toBe('May 21, 2026, 12:05 PM');
+        expect(moment('2026-05-20T17:05:00Z')).toBe('May 21, 2026, 12:05 AM');
+    });
+
+    it('writes from when until when', () => {
+        const morning = '2031-01-06T00:00:00Z';
+
+        setMessages('id', id);
+        expect(period(morning, '2031-01-06T10:30:00Z')).toBe(
+            '6 Jan 2031, 07.00–17.30',
+        );
+        expect(period(morning, '2031-08-07T10:30:00Z')).toBe(
+            '6 Jan 2031, 07.00 – 7 Agu 2031, 17.30',
+        );
+
+        setMessages('en', en);
+        expect(period(morning, '2031-01-06T10:30:00Z')).toBe(
+            'Jan 6, 2031, 7:00 AM – 5:30 PM',
+        );
+        expect(period(morning, '2031-08-07T10:30:00Z')).toBe(
+            'Jan 6, 2031, 7:00 AM – Aug 7, 2031, 5:30 PM',
+        );
+    });
+
+    it('writes the months like the browser would', () => {
+        for (const [language, texts] of [
+            ['id', id],
+            ['en', en],
+        ] as const) {
+            setMessages(language, texts);
+            const browser = new Intl.DateTimeFormat(language, {
+                month: 'short',
+                timeZone: 'Asia/Jakarta',
+            });
+
+            for (let month = 1; month <= 12; month++) {
+                const at = `2026-${String(month).padStart(2, '0')}-15T00:00:00Z`;
+                expect(moment(at)).toContain(browser.format(new Date(at)));
+            }
+        }
+    });
+
+    it("doesn't use the browser's date formats, which other browsers and the server write differently", async () => {
+        vi.resetModules();
+        const i18n = await import('@/lib/i18n');
+        const format = await import('@/lib/format');
+        const made = vi.spyOn(Intl, 'DateTimeFormat');
+
+        i18n.setMessages('id', id);
+        format.moment('2026-12-21T00:00:00Z');
+        format.period('2026-12-21T00:00:00Z', '2026-12-21T10:30:00Z');
+
+        expect(made).not.toHaveBeenCalled();
     });
 });
