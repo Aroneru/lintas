@@ -407,6 +407,23 @@ describe('a campus with many buildings', () => {
         expect(failed).not.toHaveBeenCalled();
     });
 
+    it('draws nothing any more when the map closes right after a zoom', async () => {
+        const failed = vi.fn((event: ErrorEvent) => event.preventDefault());
+        window.addEventListener('error', failed);
+        const map = open();
+        await aMoment();
+
+        // Marking a place asks for a drawing in the browser's next picture. The
+        // end of a zoom draws at once, but that picture still comes.
+        map.select({ type: 'zone', id: 1 });
+        leaflet(map).setZoom(15, { animate: false });
+        map.remove();
+        await aMoment();
+
+        window.removeEventListener('error', failed);
+        expect(failed).not.toHaveBeenCalled();
+    });
+
     it('can mark a place before its shape is drawn', () => {
         slowClock();
         const map = open();
