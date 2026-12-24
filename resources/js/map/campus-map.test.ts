@@ -308,8 +308,11 @@ describe('a campus with many buildings', () => {
         expect(shapesOn(map) - outline).toBeGreaterThan(0);
         expect(shapesOn(map) - outline).toBeLessThan(300);
 
-        await vi.waitFor(() => expect(shapesOn(map) - outline).toBe(300));
-    });
+        // How long that takes depends on what else the computer is doing.
+        await vi.waitFor(() => expect(shapesOn(map) - outline).toBe(300), {
+            timeout: 20_000,
+        });
+    }, 30_000);
 
     it('waits with the first part, as the page has just had a lot to do with them', async () => {
         slowClock();
