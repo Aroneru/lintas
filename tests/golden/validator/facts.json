@@ -1,0 +1,155 @@
+{
+    "days": [1, 2, 3, 4, 5, 6],
+    "opens": "07:00",
+    "closes": "18:00",
+    "breaks": [
+        { "days": [1, 2, 3, 4, 6], "from": "12:00", "until": "13:00" },
+        { "days": [5], "from": "11:30", "until": "13:00" }
+    ],
+    "longest_walk": 20,
+    "regions": { "1": "bogor", "2": "bogor", "3": "bogor", "4": "sukabumi" },
+    "zones": { "10": 1, "20": 2, "30": 3, "31": 3, "32": 3, "33": 3, "40": 4 },
+    "rooms": {
+        "101": {
+            "campus": 1,
+            "zone": 10,
+            "seats": 40,
+            "type": "classroom",
+            "facilities": [1, 2]
+        },
+        "102": {
+            "campus": 1,
+            "zone": 10,
+            "seats": 24,
+            "type": "computer_lab",
+            "facilities": [1]
+        },
+        "103": {
+            "campus": 1,
+            "zone": 10,
+            "seats": 40,
+            "type": "classroom",
+            "facilities": [],
+            "closed": true
+        },
+        "104": {
+            "campus": 1,
+            "zone": 10,
+            "seats": 40,
+            "type": "classroom",
+            "facilities": [],
+            "blocked": [
+                { "weeks": [3, 4], "day": 1, "from": "10:00", "until": "12:00" }
+            ]
+        },
+        "109": {
+            "campus": 1,
+            "zone": null,
+            "seats": 40,
+            "type": "classroom",
+            "facilities": []
+        },
+        "201": {
+            "campus": 2,
+            "zone": 20,
+            "seats": 100,
+            "type": "classroom",
+            "facilities": []
+        },
+        "301": {
+            "campus": 3,
+            "zone": 30,
+            "seats": 100,
+            "type": "classroom",
+            "facilities": []
+        },
+        "311": {
+            "campus": 3,
+            "zone": 31,
+            "seats": 100,
+            "type": "classroom",
+            "facilities": []
+        },
+        "321": {
+            "campus": 3,
+            "zone": 32,
+            "seats": 100,
+            "type": "classroom",
+            "facilities": []
+        },
+        "401": {
+            "campus": 4,
+            "zone": 40,
+            "seats": 100,
+            "type": "classroom",
+            "facilities": []
+        }
+    },
+    "groups": { "1": null, "2": 1, "3": 1, "4": null, "5": 4, "6": null },
+    "lecturers": {
+        "1": [],
+        "2": [{ "day": 1, "from": "08:00", "until": "10:00" }],
+        "3": []
+    },
+    "peak": {
+        "days": [1, 2, 3, 4, 5],
+        "periods": [
+            { "from": "06:30", "until": "08:30" },
+            { "from": "15:30", "until": "18:30" }
+        ]
+    },
+    "trips": {
+        "normal": {
+            "10": {
+                "10": [3, 2, true],
+                "20": [14, 5, false],
+                "30": [60, 5, false]
+            },
+            "20": { "10": [20, 5, false], "20": [3, 2, true] },
+            "30": {
+                "10": [58, 5, false],
+                "30": [3, 2, true],
+                "31": [9, 2, true],
+                "32": [20, 2, true],
+                "33": [25, 2, false]
+            },
+            "31": {
+                "30": [9, 2, true],
+                "31": [3, 2, true],
+                "32": [21, 2, true]
+            },
+            "32": {
+                "30": [20, 2, true],
+                "31": [21, 2, true],
+                "32": [3, 2, true]
+            },
+            "40": { "40": [3, 2, true] }
+        },
+        "peak": {
+            "10": {
+                "10": [3, 2, true],
+                "20": [16, 5, false],
+                "30": [82, 5, false]
+            },
+            "20": { "10": [22, 5, false], "20": [3, 2, true] },
+            "30": {
+                "10": [80, 5, false],
+                "30": [3, 2, true],
+                "31": [9, 2, true],
+                "32": [20, 2, true],
+                "33": [25, 2, false]
+            },
+            "31": {
+                "30": [9, 2, true],
+                "31": [3, 2, true],
+                "32": [21, 2, true]
+            },
+            "32": {
+                "30": [20, 2, true],
+                "31": [21, 2, true],
+                "32": [3, 2, true]
+            },
+            "40": { "40": [3, 2, true] }
+        }
+    }
+}

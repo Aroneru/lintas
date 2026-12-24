@@ -1,0 +1,177 @@
+[
+    {
+        "name": "a class that fills its room exactly",
+        "classes": [{ "id": 1, "size": 40 }],
+        "violations": []
+    },
+    {
+        "name": "one student more than the room has seats",
+        "classes": [{ "id": 1, "size": 41 }],
+        "violations": [{ "rule": "ROOM_TOO_SMALL", "classes": [1] }]
+    },
+    {
+        "name": "a class whose size nobody knows",
+        "classes": [{ "id": 1, "size": null }],
+        "violations": []
+    },
+    {
+        "name": "a room of one of the types that fit",
+        "classes": [{ "id": 1, "room_types": ["auditorium", "classroom"] }],
+        "violations": []
+    },
+    {
+        "name": "a room of another type",
+        "classes": [{ "id": 1, "room_types": ["computer_lab", "laboratory"] }],
+        "violations": [{ "rule": "ROOM_WRONG_TYPE", "classes": [1] }]
+    },
+    {
+        "name": "a room with everything the class needs",
+        "classes": [{ "id": 1, "facilities": [2, 1] }],
+        "violations": []
+    },
+    {
+        "name": "a room without one of the things the class needs",
+        "classes": [{ "id": 1, "room": 102, "facilities": [1, 2] }],
+        "violations": [{ "rule": "ROOM_LACKS_FACILITY", "classes": [1] }]
+    },
+    {
+        "name": "a room that is wrong in every way, for a class without a time",
+        "classes": [
+            {
+                "id": 1,
+                "day": null,
+                "start": null,
+                "room": 102,
+                "size": 25,
+                "room_types": ["classroom"],
+                "facilities": [2]
+            }
+        ],
+        "violations": [
+            { "rule": "ROOM_TOO_SMALL", "classes": [1] },
+            { "rule": "ROOM_WRONG_TYPE", "classes": [1] },
+            { "rule": "ROOM_LACKS_FACILITY", "classes": [1] }
+        ]
+    },
+    {
+        "name": "a room that isn't used any more",
+        "classes": [{ "id": 1, "room": 103 }],
+        "violations": [
+            { "rule": "ROOM_BLOCKED", "classes": [1], "period": null }
+        ]
+    },
+    {
+        "name": "a room that is blocked in two weeks",
+        "classes": [{ "id": 1, "room": 104, "start": "09:00" }],
+        "violations": [
+            {
+                "rule": "ROOM_BLOCKED",
+                "classes": [1],
+                "weeks": [3, 4],
+                "period": ["10:00", "12:00"]
+            }
+        ]
+    },
+    {
+        "name": "classes just before and just after a room is blocked, on another day, and in other weeks",
+        "classes": [
+            { "id": 1, "room": 104, "start": "08:20" },
+            { "id": 2, "room": 104, "start": "13:00" },
+            { "id": 3, "room": 104, "day": 2, "start": "10:00" },
+            { "id": 4, "room": 104, "start": "10:00", "weeks": [1, 2, 5] }
+        ],
+        "violations": []
+    },
+    {
+        "name": "two classes in one room at the same time",
+        "classes": [
+            { "id": 1, "start": "10:00" },
+            { "id": 2, "start": "09:00" }
+        ],
+        "violations": [
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [2, 1],
+                "period": ["10:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "one minute too long",
+        "classes": [
+            { "id": 1, "start": "08:00", "minutes": 61 },
+            { "id": 2, "start": "09:00" }
+        ],
+        "violations": [
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [1, 2],
+                "period": ["09:00", "09:01"]
+            }
+        ]
+    },
+    {
+        "name": "one class starts when the other ends",
+        "classes": [
+            { "id": 1, "start": "08:00", "minutes": 60 },
+            { "id": 2, "start": "09:00" }
+        ],
+        "violations": []
+    },
+    {
+        "name": "one room at the same time in different weeks, or on different days",
+        "classes": [
+            { "id": 1, "weeks": [1, 2, 3, 4, 5, 6, 7] },
+            { "id": 2, "weeks": [9, 10, 11, 12, 13, 14, 15] },
+            { "id": 3, "day": 2 }
+        ],
+        "violations": []
+    },
+    {
+        "name": "one room at the same time in some weeks",
+        "classes": [
+            { "id": 1, "weeks": [1, 2, 3, 9] },
+            { "id": 2, "weeks": [3, 4, 9, 10] }
+        ],
+        "violations": [
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [1, 2],
+                "weeks": [3, 9],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "three classes in one room, of which the first lasts longest",
+        "classes": [
+            { "id": 1, "start": "08:00", "minutes": 200 },
+            { "id": 2, "start": "08:30", "minutes": 30 },
+            { "id": 3, "start": "10:00" }
+        ],
+        "violations": [
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [1, 2],
+                "period": ["08:30", "09:00"]
+            },
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [1, 3],
+                "period": ["10:00", "11:20"]
+            }
+        ]
+    },
+    {
+        "name": "classes without a room at the same time: online, in the field, or not planned yet",
+        "classes": [
+            { "id": 1, "room": null, "online": true },
+            { "id": 2, "room": null, "online": true },
+            { "id": 3, "room": null, "zone": 30, "size": 500 },
+            { "id": 4, "room": null, "zone": 30 },
+            { "id": 5, "room": null },
+            { "id": 6, "room": null }
+        ],
+        "violations": []
+    }
+]
