@@ -26,7 +26,9 @@ export function resultInWords({ classes, problems }: AuditResult): string {
 }
 
 /** Such as "44 melanggar aturan, 4 terlalu mepet". */
-export const levelsInWords = ({ levels }: AuditResult): string =>
+export const levelsInWords = ({
+    levels,
+}: Pick<AuditResult, 'levels'>): string =>
     (['broken', 'tight', 'unknown'] as const)
         .filter((level) => levels[level] > 0)
         .map((level) => tn(`problems.count_${level}`, levels[level]))

@@ -85,15 +85,26 @@ class AuditData
     }
 
     /**
-     * The problems themselves: the impossible ones first, then the ones that
-     * miss the most minutes.
+     * The problems themselves, of one kind or of all.
      *
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
     public function problems(Audit $result, ?Rule $kind, string $search): LengthAwarePaginator
     {
-        $page = $this->found($result, $search)
-            ->when($kind, fn (Builder $query, Rule $kind) => $query->where('rule', $kind))
+        return $this->page($this->found($result, $search)
+            ->when($kind, fn (Builder $query, Rule $kind) => $query->where('rule', $kind)));
+    }
+
+    /**
+     * Problems by kind: the impossible ones first, then the ones that miss the
+     * most minutes.
+     *
+     * @param  Builder<AuditViolation>  $problems
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function page(Builder $problems): LengthAwarePaginator
+    {
+        $page = $problems
             ->orderByRaw('array_position(?::text[], rule::text)', ['{'.implode(',', array_column(self::ORDER, 'value')).'}'])
             // Broken, tight, unknown: that is also their alphabetical order.
             ->orderBy('level')

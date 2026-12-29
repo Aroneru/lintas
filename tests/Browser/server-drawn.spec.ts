@@ -22,6 +22,7 @@ const pages: Record<string, [person: Person | undefined, path: string]> = {
     'rooms/show': ['mahasiswa', '/rooms/1'],
     'schedules/import': ['penjadwal', '/schedules/import'],
     'schedules/index': ['penjadwal', '/schedules'],
+    'schedules/moves': ['penjadwal', '/schedules/1/moves'],
     'schedules/show': ['penjadwal', '/schedules/1'],
     'settings/appearance': ['mahasiswa', '/settings/appearance'],
     'settings/profile': ['mahasiswa', '/settings/profile'],

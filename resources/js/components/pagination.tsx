@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
@@ -6,8 +7,14 @@ import type { Paginated } from '@/types';
 
 export function Pagination({
     page,
+    visit,
 }: {
     page: Omit<Paginated<unknown>, 'data'>;
+    /** For pages that are only a part of the page around them. */
+    visit?: Pick<
+        InertiaLinkProps,
+        'only' | 'preserveScroll' | 'preserveState' | 'onSuccess'
+    >;
 }) {
     if (page.last_page <= 1) {
         return null;
@@ -31,7 +38,9 @@ export function Pagination({
         >
             {page.prev_page_url ? (
                 <Button variant="outline" asChild>
-                    <Link href={page.prev_page_url}>{previous}</Link>
+                    <Link {...visit} href={page.prev_page_url}>
+                        {previous}
+                    </Link>
                 </Button>
             ) : (
                 <Button variant="outline" disabled>
@@ -46,7 +55,9 @@ export function Pagination({
             </p>
             {page.next_page_url ? (
                 <Button variant="outline" asChild>
-                    <Link href={page.next_page_url}>{next}</Link>
+                    <Link {...visit} href={page.next_page_url}>
+                        {next}
+                    </Link>
                 </Button>
             ) : (
                 <Button variant="outline" disabled>

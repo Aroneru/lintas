@@ -1,0 +1,50 @@
+/*
+ * Moves that don't work, on the map and in the list next to it. A line is
+ * solid, dashed or dotted, and has a number, so nobody needs its color. How
+ * wide it is and its dashes depend on that number, see schedules/moves.ts.
+ */
+.move-broken {
+    --move: var(--destructive);
+}
+
+.move-tight {
+    --move: var(--warning-border);
+}
+
+.move-unknown {
+    --move: var(--muted-foreground);
+}
+
+.move-line {
+    stroke: var(--move);
+}
+
+.move-count {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding-inline: 0.3125rem;
+    border: 2px solid var(--move);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.move-count.move-broken {
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+}
+
+.move-count.move-tight {
+    border-style: dashed;
+}
+
+.move-count.move-unknown {
+    border-style: dotted;
+}

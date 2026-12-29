@@ -6,7 +6,6 @@ use App\Academic\Models\Term;
 use App\Enums\Role;
 use App\Gis\Models\Zone;
 use App\Models\User;
-use App\Scheduling\Actions\StartAudit;
 use App\Scheduling\AuditData;
 use App\Scheduling\Enums\AuditStatus;
 use App\Scheduling\Jobs\AuditSchedule;
@@ -25,12 +24,6 @@ beforeEach(function () {
     $this->address = "/schedules/{$this->world->schedule->id}";
     $this->scheduler = User::factory()->withRole(Role::Scheduler)->create(['name' => 'Penjadwal Uji']);
 });
-
-/** Checks the schedule. Without a fake queue, the result is there at once. */
-function checkSchedule(): Audit
-{
-    return app(StartAudit::class)->handle(test()->world->schedule);
-}
 
 /**
  * What a scheduler sees on the page of the schedule.
@@ -68,7 +61,7 @@ it('is only for people who manage schedules', function (Role $role) {
 describe('the list', function () {
     it('has the newest semester first, and says what is wrong with each schedule', function () {
         $this->world->example($this->world->group());
-        checkSchedule();
+        $this->world->check();
         $later = Term::factory()->create([
             'name' => 'Genap 2026/2027', 'starts_on' => '2027-01-25', 'midterm_from' => '2027-03-15',
             'midterm_until' => '2027-03-27', 'finals_from' => '2027-05-24', 'finals_until' => '2027-06-05',
@@ -116,7 +109,7 @@ describe('the page of a schedule', function () {
         foreach ($this->world->example($group) as $class) {
             $class->lecturers()->attach($lecturer);
         }
-        checkSchedule();
+        $this->world->check();
 
         expect(onSchedulePage('problems.data'))->toEqual([[
             'id' => AuditViolation::sole()->id,
@@ -158,7 +151,7 @@ describe('the page of a schedule', function () {
         [$ani, $budi] = Lecturer::factory()->count(2)->sequence(['name' => 'Ani Contoh'], ['name' => 'Budi Contoh'])->create();
         $this->world->class(lecturers: [$ani, $budi]);
         $class = $this->world->class(['room_id' => $this->world->there->id], lecturers: [$ani, $budi]);
-        checkSchedule();
+        $this->world->check();
         $ani->update(['name' => 'Ani Baru']);
         ClassSession::all()->each(fn (ClassSession $class) => $class->lecturers()->detach($budi));
         $budi->delete();
@@ -170,7 +163,7 @@ describe('the page of a schedule', function () {
         $group = $this->world->group();
         $this->world->class(groups: [$group]);
         $this->world->class(['room_id' => $this->world->there->id, 'weeks' => 0b11111110], [$group]);
-        checkSchedule();
+        $this->world->check();
 
         expect(onSchedulePage('problems.data.0.weeks'))->toBe('1–7');
     });
@@ -178,7 +171,7 @@ describe('the page of a schedule', function () {
     it('sums up the result, with what could not be checked', function () {
         $this->freezeSecond();
         $this->world->example($this->world->group());
-        checkSchedule();
+        $this->world->check();
 
         expect(onSchedulePage('result'))->toEqual([
             'at' => now()->toIso8601String(),
@@ -201,7 +194,7 @@ describe('the page of a schedule', function () {
 
     it('says when there are more problems of a kind than it keeps', function (int $problems, bool $capped) {
         $this->world->class(['size' => 41]);
-        $audit = checkSchedule();
+        $audit = $this->world->check();
         $audit->update(['summary' => [...$audit->refresh()->summary, 'rules' => ['LECTURER_OVERLAP' => $problems]]]);
 
         expect(onSchedulePage('result.capped'))->toBe($capped);
@@ -211,21 +204,16 @@ describe('the page of a schedule', function () {
         $busy = $this->world->group('Dua kelas');
         $this->world->class(['course_id' => Course::factory()->create(['code' => 'BENTROK'])->id, 'day' => 6], [$busy]);
         $this->world->class(['day' => 6, 'room_id' => null], [$busy]);
-        $move = function (string $code, Zone $from, Zone $to, string $start): void {
-            $group = $this->world->group($code);
-            $this->world->class(['course_id' => Course::factory()->create(['code' => $code])->id, 'room_id' => $this->world->room($from, "A {$code}")->id], [$group]);
-            $this->world->class(['room_id' => $this->world->room($to, "B {$code}")->id, 'start' => $start], [$group]);
-        };
         foreach (['JEDA-18' => '09:58', 'JEDA-0' => '09:40', 'JEDA-10' => '09:50'] as $code => $start) {
-            $move($code, $this->world->cilibende, $this->world->baranangsiang, $start);
+            $this->world->move($code, $this->world->cilibende, $this->world->baranangsiang, $start);
         }
         // Impossible, though it misses fewer minutes than a tight one: 9 on
         // foot and 2 extra in 8 minutes.
         $fem = $this->world->campus('Dramaga', 'FEM');
         $ccr = Zone::factory()->for($fem->campus)->create(['code' => 'CCR']);
         TravelRoute::factory()->create(['from_zone_id' => $fem->id, 'to_zone_id' => $ccr->id]);
-        $move('DEKAT', $fem, $ccr, '09:48');
-        checkSchedule();
+        $this->world->move('DEKAT', $fem, $ccr, '09:48');
+        $this->world->check();
 
         expect(problemsShown())->toBe([
             'TRAVEL_TOO_SHORT JEDA-0', 'TRAVEL_TOO_SHORT JEDA-10', 'TRAVEL_TOO_SHORT DEKAT', 'TRAVEL_TOO_SHORT JEDA-18', 'GROUP_OVERLAP BENTROK',
@@ -241,7 +229,7 @@ describe('the page of a schedule', function () {
         for ($number = 0; $number < 51; $number++) {
             $this->world->class(['day' => null, 'start' => null, 'size' => 41, 'course_id' => $course ??= Course::factory()->create()->id]);
         }
-        checkSchedule();
+        $this->world->check();
 
         expect(onSchedulePage('problems.total'))->toBe(51)
             ->and(onSchedulePage('problems.data', ['search' => 'CLB']))->toHaveCount(50)
@@ -259,7 +247,7 @@ describe('the page of a schedule', function () {
                 'course_id' => Course::factory()->create(['code' => 'MK201', 'name' => 'Kadar 50%_'])->id,
                 'room_id' => $this->world->room($this->world->campus('Dramaga', 'FEM'), 'FEM 3.03')->id, 'size' => 41,
             ], [$this->world->group('TPL B')], [Lecturer::factory()->create(['name' => 'Budi Contoh'])]);
-            checkSchedule();
+            $this->world->check();
         });
 
         it('finds groups, courses, rooms, places and lecturers', function (string $search, array $found) {
@@ -301,7 +289,7 @@ describe('the page of a schedule', function () {
         Queue::fake();
         expect(onSchedulePage('audit'))->toBeNull();
 
-        $audit = checkSchedule();
+        $audit = $this->world->check();
         expect(onSchedulePage('audit'))->toBe(['status' => 'waiting', 'progress' => 0, 'late' => false])
             ->and(onSchedulePage('result'))->toBeNull()
             ->and(onSchedulePage('kinds'))->toBe([])
@@ -313,7 +301,7 @@ describe('the page of a schedule', function () {
 
     it('says when a check takes longer than usual', function (AuditStatus $status) {
         Queue::fake();
-        checkSchedule()->update(['status' => $status, 'started_at' => $status === AuditStatus::Waiting ? null : now()]);
+        $this->world->check()->update(['status' => $status, 'started_at' => $status === AuditStatus::Waiting ? null : now()]);
 
         $this->travel(29)->seconds();
         expect(onSchedulePage('audit.late'))->toBeFalse();
@@ -323,10 +311,10 @@ describe('the page of a schedule', function () {
 
     it('keeps the last result in sight during another check, and after one that failed', function () {
         $this->world->class(['size' => 41]);
-        checkSchedule();
+        $this->world->check();
         Queue::fake();
 
-        $again = checkSchedule();
+        $again = $this->world->check();
         expect(onSchedulePage('audit.status'))->toBe('waiting')
             ->and(onSchedulePage('result.problems'))->toBe(1)
             ->and(onSchedulePage('problems.total'))->toBe(1);
@@ -338,7 +326,7 @@ describe('the page of a schedule', function () {
 
     it('says when something changed after the check, except while another one is on its way', function () {
         $this->world->class();
-        checkSchedule();
+        $this->world->check();
         expect(onSchedulePage('result.outdated'))->toBeFalse()
             ->and(onSchedulePage('result.problems'))->toBe(0);
 
@@ -346,7 +334,7 @@ describe('the page of a schedule', function () {
         expect(onSchedulePage('result.outdated'))->toBeTrue();
 
         Queue::fake();
-        checkSchedule();
+        $this->world->check();
         expect(onSchedulePage('result.outdated'))->toBeFalse();
     });
 });
@@ -363,7 +351,7 @@ it('checks a schedule again when someone asks for it, but not twice at once', fu
 
 it('deletes a schedule with its classes and results, and writes that down', function () {
     $this->world->example($this->world->group());
-    checkSchedule();
+    $this->world->check();
 
     $this->actingAs($this->scheduler)->delete($this->address)->assertRedirect('/schedules')
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Jadwal Contoh dihapus']);

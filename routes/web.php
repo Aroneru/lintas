@@ -13,6 +13,7 @@ use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
 use App\Http\Controllers\Rooms\RoomImportController;
 use App\Http\Controllers\Schedules\AuditController;
+use App\Http\Controllers\Schedules\MoveController;
 use App\Http\Controllers\Schedules\ScheduleController;
 use App\Http\Controllers\Schedules\ScheduleImportController;
 use App\Http\Controllers\Travel\TravelController;
@@ -90,6 +91,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [ScheduleController::class, 'index'])->name('index');
         Route::get('{schedule}', [ScheduleController::class, 'show'])->name('show')->missing($gone);
         Route::delete('{schedule}', [ScheduleController::class, 'destroy'])->name('destroy')->missing($gone);
+        Route::get('{schedule}/moves', MoveController::class)->name('moves')->missing($gone);
         Route::post('{schedule}/audits', [AuditController::class, 'store'])->name('audits.store')->missing($gone);
     });
 

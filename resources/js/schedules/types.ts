@@ -110,6 +110,30 @@ export type Problem = {
     longest_walk?: number;
 };
 
+/** A campus or a zone. */
+export type MovePlace = {
+    /** Such as "Dramaga FEM". */
+    name: string;
+    /** For the map, where the name of the campus is close by. */
+    short: string;
+    at: [latitude: number, longitude: number];
+};
+
+/**
+ * Moves between two places that don't work, both ways together. For two rooms
+ * in one zone, both places are the same. See App\Scheduling\MoveData.
+ */
+export type MoveLine = {
+    /** Such as "c1-c4". */
+    key: string;
+    between: [MovePlace, MovePlace];
+    levels: Record<Problem['level'], number>;
+    /** The most minutes that someone misses. Null where no gap is enough. */
+    shortfall: number | null;
+    /** Whether the places are too far apart for one day. */
+    far: boolean;
+};
+
 /** How far the latest check is. Null if there was none yet. */
 export type AuditState = {
     status: 'waiting' | 'running' | 'done' | 'failed';

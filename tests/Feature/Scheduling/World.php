@@ -9,6 +9,8 @@ use App\Academic\Models\StudentGroup;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
+use App\Scheduling\Actions\StartAudit;
+use App\Scheduling\Models\Audit;
 use App\Scheduling\Models\ClassSession;
 use App\Scheduling\Models\Schedule;
 use App\Support\Clock;
@@ -122,6 +124,24 @@ final class World
                 'weeks' => Weeks::ALL,
             ], [$group]),
         ];
+    }
+
+    /**
+     * Two classes of a new group: until 9:40 in one zone, and then from this
+     * time in another one.
+     */
+    public function move(string $group, Zone $from, Zone $to, string $start): void
+    {
+        $groups = [$this->group($group)];
+        $course = Course::factory()->create(['code' => $group]);
+        $this->class(['course_id' => $course->id, 'room_id' => $this->room($from, "A {$group}")->id], $groups);
+        $this->class(['room_id' => $this->room($to, "B {$group}")->id, 'start' => $start], $groups);
+    }
+
+    /** Without a fake queue, the result is there at once. */
+    public function check(): Audit
+    {
+        return app(StartAudit::class)->handle($this->schedule);
     }
 
     public function group(string $name = 'TPL A', ?StudentGroup $within = null, int $semester = 3): StudentGroup

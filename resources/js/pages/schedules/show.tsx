@@ -1,27 +1,14 @@
-import { Form, Head, Link } from '@inertiajs/react';
-import { CircleCheck, Search, Trash2 } from 'lucide-react';
-import ScheduleController from '@/actions/App/Http/Controllers/Schedules/ScheduleController';
+import { Link } from '@inertiajs/react';
+import { CircleCheck, Search } from 'lucide-react';
 import { Field } from '@/components/field';
-import { Notice } from '@/components/notice';
-import { PageHeader } from '@/components/page-header';
 import { Pagination } from '@/components/pagination';
-import { AuditBar } from '@/components/schedules/audit-bar';
 import { KindFilter } from '@/components/schedules/kind-filter';
 import { ProblemList } from '@/components/schedules/problem-list';
-import { UncheckedList } from '@/components/schedules/unchecked-list';
+import { ResultLimits } from '@/components/schedules/result-limits';
+import { SchedulePage } from '@/components/schedules/schedule-page';
 import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { moment, number } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
 import { index, show } from '@/routes/schedules';
 import { levelsInWords, resultInWords } from '@/schedules/audits';
@@ -46,8 +33,8 @@ type Props = {
     filters: { search: string; kind: Rule | '' };
 };
 
-/** How many problems of one kind are kept, see App\Scheduling\RunAudit. */
-const MOST_OF_A_KIND = 1000;
+/** What is new here when a check is done. */
+const CHANGES = ['kinds', 'problems'];
 
 export default function ShowSchedule({
     schedule,
@@ -58,18 +45,13 @@ export default function ShowSchedule({
     filters,
 }: Props) {
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-            <Head title={schedule.name} />
-            <PageHeader title={schedule.name} description={about(schedule)}>
-                <DeleteSchedule schedule={schedule} />
-            </PageHeader>
-
-            {schedule.synthetic && (
-                <Notice>{t('schedules.synthetic_note')}</Notice>
-            )}
-
-            <AuditBar schedule={schedule.id} audit={audit} result={result} />
-
+        <SchedulePage
+            schedule={schedule}
+            audit={audit}
+            result={result}
+            title={t('problems.title')}
+            refresh={CHANGES}
+        >
             {result && (
                 <section aria-labelledby="result" className="space-y-5">
                     <div className="space-y-3">
@@ -90,14 +72,7 @@ export default function ShowSchedule({
                                 {levelsInWords(result)}
                             </p>
                         </div>
-                        <UncheckedList unchecked={result.unchecked} />
-                        {result.capped && (
-                            <Notice>
-                                {t('problems.capped', {
-                                    most: number(MOST_OF_A_KIND),
-                                })}
-                            </Notice>
-                        )}
+                        <ResultLimits result={result} />
                     </div>
                     {result.problems > 0 && problems && (
                         <Problems
@@ -109,7 +84,7 @@ export default function ShowSchedule({
                     )}
                 </section>
             )}
-        </div>
+        </SchedulePage>
     );
 }
 
@@ -190,55 +165,6 @@ function Problems({
                 <Pagination page={problems} />
             </div>
         </div>
-    );
-}
-
-/** Such as "Semester Gasal 2026/2027, 306 kelas, ditambahkan 29 Des 2026". */
-function about({ term, classes, added_at, added_by }: Schedule): string {
-    return t(added_by === null ? 'schedules.about' : 'schedules.about_by', {
-        term,
-        classes: tn('schedules.count_classes', classes),
-        date: moment(added_at),
-        name: added_by ?? '',
-    });
-}
-
-function DeleteSchedule({ schedule }: { schedule: Schedule }) {
-    return (
-        <Dialog>
-            <DialogTrigger>
-                <Button variant="ghost">
-                    <Trash2 aria-hidden />
-                    {t('common.delete')}
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>
-                    {t('schedules.delete_title', { name: schedule.name })}
-                </DialogTitle>
-                <DialogDescription>
-                    {t('schedules.delete_note')}
-                </DialogDescription>
-                <Form {...ScheduleController.destroy.form(schedule.id)}>
-                    {({ processing }) => (
-                        <DialogFooter>
-                            <DialogClose>
-                                <Button type="button" variant="secondary">
-                                    {t('common.cancel')}
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                type="submit"
-                                variant="destructive"
-                                disabled={processing}
-                            >
-                                {t('schedules.delete')}
-                            </Button>
-                        </DialogFooter>
-                    )}
-                </Form>
-            </DialogContent>
-        </Dialog>
     );
 }
 

@@ -16,18 +16,21 @@ export function AuditBar({
     schedule,
     audit,
     result,
+    refresh,
 }: {
     /** Its id. */
     schedule: number;
     audit: AuditState;
     result: AuditResult | null;
+    /** What else on the page changes when a check is done. */
+    refresh: string[];
 }) {
     const isBusy = audit?.status === 'waiting' || audit?.status === 'running';
     const hasFailed = audit?.status === 'failed';
 
     return (
         <div className="space-y-3">
-            <div className="relative flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y py-3 text-sm">
+            <div className="relative flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b py-3 text-sm">
                 <p role="status">
                     {result && (
                         <>
@@ -69,7 +72,7 @@ export function AuditBar({
                         </Button>
                     )}
                 </Form>
-                {isBusy && <Progress audit={audit} />}
+                {isBusy && <Progress audit={audit} refresh={refresh} />}
             </div>
             {audit?.late && (
                 <Notice>
@@ -88,8 +91,14 @@ export function AuditBar({
 }
 
 /** Asks the server every two seconds, for as long as this is on the page. */
-function Progress({ audit }: { audit: NonNullable<AuditState> }) {
-    usePoll(2000, { only: ['audit', 'result', 'kinds', 'problems'] });
+function Progress({
+    audit,
+    refresh,
+}: {
+    audit: NonNullable<AuditState>;
+    refresh: string[];
+}) {
+    usePoll(2000, { only: ['audit', 'result', ...refresh] });
 
     return (
         <progress

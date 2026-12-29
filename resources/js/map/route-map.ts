@@ -1,35 +1,23 @@
 import L from 'leaflet';
 import { t } from '@/lib/i18n';
-import { BaseMap, label } from '@/map/base-map';
+import { label } from '@/map/base-map';
 import type { MapOptions } from '@/map/base-map';
+import { PageMap } from '@/map/page-map';
 import { decode } from '@/map/polyline';
 import type { RouteStep } from '@/travel/types';
 
 /** Further away than this zoom, names of pick-up points would cover the rest. */
 const NEAR = 17;
 
-/**
- * The way from one class to the next. Its lines are SVG, so their looks, also
- * in the dark, are in resources/css/map.css.
- */
-export class RouteMap extends BaseMap {
+/** The way from one class to the next. */
+export class RouteMap extends PageMap {
     private route = L.layerGroup();
     /** The part of the map that each step needs. */
     private steps: L.LatLngBounds[] = [];
 
     constructor(element: HTMLElement, options: MapOptions) {
-        super(element, options, t('travel.route_by'), {
-            // The map is one part of a long page. On a touch screen one finger
-            // moves the page and two move the map, and the wheel only zooms
-            // after someone chose the map.
-            dragging: !matchMedia('(pointer: coarse)').matches,
-            scrollWheelZoom: false,
-            renderer: new L.SVG({ padding: 0.5 }),
-        });
+        super(element, options, t('travel.route_by'));
         this.route.addTo(this.map);
-
-        this.map.on('focus', () => this.map.scrollWheelZoom.enable());
-        this.map.on('blur', () => this.map.scrollWheelZoom.disable());
         this.map.on('zoomend', () =>
             element.classList.toggle('map-far', this.map.getZoom() < NEAR),
         );
@@ -60,13 +48,9 @@ export class RouteMap extends BaseMap {
         this.showAll(false);
     }
 
-    /** Moves to one step. On a phone the map is below the list of steps. */
     showStep(step: number): void {
         this.moveTo(this.steps[step], !this.still);
-        this.element.scrollIntoView({
-            block: 'nearest',
-            behavior: this.still ? 'auto' : 'smooth',
-        });
+        this.scrollIntoView();
     }
 
     showAll(animate = !this.still): void {
@@ -77,16 +61,6 @@ export class RouteMap extends BaseMap {
             ),
             animate,
         );
-    }
-
-    private moveTo(bounds: L.LatLngBounds, animate: boolean): void {
-        // More room above, where the names of start and end are.
-        this.map.fitBounds(bounds, {
-            paddingTopLeft: [40, 48],
-            paddingBottomRight: [40, 32],
-            maxZoom: 18,
-            animate,
-        });
     }
 
     private draw(line: L.LatLngExpression[], className: string): void {
