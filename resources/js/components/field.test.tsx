@@ -1,7 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import messages from '@lang/id.json';
-import { CheckboxGroup, Field, FocusFirstError } from '@/components/field';
+import {
+    CheckboxGroup,
+    Field,
+    FocusFirstError,
+    RadioGroup,
+} from '@/components/field';
 import { Input } from '@/components/ui/input';
 import { setMessages } from '@/lib/i18n';
 
@@ -79,5 +85,35 @@ describe('CheckboxGroup', () => {
         expect(lecturer).toHaveAccessibleDescription(
             'Pilih paling sedikit satu.',
         );
+    });
+});
+
+describe('RadioGroup', () => {
+    it('is one question with one answer', async () => {
+        const answers: string[] = [];
+        const user = userEvent.setup();
+        render(
+            <RadioGroup
+                label="Tempat"
+                name="delivery"
+                options={[
+                    { value: 'on_site', label: 'Di ruang' },
+                    { value: 'online', label: 'Daring' },
+                ]}
+                selected="on_site"
+                onChoose={(answer) => answers.push(answer)}
+            />,
+        );
+
+        const group = screen.getByRole('radiogroup', { name: 'Tempat' });
+        const online = within(group).getByRole('radio', { name: 'Daring' });
+        expect(within(group).getByLabelText('Di ruang')).toBeChecked();
+
+        // From one answer to the next with the arrow keys.
+        await user.tab();
+        await user.keyboard('{ArrowDown}');
+        expect(online).toBeChecked();
+        expect(online).toHaveAttribute('name', 'delivery');
+        expect(answers).toEqual(['online']);
     });
 });

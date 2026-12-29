@@ -23,9 +23,9 @@ enum Role: string
     {
         return match ($this) {
             self::Student, self::Lecturer, self::DepartmentAdmin => [],
-            self::Scheduler => [Permission::EditShapes, Permission::ManageTravel],
+            self::Scheduler => [Permission::EditShapes, Permission::ManageRules, Permission::ManageSchedules, Permission::ManageTravel],
             self::RoomManager => [Permission::EditShapes, Permission::ManageRooms],
-            self::SuperAdmin => [Permission::EditShapes, Permission::ManageTravel, Permission::ManageUsers, Permission::ViewChangeLog],
+            self::SuperAdmin => [Permission::EditShapes, Permission::ManageRules, Permission::ManageTravel, Permission::ManageUsers, Permission::ViewChangeLog],
         };
     }
 

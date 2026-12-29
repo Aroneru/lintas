@@ -2,6 +2,7 @@
 
 namespace App\Travel\Actions;
 
+use App\Support\Bulk;
 use App\Travel\Models\TravelPoint;
 use App\Travel\Models\TravelRoute;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +22,10 @@ class StoreRoutes
             TravelRoute::query()->delete();
             TravelPoint::query()->delete();
 
-            foreach ([...$points, ...$routes] as $row) {
-                $row->save();
+            foreach ($points as $point) {
+                $point->save();
             }
+            Bulk::save(iterator_to_array($routes, preserve_keys: false));
         });
     }
 }

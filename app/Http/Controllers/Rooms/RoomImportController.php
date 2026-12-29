@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Rooms;
 
 use App\Academic\Import\ImportRooms;
-use App\Academic\Import\PendingRoomFile;
 use App\Academic\Import\RoomFile;
 use App\Academic\Import\RoomFileAction;
 use App\Academic\Import\RoomFileCheck;
-use App\Academic\Import\RoomFileReader;
 use App\Academic\Import\RoomFileReport;
 use App\Academic\Import\RoomFileRow;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\ReadsUploads;
+use App\Support\Table\PendingFile;
+use App\Support\Table\Table;
 use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,39 +24,30 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class RoomImportController extends Controller
 {
+    use ReadsUploads;
+
     /** Nobody reads more rows than this, and the page stays quick. */
     private const SHOWN = 200;
 
     public function show(Request $request, RoomFileCheck $check): Response
     {
-        $file = PendingRoomFile::get($request->user());
+        $file = PendingFile::Rooms->get($request->user());
 
         return Inertia::render('rooms/import', [
             'file' => $file === null ? null : $this->result($file, $check->handle($file)),
         ]);
     }
 
-    public function store(Request $request, RoomFileReader $reader): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate(
-            ['file' => ['bail', 'required', 'file', 'extensions:xlsx,csv', 'max:5120']],
-            [
-                'file.extensions' => __('import.wrong_type'),
-                'file.max' => __('import.too_big'),
-                // PHP has its own limit, which can be lower on some servers.
-                'file.uploaded' => __('import.not_uploaded'),
-            ],
-        );
-
-        $upload = $request->file('file');
-        PendingRoomFile::put($request->user(), $reader->read($upload->getPathname(), $upload->getClientOriginalName()));
+        PendingFile::Rooms->put($request->user(), $this->uploaded($request, RoomFile::template()));
 
         return to_route('rooms.import.show');
     }
 
     public function update(Request $request, ImportRooms $importRooms): RedirectResponse
     {
-        $file = PendingRoomFile::get($request->user());
+        $file = PendingFile::Rooms->get($request->user());
 
         if ($file === null) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('import.gone')]);
@@ -64,7 +56,7 @@ class RoomImportController extends Controller
         }
 
         $report = $importRooms->handle($file, Text::clean($request->input('fingerprint')));
-        PendingRoomFile::forget($request->user());
+        PendingFile::Rooms->forget($request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('import.saved', [
             'created' => count($report->rows(RoomFileAction::Create)),
@@ -76,7 +68,7 @@ class RoomImportController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        PendingRoomFile::forget($request->user());
+        PendingFile::Rooms->forget($request->user());
 
         return to_route('rooms.import.show');
     }
@@ -89,7 +81,7 @@ class RoomImportController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function result(RoomFile $file, RoomFileReport $report): array
+    private function result(Table $file, RoomFileReport $report): array
     {
         $refused = $report->rows(RoomFileAction::Refuse);
         $created = $report->rows(RoomFileAction::Create);

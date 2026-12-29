@@ -7,6 +7,7 @@ use App\Academic\Models\Room;
 use App\Academic\RoomCodes;
 use App\Academic\RoomData;
 use App\ChangeLog\ChangeLog;
+use App\Support\Bulk;
 use App\Support\Version;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -130,46 +131,13 @@ class SaveRoom
      */
     private function saveRooms(array $changes): void
     {
-        $this->giveNumbers(array_values(array_filter(
-            array_column($changes, 1),
-            fn (Room $room): bool => ! $room->exists,
-        )));
-
         foreach ($changes as [$data, $room]) {
             $room->fill(Arr::except($data->values(), ['facilities', 'aliases']));
-            // The form compares this as the version, also when only the
-            // facilities or other codes change.
-            $room->setUpdatedAt($room->freshTimestamp());
-            if (! $room->exists) {
-                $room->setCreatedAt($room->updated_at);
-            }
         }
 
-        foreach (array_chunk(array_column($changes, 1), 1000) as $rooms) {
-            DB::table('rooms')->upsert(array_map(fn (Room $room): array => $room->getAttributes(), $rooms), 'id');
-        }
-
-        foreach ($changes as [, $room]) {
-            $room->exists = true;
-            $room->syncOriginal();
-        }
-    }
-
-    /**
-     * With its number, a new room can be saved in one query with all others.
-     *
-     * @param  list<Room>  $rooms
-     */
-    private function giveNumbers(array $rooms): void
-    {
-        $numbers = DB::select(
-            "select nextval(pg_get_serial_sequence('rooms', 'id')) as id from generate_series(1, ?)",
-            [count($rooms)],
-        );
-
-        foreach ($rooms as $index => $room) {
-            $room->id = $numbers[$index]->id;
-        }
+        // This also gives a room a new version when only its facilities or
+        // other codes change.
+        Bulk::save(array_column($changes, 1));
     }
 
     /**
@@ -177,19 +145,16 @@ class SaveRoom
      */
     private function saveFacilities(array $changes): void
     {
-        $ids = Facility::all()
-            ->mapWithKeys(fn (Facility $facility): array => [Str::lower($facility->name) => $facility->id])
-            ->all();
+        $ids = Facility::numbers(array_merge(...array_map(fn (array $change): array => $change[0]->facilities, $changes)));
         $rows = [];
 
         foreach ($changes as [$data, $room]) {
             foreach ($data->facilities as $name) {
-                $ids[Str::lower($name)] ??= Facility::create(['name' => $name])->id;
                 $rows[] = ['room_id' => $room->id, 'facility_id' => $ids[Str::lower($name)]];
             }
         }
 
-        $this->replace('facility_room', $changes, $rows);
+        Bulk::replace('facility_room', 'room_id', array_column($changes, 1), $rows);
     }
 
     /**
@@ -205,23 +170,6 @@ class SaveRoom
             }
         }
 
-        $this->replace('room_aliases', $changes, $rows);
-    }
-
-    /**
-     * Puts these rows in the place of everything the rooms have in a table.
-     *
-     * @param  list<Change>  $changes
-     * @param  list<array<string, int|string>>  $rows
-     */
-    private function replace(string $table, array $changes, array $rows): void
-    {
-        DB::table($table)
-            ->whereIn('room_id', array_map(fn (Room $room): int => $room->id, array_column($changes, 1)))
-            ->delete();
-
-        foreach (array_chunk($rows, 5000) as $chunk) {
-            DB::table($table)->insert($chunk);
-        }
+        Bulk::replace('room_aliases', 'room_id', array_column($changes, 1), $rows);
     }
 }

@@ -166,6 +166,33 @@ path.route-end {
     color: var(--popover-foreground);
 }
 
+/*
+ * Moves that don't work. The lines themselves are in moves.css. While one is
+ * chosen, the others step back.
+ */
+.move-casing {
+    stroke: var(--map-gate-fill);
+}
+
+.move-casing.move-chosen {
+    stroke: var(--map-selected-fill);
+}
+
+.moves-chosen :is(.move-casing, .move-line):not(.move-chosen) {
+    opacity: 0.35;
+}
+
+.move-hit {
+    stroke: transparent;
+}
+
+path.move-place {
+    fill: var(--map-gate-fill);
+    fill-opacity: 1;
+    stroke: var(--map-campus);
+    stroke-width: 3px;
+}
+
 /* Points of an outline that someone is changing. */
 .marker-icon {
     width: 14px !important;

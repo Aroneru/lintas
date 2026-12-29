@@ -47,6 +47,22 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const longitude = (text: string): number =>
     Number(/"coordinates":\[+(-?[\d.]+)/.exec(text)?.[1] ?? 0);
 
+/** The parts of Leaflet's canvas that aren't meant for others. */
+type Inside = { _ctx?: CanvasRenderingContext2D; _redraw: () => void };
+
+/**
+ * Leaflet's canvas draws at the end of a zoom, and a moment later once more if
+ * something had asked for that before. When the page closes in between, there
+ * is nothing left to draw on.
+ */
+class Canvas extends L.Canvas {
+    _redraw(): void {
+        if ((this as unknown as Inside)._ctx) {
+            (L.Canvas.prototype as unknown as Inside)._redraw.call(this);
+        }
+    }
+}
+
 /** A campus with its zones, buildings and gates. */
 export class CampusMap extends BaseMap {
     private styles: Styles;
@@ -75,7 +91,7 @@ export class CampusMap extends BaseMap {
         super(element, options, t('map.shapes_by'), {
             // Hundreds of buildings are much faster on one canvas than as
             // separate elements. A finger is less precise than a mouse.
-            renderer: L.canvas({
+            renderer: new Canvas({
                 padding: 0.3,
                 tolerance: matchMedia('(pointer: coarse)').matches ? 8 : 2,
             }),

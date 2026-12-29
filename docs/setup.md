@@ -24,16 +24,16 @@ You don't need PostgreSQL, PostGIS or Redis. The database runs in Docker on port
 | Copy `.env.example` to `.env` | Your own settings. This file is never committed |
 | `php artisan key:generate` | Writes a new secret key to `.env`. Do this only once: whatever was encrypted with the old key can't be read any more, such as two-factor logins |
 | `docker compose up -d --wait` | Starts PostgreSQL with PostGIS, with the databases `lintas` for you and `lintas_test` for the tests |
-| `php artisan migrate --seed` | Creates the tables and loads campuses, zones, buildings, gates, invented rooms and the demo accounts |
+| `php artisan migrate --seed` | Creates the tables and loads campuses, zones, buildings, gates, invented rooms, an invented schedule and the demo accounts |
 | `npm install` and `npm run build` | Installs the JavaScript packages and builds the pages |
 
 ## Every day
 
-Start Docker, then run `composer dev`. It starts the database, the app at <http://localhost:8000>, and Vite, which shows changes in the browser right away. Ctrl+C stops everything except the database.
+Start Docker, then run `composer dev`. It starts the database, the app at <http://localhost:8000>, a queue worker, which checks schedules, and Vite, which shows changes in the browser right away. Ctrl+C stops everything except the database.
 
 | Command | What it does |
 |---|---|
-| `php artisan lintas:seed` | Loads the files in `data/seed` again. Outlines and names that people changed in the app stay as they are. `--reset-shapes` brings back the original outlines and deleted places, `--no-rooms` leaves out the invented rooms |
+| `php artisan lintas:seed` | Loads the files in `data/seed` again. Outlines and names that people changed in the app stay as they are. `--reset-shapes` brings back the original outlines and deleted places. `--no-invented` leaves out the invented rooms and schedule, and removes them if they are there |
 | `php artisan migrate`, then `php artisan lintas:seed` | After you get a newer version of Lintas: adds new tables and loads new files. Your own changes stay |
 | `php artisan lintas:travel-times` | Calculates the routes between all zones again. The page with travel times says when that is needed, for example after someone moved a zone. It takes about half a minute and needs Docker, which downloads about 250 MB the first time. `--export` also writes the routes to `data/seed/osm` |
 | `php artisan migrate:fresh --seed` | **Deletes everything** in your database and starts again |
@@ -50,6 +50,7 @@ Start Docker, then run `composer dev`. It starts the database, the app at <http:
 | `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env`. While routes are calculated, it can also be `OSRM_WALK_PORT` or `OSRM_RIDE_PORT` |
 | `OSRM didn't start. Is Docker running?` | Start Docker, wait until it's ready, then run the command again. If Docker was running, the lines below the message say what went wrong. The routes you already had stay as they are |
 | `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
+| The check of a schedule keeps waiting | Nothing works through the queue. `composer dev` and the app in Docker bring a worker, and `php artisan queue:work` starts one by hand |
 | Pages stay empty, and the browser can't reach port 5173 | Vite stopped but left the file `public/hot` behind. Run `composer dev` again, or delete that file |
 | The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |
 | An email doesn't arrive | `MAIL_MAILER=log` only writes emails to `storage/logs/laravel.log` |
@@ -71,10 +72,11 @@ This builds an image with the code and starts it at <http://localhost:8080>. The
 - Laravel Octane with FrankenPHP keeps the app in memory between requests, which makes it much faster ([why only in Docker](decisions/0009-queue-and-octane.md)).
 - It runs as in production, so errors show a friendly page without details. Read the details with `docker compose --profile app logs app`. Emails appear there too.
 - A second container draws the first view of every page, so people see it before the scripts have arrived ([why](decisions/0011-server-draws-first-view.md)).
-- A third container deletes old change log entries every day, and room files that nobody saved every hour.
+- A third container deletes old change log entries every day, and uploaded files that nobody saved every hour.
+- A fourth container works through waiting jobs, such as the check of a schedule.
 - Changed code only counts after you run the command again.
 
-It uses the settings in your `.env` and the same database as `composer dev`. Stop it with `docker compose --profile app stop app ssr scheduler`.
+It uses the settings in your `.env` and the same database as `composer dev`. Stop it with `docker compose --profile app stop app ssr scheduler worker`.
 
 This isn't ready for the internet yet. HTTPS, backups, email and a server near Indonesia belong to Milestone 7.
 

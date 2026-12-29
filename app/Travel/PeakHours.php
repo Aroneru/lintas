@@ -2,6 +2,7 @@
 
 namespace App\Travel;
 
+use App\Support\Clock;
 use App\Travel\Enums\Mode;
 use Carbon\CarbonInterface;
 
@@ -24,7 +25,7 @@ final readonly class PeakHours
     {
         return in_array($weekday, $this->days, true) && array_any(
             $this->periods,
-            fn (array $period): bool => $minute >= $this->minute($period['from']) && $minute < $this->minute($period['until']),
+            fn (array $period): bool => $minute >= Clock::minutes($period['from']) && $minute < Clock::minutes($period['until']),
         );
     }
 
@@ -35,12 +36,5 @@ final readonly class PeakHours
     public function slow(Mode $mode, CarbonInterface $start): bool
     {
         return $mode !== Mode::Walk && $this->includes($start->dayOfWeekIso, $start->hour * 60 + $start->minute);
-    }
-
-    private function minute(string $time): int
-    {
-        [$hours, $minutes] = explode(':', $time);
-
-        return (int) $hours * 60 + (int) $minutes;
     }
 }

@@ -1,0 +1,236 @@
+[
+    {
+        "name": "a group with two classes at the same time",
+        "classes": [
+            { "id": 1, "groups": [6] },
+            { "id": 2, "room": 102, "start": "10:00", "groups": [6] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [6],
+                "period": ["10:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a class of students with two lectures at the same time",
+        "classes": [
+            { "id": 1, "groups": [1] },
+            { "id": 2, "room": 102, "groups": [1] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [1],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a lecture for the class while one of its practical groups has a practical",
+        "classes": [
+            { "id": 1, "groups": [1] },
+            { "id": 2, "room": 102, "groups": [3] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [3],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "both practical groups of a class are affected, so it is the whole class",
+        "classes": [
+            { "id": 1, "groups": [1] },
+            { "id": 2, "room": 102, "groups": [3, 2] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [1],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a practical group stays a practical group if its class has no other one",
+        "classes": [
+            { "id": 1, "groups": [5] },
+            { "id": 2, "room": 102, "groups": [4] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [5],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a class of which only one practical group is known has more students than that group",
+        "classes": [
+            { "id": 1, "groups": [4] },
+            { "id": 2, "room": 102, "groups": [4] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [4],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "two practical groups at the same time",
+        "classes": [
+            { "id": 1, "groups": [2] },
+            { "id": 2, "room": 102, "groups": [3] }
+        ],
+        "violations": []
+    },
+    {
+        "name": "a joint class affects only those who are also in the other one",
+        "classes": [
+            { "id": 1, "groups": [1, 4, 6] },
+            { "id": 2, "room": 102, "groups": [6] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [6],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "nobody can follow two online classes at once either",
+        "classes": [
+            { "id": 1, "room": null, "online": true, "groups": [6] },
+            { "id": 2, "room": null, "online": true, "groups": [6] }
+        ],
+        "violations": [
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [6],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a lecturer with two classes at the same time",
+        "classes": [
+            { "id": 1, "groups": [1], "lecturers": { "1": null } },
+            {
+                "id": 2,
+                "room": 102,
+                "groups": [4],
+                "lecturers": { "1": null, "3": null }
+            }
+        ],
+        "violations": [
+            {
+                "rule": "LECTURER_OVERLAP",
+                "classes": [1, 2],
+                "lecturers": [1],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a lecturer who divides the weeks with someone else is only there in their own weeks",
+        "classes": [
+            {
+                "id": 1,
+                "lecturers": {
+                    "1": [1, 2, 3, 4, 5, 6, 7],
+                    "3": [9, 10, 11, 12, 13, 14, 15]
+                }
+            },
+            {
+                "id": 2,
+                "room": 102,
+                "lecturers": { "1": [7, 9, 10, 11, 12, 13, 14, 15] }
+            }
+        ],
+        "violations": [
+            {
+                "rule": "LECTURER_OVERLAP",
+                "classes": [1, 2],
+                "lecturers": [1],
+                "weeks": [7],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a room, a lecturer and a group at once",
+        "classes": [
+            { "id": 1, "groups": [6], "lecturers": { "1": null } },
+            { "id": 2, "groups": [6], "lecturers": { "1": null } }
+        ],
+        "violations": [
+            {
+                "rule": "ROOM_OVERLAP",
+                "classes": [1, 2],
+                "period": ["09:00", "10:40"]
+            },
+            {
+                "rule": "LECTURER_OVERLAP",
+                "classes": [1, 2],
+                "lecturers": [1],
+                "period": ["09:00", "10:40"]
+            },
+            {
+                "rule": "GROUP_OVERLAP",
+                "classes": [1, 2],
+                "groups": [6],
+                "period": ["09:00", "10:40"]
+            }
+        ]
+    },
+    {
+        "name": "a lecturer who can't teach at that time",
+        "classes": [
+            {
+                "id": 1,
+                "start": "09:00",
+                "lecturers": { "1": null, "2": [1, 2] }
+            }
+        ],
+        "violations": [
+            {
+                "rule": "LECTURER_UNAVAILABLE",
+                "classes": [1],
+                "lecturers": [2],
+                "weeks": [1, 2],
+                "period": ["08:00", "10:00"]
+            }
+        ]
+    },
+    {
+        "name": "a lecturer whose class starts when they can teach again, or who isn't there in those weeks",
+        "classes": [
+            { "id": 1, "start": "10:00", "lecturers": { "2": null } },
+            { "id": 2, "day": 2, "start": "09:00", "lecturers": { "2": null } },
+            {
+                "id": 3,
+                "room": 102,
+                "start": "09:00",
+                "weeks": [1, 2],
+                "lecturers": { "1": null, "2": [3] }
+            }
+        ],
+        "violations": []
+    }
+]

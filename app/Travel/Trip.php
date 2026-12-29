@@ -28,4 +28,20 @@ final readonly class Trip
     {
         return array_sum(array_column($this->parts, 'minutes'));
     }
+
+    /**
+     * In the form that pages need.
+     *
+     * @return array{mode: Mode, origin: Origin, minutes: int, other_way: bool, parts: non-empty-list<Part>}
+     */
+    public function describe(): array
+    {
+        return [
+            'mode' => $this->mode,
+            'origin' => $this->origin,
+            'minutes' => $this->minutes(),
+            'other_way' => $this->otherWay,
+            'parts' => $this->parts,
+        ];
+    }
 }

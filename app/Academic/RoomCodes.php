@@ -3,6 +3,7 @@
 namespace App\Academic;
 
 use App\Academic\Models\Room;
+use App\Support\SimilarNames;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -44,6 +45,18 @@ final class RoomCodes
         }
 
         return new self($owners);
+    }
+
+    /** The number of the room that has this code, also as another code. */
+    public function find(string $code): ?int
+    {
+        return $this->owners[Str::upper($code)]['id'] ?? null;
+    }
+
+    /** The code that people probably mean with one that no room has. */
+    public function similar(string $code): ?string
+    {
+        return new SimilarNames(array_column($this->owners, 'code'))->find($code);
     }
 
     /** Why a room can't have this code, or null if it can. */

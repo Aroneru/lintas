@@ -63,15 +63,15 @@ async function slowest(page: Page): Promise<Interaction[]> {
 }
 
 /**
- * A student with a slow phone who just logged in. Gives a function that opens
+ * Someone with a slow phone who just logged in. Gives a function that opens
  * another page from the menu.
  */
-async function start(page: Page) {
+async function start(page: Page, person: 'mahasiswa' | 'penjadwal') {
     await collect(page);
     await page.route('**/tile.openstreetmap.org/**', (route) => route.abort());
 
     await page.goto('/login');
-    await page.getByLabel('Email').fill('mahasiswa@example.test');
+    await page.getByLabel('Email').fill(`${person}@example.test`);
     await page.getByLabel('Kata sandi', { exact: true }).fill('password');
     await page.getByRole('button', { name: 'Masuk', exact: true }).tap();
     await page.waitForURL('/dashboard');
@@ -103,7 +103,7 @@ async function expectQuick(page: Page, atLeast: number) {
 test('the screen reacts in time while someone looks for rooms and buildings', async ({
     page,
 }) => {
-    const open = await start(page);
+    const open = await start(page, 'mahasiswa');
 
     await open('Ruang');
     await page.getByLabel('Cari kode ruang atau gedung').tap();
@@ -136,7 +136,7 @@ test('the screen reacts in time while someone looks for rooms and buildings', as
 test('the screen reacts in time while someone looks up travel times', async ({
     page,
 }) => {
-    const open = await start(page);
+    const open = await start(page, 'mahasiswa');
 
     // A table with 400 numbers, and another one for peak hours.
     await open('Waktu tempuh');
@@ -161,4 +161,48 @@ test('the screen reacts in time while someone looks up travel times', async ({
     await page.getByRole('button', { name: 'Seluruh rute' }).tap();
 
     await expectQuick(page, 7);
+});
+
+test('the screen reacts in time while someone corrects a schedule', async ({
+    page,
+}) => {
+    const open = await start(page, 'penjadwal');
+
+    // All problems of 306 classes, each with its two places and times.
+    await open('Jadwal');
+    await page
+        .getByRole('link', { name: 'Jadwal contoh (data sintetis)' })
+        .tap();
+    await expect(
+        page.getByRole('heading', { name: /^\d+ masalah di 306 kelas$/ }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Ganti ke mode gelap' }).tap();
+    await page
+        .getByText(/^Mengapa \d+ menit\?$/)
+        .first()
+        .tap();
+    const kind = page.getByRole('link', { name: /^Waktu pindah kurang/ });
+    await kind.tap();
+    await expect(kind).toHaveAttribute('aria-current', 'true');
+
+    await page.getByRole('link', { name: 'Peta', exact: true }).tap();
+    const map = page.getByRole('application');
+    await expect(map.getByRole('button').first()).toBeVisible();
+    await page.getByRole('main').locator('summary').last().tap();
+
+    await page.getByRole('link', { name: 'Kelas', exact: true }).tap();
+    await page.getByLabel('Cari mata kuliah').tap();
+    await page.keyboard.type('apk', { delay: 60 });
+    await page.getByRole('button', { name: 'Cari' }).tap();
+    await page.waitForURL(/search=apk/);
+    await page.getByRole('rowheader').first().getByRole('link').tap();
+
+    // Every letter searches 300 suggestions.
+    await page.getByLabel('Kode mata kuliah').tap();
+    await page.keyboard.type('1', { delay: 60 });
+    await page.getByRole('button', { name: 'Tambah dosen' }).tap();
+    await page.keyboard.type('dosen', { delay: 60 });
+    await page.getByRole('radio', { name: 'Daring' }).tap();
+
+    await expectQuick(page, 15);
 });

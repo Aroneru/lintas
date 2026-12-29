@@ -21,5 +21,5 @@ Write a small React wrapper around Leaflet, and use Leaflet-Geoman (free version
 
 ## Consequences
 
-- The map code stays in one folder, so changing to another library later affects little else. Since Milestone 2 it has two maps, the campus and a route, which share the background, the credit and the controls.
+- The map code stays in one folder, so changing to another library later affects little else. By now it has three maps: the campus, a route, and the moves that don't fit. They share the background, the credit and the controls.
 - Going back to react-leaflet would change nothing else in the plan.

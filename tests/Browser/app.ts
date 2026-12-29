@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 /** The demo accounts, see database/seeders/DemoUserSeeder.php. */
 export type Person = 'admin' | 'penjadwal' | 'ruang' | 'mahasiswa';
@@ -79,6 +79,19 @@ export const test = base.extend<
         expect(errors).toEqual([]);
     },
 });
+
+/** Presses Tab until this has the focus, as someone without a mouse would. */
+export async function tabTo(page: Page, target: Locator) {
+    for (let presses = 0; presses < 150; presses++) {
+        if (await target.evaluate((it) => it === document.activeElement)) {
+            return;
+        }
+
+        await page.keyboard.press('Tab');
+    }
+
+    throw new Error(`Tab never got to ${String(target)}`);
+}
 
 /**
  * How the focus ring of what has focus shows. A block of a table that the

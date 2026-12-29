@@ -16,6 +16,8 @@ use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Rooms\RoomRequest;
+use App\Scheduling\Models\ClassSession;
+use App\Scheduling\UsedByClasses;
 use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -139,10 +141,10 @@ class RoomController extends Controller
 
     public function destroy(Room $room): RedirectResponse
     {
-        ChangeLog::record($room, function () use ($room): void {
+        UsedByClasses::check(fn () => ChangeLog::record($room, function () use ($room): void {
             RoomCodes::lock();
             $room->delete();
-        });
+        }), ClassSession::where('room_id', $room->id), 'room');
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('rooms.deleted', ['code' => $room->code])]);
 

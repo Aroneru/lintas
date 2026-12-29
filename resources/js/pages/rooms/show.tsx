@@ -1,8 +1,9 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { CalendarX2, Pencil, Trash2 } from 'lucide-react';
+import { CalendarX2, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import RoomBlockController from '@/actions/App/Http/Controllers/Rooms/RoomBlockController';
 import RoomController from '@/actions/App/Http/Controllers/Rooms/RoomController';
+import { DeleteDialog } from '@/components/delete-dialog';
 import { Facts } from '@/components/facts';
 import { Field, FocusFirstError } from '@/components/field';
 import { placeUrl } from '@/components/map/place-link';
@@ -43,7 +44,14 @@ export default function ShowRoom({ room }: { room: RoomDetails }) {
                                 {t('common.edit')}
                             </Link>
                         </Button>
-                        <DeleteRoom room={room} />
+                        <DeleteDialog
+                            question={t('rooms.delete_title', {
+                                code: room.code,
+                            })}
+                            note={t('rooms.delete_note')}
+                            answer={t('rooms.delete')}
+                            form={RoomController.destroy.form(room.id)}
+                        />
                     </>
                 )}
             </PageHeader>
@@ -144,43 +152,6 @@ export default function ShowRoom({ room }: { room: RoomDetails }) {
                 {can.manageRooms && <CloseRoom room={room} />}
             </section>
         </div>
-    );
-}
-
-function DeleteRoom({ room }: { room: RoomDetails }) {
-    return (
-        <Dialog>
-            <DialogTrigger>
-                <Button variant="ghost">
-                    <Trash2 aria-hidden />
-                    {t('common.delete')}
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>
-                    {t('rooms.delete_title', { code: room.code })}
-                </DialogTitle>
-                <DialogDescription>{t('rooms.delete_note')}</DialogDescription>
-                <Form {...RoomController.destroy.form(room.id)}>
-                    {({ processing }) => (
-                        <DialogFooter>
-                            <DialogClose>
-                                <Button type="button" variant="secondary">
-                                    {t('common.cancel')}
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                type="submit"
-                                variant="destructive"
-                                disabled={processing}
-                            >
-                                {t('rooms.delete')}
-                            </Button>
-                        </DialogFooter>
-                    )}
-                </Form>
-            </DialogContent>
-        </Dialog>
     );
 }
 

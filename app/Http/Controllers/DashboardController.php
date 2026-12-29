@@ -10,6 +10,7 @@ use App\Gis\MapData;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
+use App\Scheduling\ScheduleData;
 use App\Travel\TravelData;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,10 +20,13 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, MapData $map, TravelData $travel): Response
+    public function __invoke(Request $request, MapData $map, TravelData $travel, ScheduleData $schedules): Response
     {
         return Inertia::render('dashboard', [
             'campuses' => Inertia::once(fn (): array => $map->campuses()),
+            'schedules' => $request->user()->can(Permission::ManageSchedules)
+                ? $schedules->newest()->limit(3)->get()->map($schedules->row(...))
+                : null,
             'counts' => $this->counts(),
             'gaps' => $request->user()->canAny([Permission::EditShapes, Permission::ManageRooms, Permission::ManageTravel])
                 ? $this->gaps($request->user(), $travel)

@@ -15,9 +15,9 @@ it('gives each role exactly its rights', function (Role $role, array $rights) {
     'student' => [Role::Student, []],
     'lecturer' => [Role::Lecturer, []],
     'department admin' => [Role::DepartmentAdmin, []],
-    'scheduler' => [Role::Scheduler, ['EditShapes', 'ManageTravel']],
+    'scheduler' => [Role::Scheduler, ['EditShapes', 'ManageRules', 'ManageSchedules', 'ManageTravel']],
     'room manager' => [Role::RoomManager, ['EditShapes', 'ManageRooms']],
-    'super admin' => [Role::SuperAdmin, ['EditShapes', 'ManageTravel', 'ManageUsers', 'ViewChangeLog']],
+    'super admin' => [Role::SuperAdmin, ['EditShapes', 'ManageRules', 'ManageTravel', 'ManageUsers', 'ViewChangeLog']],
 ]);
 
 it('tells the pages what the user may do, and only the account details they need', function () {
@@ -28,6 +28,8 @@ it('tells the pages what the user may do, and only the account details they need
             ->where('auth.can', [
                 'editShapes' => true,
                 'manageRooms' => false,
+                'manageRules' => true,
+                'manageSchedules' => true,
                 'manageTravel' => true,
                 'manageUsers' => false,
                 'viewChangeLog' => false,

@@ -43,7 +43,7 @@ class TravelSettingsRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['peak_periods.*.until.after' => __('travel.peak_order')];
+        return ['peak_periods.*.until.after' => __('common.end_after_start')];
     }
 
     /**

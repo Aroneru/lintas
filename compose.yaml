@@ -79,6 +79,24 @@ services:
       start_period: 30s
       retries: 10
 
+  # Checks schedules in the background, so nobody has to wait for a page.
+  worker:
+    profiles: [app]
+    image: lintas-app
+    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=60"]
+    init: true
+    # It stops by itself when it has used too much memory.
+    restart: on-failure
+    env_file: .env
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes: *app-volumes
+    mem_limit: 256m
+    healthcheck:
+      disable: true
+
   # Deletes old entries of the change log and uploads nobody finished.
   scheduler:
     profiles: [app]

@@ -543,26 +543,24 @@ test.describe('the settings of travel times', () => {
         };
         const save = page.getByRole('button', { name: 'Simpan' });
         const add = page.getByRole('button', { name: 'Tambah jam sibuk' });
-        const order = page.getByText('Jam selesai harus setelah jam mulai.');
         await expect(hours).toHaveCount(2);
 
         await add.press('Enter');
         await expect(hours.nth(2).getByLabel('Mulai')).toBeFocused();
         await fill(2, '13:00', '11:30');
         await save.click();
-        const wrong = hours.nth(2).getByLabel('Selesai');
-        await expect(wrong).toBeFocused();
-        await expect(wrong).toHaveAccessibleDescription(
-            'Jam selesai harus setelah jam mulai.',
-        );
+        const wrong = (place: number) => hours.nth(place).getByLabel('Selesai');
+        const reason = 'Jam selesai harus setelah jam mulai.';
+        await expect(wrong(2)).toBeFocused();
+        await expect(wrong(2)).toHaveAccessibleDescription(reason);
 
-        // The others move up, and the message doesn't stay with a number.
+        // The others move up, and the message goes with its row.
         await page
             .getByRole('button', { name: 'Hapus Jam sibuk 1', exact: true })
             .press('Enter');
         await expect(hours).toHaveCount(2);
         await expect(hours.nth(1).getByLabel('Mulai')).toHaveValue('13:00');
-        await expect(order).toHaveCount(0);
+        await expect(wrong(1)).toHaveAccessibleDescription(reason);
         await expect(add).toBeFocused();
 
         const questions: string[] = [];

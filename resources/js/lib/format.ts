@@ -49,6 +49,26 @@ export function period(from: string, until: string): string {
     return `${day}, ${start}${locale() === 'id' ? '–' : ' – '}${end}`;
 }
 
+/** A date without a time, such as "18 Agu 2026" for 2026-08-18. */
+export const day = (date: string): string =>
+    jakarta(`${date}T12:00:00+07:00`)[0];
+
+/** From one date until another, such as "5 Okt 2026 – 17 Okt 2026". */
+export const days = (from: string, until: string): string =>
+    from === until ? day(from) : `${day(from)} – ${day(until)}`;
+
+/** A time of the day: "15:50" or minutes since midnight, as "15.50". */
+export function clock(at: string | number): string {
+    const time =
+        typeof at === 'string'
+            ? at
+            : [Math.floor(at / 60), at % 60]
+                  .map((part) => String(part).padStart(2, '0'))
+                  .join(':');
+
+    return locale() === 'id' ? time.replace(':', '.') : time;
+}
+
 /** Buildings in square metres, zones and campuses in hectares. */
 export const area = (squareMetres: number): string =>
     squareMetres < 10_000
@@ -64,8 +84,8 @@ export const distance = (metres: number): string => {
         : t('map.km', { km: number(metres / 1000) });
 };
 
-/** Such as "Senin, Rabu dan Jumat". */
-export const list = (parts: string[]): string =>
+/** Such as "Senin, Rabu dan Jumat", or with "atau" as the last word. */
+export const list = (parts: string[], word = t('common.and')): string =>
     parts.length > 1
-        ? `${parts.slice(0, -1).join(', ')} ${t('common.and')} ${parts.at(-1)}`
+        ? `${parts.slice(0, -1).join(', ')} ${word} ${parts.at(-1)}`
         : parts.join('');

@@ -1,10 +1,8 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import RoomController from '@/actions/App/Http/Controllers/Rooms/RoomController';
-import { ConflictNotice } from '@/components/conflict-notice';
-import { CheckboxGroup, Field, FocusFirstError } from '@/components/field';
-import { LeaveWarning } from '@/components/leave-warning';
+import { CheckboxGroup, Field } from '@/components/field';
+import { PageForm } from '@/components/page-form';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -39,33 +37,18 @@ export default function RoomForm({
             <Head title={title} />
             <PageHeader title={title} />
 
-            <Form
-                // Start again after loading the latest data.
-                key={room?.version}
-                {...(room
-                    ? RoomController.update.form(room.id)
-                    : RoomController.store.form())}
-                options={{ preserveScroll: true }}
+            <PageForm
+                form={
+                    room
+                        ? RoomController.update.form(room.id)
+                        : RoomController.store.form()
+                }
+                version={room?.version}
+                cancel={room ? show(room.id) : index()}
                 className="grid gap-6"
             >
-                {({ errors, processing, isDirty }) => (
+                {(errors) => (
                     <>
-                        <FocusFirstError errors={errors} />
-                        <LeaveWarning when={isDirty && !processing} />
-                        {errors.version && (
-                            <ConflictNotice
-                                message={errors.version}
-                                onReload={() => router.reload()}
-                            />
-                        )}
-                        {room && (
-                            <input
-                                type="hidden"
-                                name="version"
-                                value={room.version}
-                            />
-                        )}
-
                         <Field
                             label={t('rooms.code')}
                             error={errors.code}
@@ -297,20 +280,9 @@ export default function RoomForm({
                                 />
                             )}
                         </Field>
-
-                        <div className="flex flex-wrap gap-2 border-t pt-4">
-                            <Button type="submit" disabled={processing}>
-                                {t('common.save')}
-                            </Button>
-                            <Button variant="secondary" asChild>
-                                <Link href={room ? show(room.id) : index()}>
-                                    {t('common.cancel')}
-                                </Link>
-                            </Button>
-                        </div>
                     </>
                 )}
-            </Form>
+            </PageForm>
         </div>
     );
 }

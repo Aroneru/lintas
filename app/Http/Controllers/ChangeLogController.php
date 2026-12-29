@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Academic\Models\Lecturer;
 use App\ChangeLog\Recorded;
 use App\Models\User;
 use App\Support\Text;
@@ -54,30 +55,50 @@ class ChangeLogController extends Controller
     }
 
     /**
-     * The log itself has no names of people. They come from the accounts, so
-     * they disappear together with an account.
+     * The log itself has no names of people. They come from the accounts and
+     * the list of lecturers, so they disappear from here when they are deleted
+     * there.
      *
      * @param  Collection<int, Activity>  $entries
-     * @return Collection<int, string> By the id of the account
+     * @return array{user: Collection<int, string>, lecturer: Collection<int, string>} By id
      */
-    private function names(Collection $entries): Collection
+    private function names(Collection $entries): array
     {
-        $ids = $entries->flatMap(fn (Activity $entry): array => [
-            $entry->causer_id,
-            $entry->subject_type === 'user' ? $entry->subject_id : null,
-        ]);
+        $subjects = $entries->groupBy('subject_type')->map->pluck('subject_id');
+        // Classes also have the numbers of their lecturers.
+        $lecturers = new Collection($entries->pluck('attribute_changes.*.lecturers')->flatten(2)->pluck(0))
+            ->merge($subjects->get('lecturer'))
+            ->filter()
+            ->unique();
 
-        return User::whereKey($ids->filter()->unique())->pluck('name', 'id');
+        return [
+            'user' => User::whereKey($entries->pluck('causer_id')->merge($subjects->get('user'))->filter()->unique())->pluck('name', 'id'),
+            'lecturer' => $lecturers->isEmpty() ? $lecturers : Lecturer::whereKey($lecturers)->pluck('name', 'id'),
+        ];
     }
 
     /**
-     * @param  Collection<int, string>  $names
+     * @param  array<string, mixed>  $values
+     * @param  Collection<int, string>  $lecturers  Names by id
+     * @return array<string, mixed> With names instead of the numbers of lecturers, or null for those who are gone
+     */
+    private function withNames(array $values, Collection $lecturers): array
+    {
+        if (isset($values['lecturers'])) {
+            $values['lecturers'] = array_map(fn (array $lecturer): array => [$lecturers->get($lecturer[0]), $lecturer[1]], $values['lecturers']);
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param  array{user: Collection<int, string>, lecturer: Collection<int, string>}  $names
      * @return array<string, mixed>
      */
-    private function entry(Activity $entry, Collection $names): array
+    private function entry(Activity $entry, array $names): array
     {
-        $old = $entry->attribute_changes['old'] ?? [];
-        $new = $entry->attribute_changes['attributes'] ?? [];
+        $old = $this->withNames($entry->attribute_changes['old'] ?? [], $names['lecturer']);
+        $new = $this->withNames($entry->attribute_changes['attributes'] ?? [], $names['lecturer']);
         $changes = $old + $new;
 
         // The page only says that an outline changed. And the number of a
@@ -91,14 +112,16 @@ class ChangeLogController extends Controller
             'id' => $entry->id,
             'at' => $entry->created_at?->toIso8601String(),
             'kind' => $entry->subject_type,
-            'name' => $entry->subject_type === 'user'
-                ? $names->get($entry->subject_id)
+            'name' => isset($names[$entry->subject_type])
+                ? $names[$entry->subject_type]->get($entry->subject_id)
                 : $entry->properties['name'] ?? null,
             // How people travel, for times between zones.
             'mode' => $entry->properties['mode'] ?? null,
+            // The one that a class is in.
+            'schedule' => $entry->properties['schedule'] ?? null,
             'event' => $entry->event,
             'source' => $entry->properties['source'] ?? null,
-            'by' => $entry->causer_id === null ? null : ['name' => $names->get($entry->causer_id)],
+            'by' => $entry->causer_id === null ? null : ['name' => $names['user']->get($entry->causer_id)],
             'redrawn' => isset($old['shape'], $new['shape']),
             'changes' => array_map(fn (string $field): array => [
                 'field' => $field,

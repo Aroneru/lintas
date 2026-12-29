@@ -113,6 +113,126 @@ describe('the settings of travel times in the log', () => {
     });
 });
 
+describe('a class in the log', () => {
+    const lab = { online: false, room: 'SIN-CLB-A1.01', place: 'Cilibende' };
+
+    it('says what moved, and who came and went', () => {
+        expect(
+            changesInWords(fields.class, [
+                {
+                    field: 'place',
+                    old: lab,
+                    new: { online: true, room: null, place: null },
+                },
+                {
+                    field: 'time',
+                    old: { day: 1, start: 780, minutes: 200 },
+                    new: { day: 5, start: 480, minutes: 200 },
+                },
+                {
+                    field: 'lecturers',
+                    old: [
+                        ['Ani Contoh', null],
+                        [null, null],
+                    ],
+                    new: [
+                        ['Ani Contoh', '1–7'],
+                        ['Budi Contoh', '9–15'],
+                    ],
+                },
+                {
+                    field: 'groups',
+                    old: [['TPL A', 3]],
+                    new: [
+                        ['TPL A', 3],
+                        ['TPL B', 3],
+                    ],
+                },
+                { field: 'weeks', old: null, new: '1–7' },
+                { field: 'kind', old: 'lecture', new: 'practical' },
+            ]),
+        ).toEqual([
+            { label: 'Jenis kelas', text: 'dari Kuliah menjadi Praktikum' },
+            { label: 'Kelompok', text: 'ditambah TPL B, semester 3' },
+            {
+                label: 'Dosen',
+                text: 'ditambah Ani Contoh (minggu 1–7), Budi Contoh (minggu 9–15); dihapus Ani Contoh, Dosen yang sudah dihapus',
+            },
+            {
+                label: 'Waktu',
+                text: 'dari Senin, 13.00–16.20 menjadi Jumat, 08.00–11.20',
+            },
+            { label: 'Minggu', text: 'diisi 1–7' },
+            {
+                label: 'Tempat',
+                text: 'dari SIN-CLB-A1.01, Cilibende menjadi Daring',
+            },
+        ]);
+    });
+
+    it('also has words for what nobody has planned yet', () => {
+        expect(
+            valuesInWords(fields.class, [
+                { field: 'course', old: null, new: 'MK101 Basis Data' },
+                { field: 'units', old: null, new: 2 },
+                {
+                    field: 'time',
+                    old: null,
+                    new: { day: null, start: null, minutes: 100 },
+                },
+                {
+                    field: 'place',
+                    old: null,
+                    new: { online: false, room: null, place: null },
+                },
+                { field: 'room_types', old: null, new: ['computer_lab'] },
+                { field: 'facilities', old: null, new: [] },
+            ]),
+        ).toEqual([
+            { label: 'Mata kuliah', text: 'MK101 Basis Data' },
+            { label: 'SKS', text: '2' },
+            { label: 'Waktu', text: 'Belum dijadwalkan, 100 menit' },
+            { label: 'Tempat', text: 'Belum ada ruang' },
+            { label: 'Jenis ruang yang cocok', text: 'Lab komputer' },
+        ]);
+        expect(
+            changesInWords(fields.class, [
+                {
+                    field: 'place',
+                    old: lab,
+                    new: { online: false, room: null, place: 'Dramaga FEM' },
+                },
+            ])[0].text,
+        ).toBe('dari SIN-CLB-A1.01, Cilibende menjadi Lapangan, Dramaga FEM');
+    });
+});
+
+describe('the times of a lecturer in the log', () => {
+    it('say in which semester they are', () => {
+        expect(
+            changesInWords(fields.lecturer, [
+                {
+                    field: 'times',
+                    old: [],
+                    new: [
+                        {
+                            day: 5,
+                            from: '13:00',
+                            until: '18:00',
+                            term: 'Gasal 2026/2027',
+                        },
+                    ],
+                },
+            ]),
+        ).toEqual([
+            {
+                label: 'Waktu tidak bisa mengajar',
+                text: 'ditambah Jumat 13.00–18.00 (Gasal 2026/2027)',
+            },
+        ]);
+    });
+});
+
 describe('valuesInWords', () => {
     it('lists what something new or deleted had, without empty fields', () => {
         expect(

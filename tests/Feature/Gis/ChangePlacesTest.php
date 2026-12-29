@@ -293,7 +293,7 @@ it('deletes a zone, but not the last one', function () {
 });
 
 it('does not bring back places from OpenStreetMap that someone deleted', function () {
-    $this->artisan('lintas:seed', ['--no-rooms' => true])->assertSuccessful();
+    $this->artisan('lintas:seed', ['--no-invented' => true])->assertSuccessful();
     $total = Building::count();
     $building = Building::firstWhere('code', 'GWW');
     $zone = Zone::firstWhere('code', 'GWW');
@@ -301,9 +301,9 @@ it('does not bring back places from OpenStreetMap that someone deleted', functio
     $this->delete("/map/buildings/{$building->id}")->assertSessionHasNoErrors();
     $this->delete("/map/zones/{$zone->id}")->assertSessionHasNoErrors();
 
-    $this->artisan('lintas:seed', ['--no-rooms' => true])->assertSuccessful();
+    $this->artisan('lintas:seed', ['--no-invented' => true])->assertSuccessful();
     expect(Building::count())->toBe($total - 1)->and(Zone::where('code', 'GWW')->exists())->toBeFalse();
 
-    $this->artisan('lintas:seed', ['--no-rooms' => true, '--reset-shapes' => true])->assertSuccessful();
+    $this->artisan('lintas:seed', ['--no-invented' => true, '--reset-shapes' => true])->assertSuccessful();
     expect(Building::count())->toBe($total)->and(Zone::where('code', 'GWW')->exists())->toBeTrue();
 });

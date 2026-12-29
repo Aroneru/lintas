@@ -84,7 +84,7 @@ class TravelData
         return $gap === null ? null : [
             'minutes' => $gap->minutes(),
             'buffer' => $gap->buffer,
-            'trip' => $this->describe($gap->trip),
+            'trip' => $gap->trip->describe(),
         ];
     }
 
@@ -99,11 +99,7 @@ class TravelData
             return [];
         }
 
-        $trip = function (Mode $mode, bool $peak) use ($from, $to): ?array {
-            $trip = $this->matrix()->trip($from->id, $to->id, $mode, $peak);
-
-            return $trip === null ? null : $this->describe($trip);
-        };
+        $trip = fn (Mode $mode, bool $peak): ?array => $this->matrix()->trip($from->id, $to->id, $mode, $peak)?->describe();
 
         return array_map(fn (Mode $mode): array => [
             'mode' => $mode,
@@ -280,19 +276,5 @@ class TravelData
 
             return $gap === null ? null : [$gap->minutes(), $gap->trip->mode, $gap->trip->origin];
         }, $ids), $ids);
-    }
-
-    /**
-     * @return TripRow
-     */
-    private function describe(Trip $trip): array
-    {
-        return [
-            'mode' => $trip->mode,
-            'origin' => $trip->origin,
-            'minutes' => $trip->minutes(),
-            'other_way' => $trip->otherWay,
-            'parts' => $trip->parts,
-        ];
     }
 }

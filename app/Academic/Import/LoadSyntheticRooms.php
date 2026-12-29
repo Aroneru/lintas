@@ -62,11 +62,12 @@ class LoadSyntheticRooms
     /**
      * For when the real rooms are in.
      *
+     * @param  array<int>  $inUse  Rooms that something else needs. These stay
      * @return int How many rooms were removed
      */
-    public function remove(): int
+    public function remove(array $inUse): int
     {
-        return $this->quietly(fn (): int => Room::where('synthetic', true)->delete());
+        return $this->quietly(fn (): int => Room::where('synthetic', true)->whereKeyNot($inUse)->delete());
     }
 
     /**

@@ -5,6 +5,8 @@ import { DataTable } from '@/components/data-table';
 import { placeUrl } from '@/components/map/place-link';
 import { PageHeader } from '@/components/page-header';
 import { SyntheticNote } from '@/components/rooms/room-code';
+import { ScheduleTable } from '@/components/schedules/schedule-table';
+import type { ScheduleRow } from '@/components/schedules/schedule-table';
 import { StatusMessage } from '@/components/status-message';
 import { shortName } from '@/lib/campus';
 import { number } from '@/lib/format';
@@ -12,6 +14,8 @@ import { t, tn } from '@/lib/i18n';
 import type { CampusStop } from '@/map/types';
 import { dashboard, map } from '@/routes';
 import { index as rooms } from '@/routes/rooms';
+import { index as allSchedules } from '@/routes/schedules';
+import { show as importSchedule } from '@/routes/schedules/import';
 import { index as travel } from '@/routes/travel';
 
 type Place = { id: number; name: string; campus: string };
@@ -45,12 +49,19 @@ type Counts = {
 
 type Props = {
     campuses: CampusStop[];
+    /** The newest ones. Null for people who don't manage schedules. */
+    schedules: ScheduleRow[] | null;
     counts: Counts[];
     /** Null for people who can't complete any of it. */
     gaps: Gaps | null;
 };
 
-export default function Dashboard({ campuses, counts, gaps }: Props) {
+export default function Dashboard({
+    campuses,
+    schedules,
+    counts,
+    gaps,
+}: Props) {
     return (
         <div className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
             <Head title={t('nav.dashboard')} />
@@ -64,6 +75,8 @@ export default function Dashboard({ campuses, counts, gaps }: Props) {
                     </p>
                 </div>
             )}
+
+            {schedules && <LatestSchedules schedules={schedules} />}
 
             {gaps && <GapList gaps={gaps} />}
 
@@ -126,6 +139,40 @@ export default function Dashboard({ campuses, counts, gaps }: Props) {
                 />
             </section>
         </div>
+    );
+}
+
+function LatestSchedules({ schedules }: { schedules: ScheduleRow[] }) {
+    const isEmpty = schedules.length === 0;
+
+    return (
+        <section className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 className="text-lg font-semibold">
+                    {t('dashboard.schedules')}
+                </h2>
+                <Link
+                    href={isEmpty ? importSchedule() : allSchedules()}
+                    className="text-sm underline underline-offset-4 pointer-coarse:py-2"
+                >
+                    {t(
+                        isEmpty
+                            ? 'schedules.import_title'
+                            : 'dashboard.all_schedules',
+                    )}
+                </Link>
+            </div>
+            {isEmpty ? (
+                <p className="max-w-prose text-muted-foreground">
+                    {t('schedules.none_yet')}
+                </p>
+            ) : (
+                <ScheduleTable
+                    caption={t('dashboard.schedules')}
+                    schedules={schedules}
+                />
+            )}
+        </section>
     );
 }
 

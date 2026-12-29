@@ -27,6 +27,8 @@ type Entry = {
     name: string | null;
     /** Only for times between two zones. */
     mode: Mode | null;
+    /** Only for a class: the name of the schedule that it is in. */
+    schedule: string | null;
     event: 'created' | 'updated' | 'deleted';
     source: 'import' | null;
     /** Null for a command on the server. The name goes with the account. */
@@ -162,7 +164,7 @@ const nameless: Partial<Record<Kind, MessageKey>> = {
 };
 
 function Subject({ entry }: { entry: Entry }) {
-    const { kind, name, mode, event, source } = entry;
+    const { kind, name, mode, schedule, event, source } = entry;
 
     return (
         <span className="min-w-0">
@@ -175,6 +177,7 @@ function Subject({ entry }: { entry: Entry }) {
                 </span>
             )}
             {mode && `, ${t(`travel.mode_${mode}`)}`}
+            {schedule && ` ${t('log.in_schedule', { name: schedule })}`}
             <span className="block text-muted-foreground">
                 {t(`log.${event}`)}
                 {source === 'import' && ` ${t('log.with_file')}`}

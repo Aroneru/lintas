@@ -76,6 +76,17 @@ class Building extends Model implements Recorded
             : __('buildings.in_zone', ['building' => $name, 'zone' => $zone], $locale);
     }
 
+    /**
+     * Where it is for travel times: "Dramaga FEM", or only "Dramaga" while
+     * nobody knows its zone.
+     */
+    public function place(): string
+    {
+        return $this->zone === null
+            ? $this->campus->shortName()
+            : $this->zone->setRelation('campus', $this->campus)->label();
+    }
+
     public function recordedRelations(): array
     {
         return [];

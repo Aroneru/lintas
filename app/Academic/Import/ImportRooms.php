@@ -5,6 +5,7 @@ namespace App\Academic\Import;
 use App\Academic\Actions\SaveRoom;
 use App\Academic\Models\Room;
 use App\Academic\RoomCodes;
+use App\Support\Table\Table;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +24,7 @@ final class ImportRooms
      *
      * @throws ValidationException When saving would do something else by now
      */
-    public function handle(RoomFile $file, string $seen): RoomFileReport
+    public function handle(Table $file, string $seen): RoomFileReport
     {
         return DB::transaction(function () use ($file, $seen): RoomFileReport {
             RoomCodes::lock();
