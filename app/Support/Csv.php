@@ -6,7 +6,7 @@ use RuntimeException;
 
 /**
  * Our own CSV files: UTF-8, commas, a header on the first line. Files from
- * users go through App\Academic\Import, which expects more surprises.
+ * users go through App\Support\Table, which expects more surprises.
  */
 final class Csv
 {

@@ -4,7 +4,6 @@ use App\Academic\Actions\SaveRoom;
 use App\Academic\Enums\RoomStatus;
 use App\Academic\Enums\RoomType;
 use App\Academic\Enums\StepFree;
-use App\Academic\Import\PendingRoomFile;
 use App\Academic\Models\Facility;
 use App\Academic\Models\Room;
 use App\Academic\RoomData;
@@ -13,6 +12,7 @@ use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
 use App\Models\User;
+use App\Support\Table\PendingFile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,8 +20,8 @@ use Illuminate\Testing\TestResponse;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
-use OpenSpout\Writer\XLSX\Writer;
 use Spatie\Activitylog\Models\Activity;
+use Tests\Feature\TestFile;
 
 const HEADINGS = ['kode_ruang', 'kampus', 'gedung', 'lantai', 'kapasitas', 'jenis_ruang', 'fasilitas', 'akses_kursi_roda', 'kode_lain', 'pengelola', 'status', 'catatan'];
 
@@ -52,32 +52,15 @@ function line(array $values = []): array
 }
 
 /** @param  list<array<string, mixed>>  $lines */
-function csvFile(array $lines, string $separator = ',', string $name = 'ruang.csv'): UploadedFile
+function csvFile(array $lines, string $separator = ','): UploadedFile
 {
-    $stream = fopen('php://temp', 'w+');
-    fputcsv($stream, array_keys($lines[0] ?? array_flip(HEADINGS)), $separator, escape: '');
-    foreach ($lines as $line) {
-        fputcsv($stream, $line, $separator, escape: '');
-    }
-    rewind($stream);
-
-    return UploadedFile::fake()->createWithContent($name, (string) stream_get_contents($stream));
+    return TestFile::csv(array_keys($lines[0]), $lines, $separator, 'ruang.csv');
 }
 
 /** @param  array<string, list<Row>>  $sheets */
 function excelFile(array $sheets): UploadedFile
 {
-    $path = (string) tempnam(sys_get_temp_dir(), 'ruang');
-    $writer = new Writer;
-    $writer->openToFile($path);
-    foreach (array_keys($sheets) as $number => $name) {
-        $sheet = $number === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
-        $sheet->setName($name);
-        $writer->addRows($sheets[$name]);
-    }
-    $writer->close();
-
-    return new UploadedFile($path, 'ruang.xlsx', test: true);
+    return TestFile::excel($sheets, 'ruang.xlsx');
 }
 
 function upload(UploadedFile $file, ?User $person = null): TestResponse
@@ -112,7 +95,7 @@ it('offers the template, and says so when someone uploads it empty', function (s
 
     upload(new UploadedFile($template->getFile()->getPathname(), "template-data-ruang.{$format}", test: true))
         ->assertRedirect('/rooms/import')
-        ->assertSessionHasErrors(['file' => 'Belum ada ruang di file ini. Di file Excel, isi lembar "Ruang".']);
+        ->assertSessionHasErrors(['file' => 'Belum ada baris yang terisi di file ini. Di file Excel, isi lembar "Ruang".']);
 
     expect(result())->toBeNull();
 })->with(['xlsx', 'csv']);
@@ -383,11 +366,11 @@ it('explains why a file can\'t be used at all', function (Closure $file, string 
     ],
     'with nothing in it' => [
         fn () => UploadedFile::fake()->createWithContent('ruang.csv', "\n\n"),
-        'Belum ada ruang di file ini. Di file Excel, isi lembar "Ruang".',
+        'Belum ada baris yang terisi di file ini. Di file Excel, isi lembar "Ruang".',
     ],
     'too many rows' => [
         fn () => csvFile(array_fill(0, 5001, line())),
-        'File ini berisi lebih dari 5000 ruang. Bagi menjadi beberapa file.',
+        'File ini berisi lebih dari 5000 baris. Bagi menjadi beberapa file.',
     ],
 ]);
 
@@ -397,7 +380,7 @@ it('checks again before saving, because buildings may be gone by then', function
     $this->building->delete();
 
     confirm($seen)->assertRedirect('/rooms/import')->assertSessionHasErrors([
-        'fingerprint' => 'Data ruang atau gedung berubah setelah file ini diperiksa, jadi belum ada yang disimpan. Lihat hasil yang baru, lalu simpan lagi.',
+        'fingerprint' => 'Ada data yang berubah setelah file ini diperiksa, jadi belum ada yang disimpan. Lihat hasil yang baru, lalu simpan lagi.',
     ]);
 
     expect(Room::count())->toBe(0)
@@ -445,10 +428,10 @@ it('keeps a file private, and not for longer than a day', function () {
 
     $this->travelBack();
     upload(csvFile([line()]));
-    PendingRoomFile::forgetOld();
+    PendingFile::forgetOld();
     expect(Storage::disk('local')->allFiles())->toHaveCount(1);
     $this->travel(25)->hours();
-    PendingRoomFile::forgetOld();
+    PendingFile::forgetOld();
     expect(Storage::disk('local')->allFiles())->toBe([]);
 });
 

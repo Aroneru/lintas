@@ -20,6 +20,7 @@ const pages: Record<string, [person: Person | undefined, path: string]> = {
     'rooms/import': ['admin', '/rooms/import'],
     'rooms/index': ['mahasiswa', '/rooms'],
     'rooms/show': ['mahasiswa', '/rooms/1'],
+    'schedules/import': ['penjadwal', '/schedules/import'],
     'settings/appearance': ['mahasiswa', '/settings/appearance'],
     'settings/profile': ['mahasiswa', '/settings/profile'],
     'settings/security': ['mahasiswa', '/settings/security'],

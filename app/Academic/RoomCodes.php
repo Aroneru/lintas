@@ -46,6 +46,18 @@ final class RoomCodes
         return new self($owners);
     }
 
+    /** The number of the room that has this code, also as another code. */
+    public function find(string $code): ?int
+    {
+        return $this->owners[Str::upper($code)]['id'] ?? null;
+    }
+
+    /** @return list<string> Without the other codes */
+    public function all(): array
+    {
+        return array_values(array_unique(array_column($this->owners, 'code')));
+    }
+
     /** Why a room can't have this code, or null if it can. */
     public function problem(string $code, ?Room $room): ?string
     {

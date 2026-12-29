@@ -62,6 +62,8 @@ export default defineConfig({
                       MAIL_MAILER: 'array',
                       MAP_TILE_URL: `${url}/test-tiles/{z}/{x}/{y}.png`,
                       PRIVATE_FILES: files,
+                      // Schedules are checked right away, without a worker.
+                      QUEUE_CONNECTION: 'sync',
                   },
               },
           ],

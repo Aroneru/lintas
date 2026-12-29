@@ -12,7 +12,7 @@
 | `seed/pickup_points.csv` | Where a driver can stop at each campus, for calculating routes | Coordinates: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |
 | `seed/osm/travel_points.csv` | The building where the routes from and to each zone start and end | ODbL 1.0, © OpenStreetMap contributors |
 | `seed/osm/travel_routes.csv` | The routes between all zones around Bogor, one line per step, with metres, seconds for rides, and the line on the map as an [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) | ODbL 1.0, calculated from OpenStreetMap |
-| `templates/` | Room data template for the academic office, in Indonesian | This project |
+| `templates/` | Templates for rooms and for a schedule, in Indonesian | This project |
 | `cache/osm/` | Raw OpenStreetMap downloads from 2026-12-18, streets and paths from 2026-12-24 | ODbL 1.0, © OpenStreetMap contributors |
 
 Don't add real names, student numbers or real schedules to this folder.
@@ -42,6 +42,9 @@ uv run --with matplotlib --with shapely data/tools/preview_maps.py data docs/res
 
 # Create the room template and the synthetic rooms.
 uv run --with openpyxl data/tools/make_rooms.py data/seed/osm/buildings.csv data/templates data/seed
+
+# Create the template for a schedule.
+uv run --with openpyxl data/tools/make_schedule_template.py data/templates
 
 # Name the buildings that have no name, after the rooms, which give some of them their letter.
 uv run data/tools/make_building_names.py data/seed/osm/buildings.csv data/seed/rooms_synthetic.csv data/seed/building_names.csv

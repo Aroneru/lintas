@@ -2,8 +2,6 @@
 
 namespace App\Scheduling;
 
-use App\Gis\Models\Campus;
-use App\Gis\Models\Zone;
 use App\Scheduling\Models\ClassSession;
 use App\Support\Clock;
 use App\Validation\Rule;
@@ -88,7 +86,6 @@ final class DescribeViolation
         }
 
         $class = $this->class($session);
-        $building = $class->room?->building;
 
         return $this->sides[$session->id] = [
             'code' => $class->course->code,
@@ -101,14 +98,8 @@ final class DescribeViolation
             'minutes' => $class->minutes,
             'online' => $session->online,
             'room' => $class->room?->code,
-            'place' => $building === null ? $this->place($class->zone, $class->zone?->campus) : $this->place($building->zone, $building->campus),
+            'place' => $class->room?->building->place() ?? $class->zone?->label(),
         ];
-    }
-
-    /** Such as "Dramaga FEM", or only "Dramaga" if nobody knows the zone. */
-    private function place(?Zone $zone, ?Campus $campus): ?string
-    {
-        return $zone === null || $campus === null ? $campus?->shortName() : $zone->setRelation('campus', $campus)->label();
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
 use App\Http\Controllers\Rooms\RoomImportController;
+use App\Http\Controllers\Schedules\ScheduleImportController;
 use App\Http\Controllers\Travel\TravelController;
 use App\Http\Controllers\Travel\TravelDataController;
 use App\Http\Controllers\Travel\TravelOverrideController;
@@ -67,6 +68,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('rooms.blocks', RoomBlockController::class)->only(['store', 'destroy'])->scoped();
     });
     Route::get('rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
+    Route::middleware('can:'.Permission::ManageSchedules->value)->prefix('schedules')->name('schedules.')->group(function () {
+        // Before schedules/{schedule}, or "import" would be a schedule.
+        Route::prefix('import')->name('import.')->controller(ScheduleImportController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/', 'store')->name('store');
+            Route::put('/', 'update')->name('update');
+            Route::delete('/', 'destroy')->name('destroy');
+            Route::get('template.{format}', 'template')->whereIn('format', ['xlsx', 'csv'])->name('template');
+        });
+    });
 
     Route::prefix('travel')->name('travel.')->group(function () {
         Route::get('/', [TravelController::class, 'index'])->name('index');

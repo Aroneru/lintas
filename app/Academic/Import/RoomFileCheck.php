@@ -5,11 +5,12 @@ namespace App\Academic\Import;
 use App\Academic\Enums\RoomStatus;
 use App\Academic\Enums\RoomType;
 use App\Academic\Enums\StepFree;
-use App\Academic\Models\Facility;
+use App\Academic\FacilityNames;
 use App\Academic\Models\Room;
 use App\Academic\RoomCodes;
 use App\Academic\RoomData;
 use App\Gis\Models\Building;
+use App\Support\Table\Table;
 use App\Support\Text;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -28,23 +29,18 @@ final class RoomFileCheck
     /** @var array<array-key, Room> By their code in capitals */
     private array $rooms;
 
-    /** @var array<array-key, string> How a facility is spelled, by its name in lowercase */
-    private array $facilities;
-
-    /** @var list<string> */
-    private array $newFacilities;
+    private FacilityNames $facilities;
 
     /** @var array<array-key, int> The row that uses a code, by that code in capitals */
     private array $usedIn;
 
-    public function handle(RoomFile $file): RoomFileReport
+    public function handle(Table $file): RoomFileReport
     {
         $this->buildings = new BuildingFinder;
         $this->codes = RoomCodes::inUse();
         $this->rooms = Room::with(['building:id,zone_id,name,code', 'building.zone:id,code', 'facilities', 'aliases'])
             ->get()->keyBy(fn (Room $room): string => Str::upper($room->code))->all();
-        $this->facilities = Facility::pluck('name')->keyBy(fn (string $name): string => Str::lower($name))->all();
-        $this->newFacilities = [];
+        $this->facilities = new FacilityNames;
         $this->usedIn = [];
 
         $rows = [];
@@ -52,7 +48,7 @@ final class RoomFileCheck
             $rows[] = $this->row($number, $cells);
         }
 
-        return new RoomFileReport($rows, $this->newFacilities);
+        return new RoomFileReport($rows, $this->facilities->new);
     }
 
     /**
@@ -66,7 +62,7 @@ final class RoomFileCheck
         $stepFree = Str::lower($text['akses_kursi_roda']);
         $status = Str::lower($text['status']);
         $note = mb_scrub((string) $cells['catatan']);
-        $facilities = $this->spelled(Text::split($cells['fasilitas']));
+        $facilities = $this->facilities->spelled(Text::split($cells['fasilitas']));
         $aliases = Text::split($cells['kode_lain']);
 
         $room = $this->rooms[Str::upper($code)] ?? null;
@@ -189,26 +185,6 @@ final class RoomFileCheck
         }
 
         return __('import.code_repeated', ['code' => $code, 'line' => $row]);
-    }
-
-    /**
-     * Writes facilities like the ones that are known, so "ac" is AC.
-     *
-     * @param  list<string>  $names
-     * @return list<string>
-     */
-    private function spelled(array $names): array
-    {
-        return array_map(function (string $name): string {
-            $key = Str::lower($name);
-
-            if (! isset($this->facilities[$key])) {
-                $this->facilities[$key] = $name;
-                $this->newFacilities[] = $name;
-            }
-
-            return $this->facilities[$key];
-        }, $names);
     }
 
     /**

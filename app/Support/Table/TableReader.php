@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Academic\Import;
+namespace App\Support\Table;
 
 use App\Support\Text;
+use DateTimeInterface;
 use Generator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -14,14 +15,18 @@ use OpenSpout\Reader\XLSX\Sheet;
 use ZipArchive;
 
 /**
- * Reads the room template, filled in as .xlsx or .csv. It only takes the
+ * Reads a template that someone filled in, as .xlsx or .csv. It only takes the
  * template's own columns, so remarks beside the table stay out of the system.
+ *
+ * A cell is null if its formula is broken.
+ *
+ * @phpstan-type Cells list<string|DateTimeInterface|null>
  */
-final class RoomFileReader
+final class TableReader
 {
     private const MAX_ROWS = 5000;
 
-    /** Excel files are packed. A list of rooms never gets this big unpacked. */
+    /** Excel files are packed. A list of rooms or classes never gets this big unpacked. */
     private const MAX_UNPACKED_BYTES = 100 * 1024 * 1024;
 
     /**
@@ -29,25 +34,28 @@ final class RoomFileReader
      *
      * @throws ValidationException When the file as a whole can't be used
      */
-    public function read(string $path, string $name): RoomFile
+    public function read(Template $template, string $path, string $name): Table
     {
         $positions = $unused = $rows = [];
 
-        foreach ($this->lines($path, $name) as $number => $cells) {
+        foreach ($this->lines($template, $path, $name) as $number => $cells) {
             if (self::isEmpty($cells)) {
                 continue;
             }
 
             if ($positions === []) {
-                [$positions, $unused] = $this->columns($cells);
+                [$positions, $unused] = $this->columns($template, $cells);
 
                 continue;
             }
 
-            $row = array_map(
-                fn (int $position): ?string => array_key_exists($position, $cells) ? $cells[$position] : '',
-                $positions,
-            );
+            $row = [];
+            foreach ($positions as $column => $position) {
+                $cell = array_key_exists($position, $cells) ? $cells[$position] : '';
+                $row[$column] = $cell instanceof DateTimeInterface
+                    ? self::time($cell, in_array($column, $template->times, true))
+                    : $cell;
+            }
 
             if (self::isEmpty($row)) {
                 continue;
@@ -60,18 +68,18 @@ final class RoomFileReader
             $rows[$number] = $row;
         }
 
-        return $rows === [] ? throw self::problem('empty') : new RoomFile($name, $rows, $unused);
+        return $rows === [] ? throw self::problem('empty', ['sheet' => $template->sheet]) : new Table($name, $rows, $unused);
     }
 
     /**
-     * @return iterable<int, list<string|null>> Cells by row number, as Excel shows it
+     * @return iterable<int, Cells> By row number, as Excel shows it
      */
-    private function lines(string $path, string $name): iterable
+    private function lines(Template $template, string $path, string $name): iterable
     {
         $start = (string) file_get_contents($path, length: 4);
 
         return match (true) {
-            $start === "PK\x03\x04" => $this->excel($path),
+            $start === "PK\x03\x04" => $this->excel($template, $path),
             $start === "\xD0\xCF\x11\xE0" => throw self::problem('old_excel'),
             Str::endsWith(Str::lower($name), '.xlsx') => throw self::problem('unreadable'),
             default => $this->csv($path),
@@ -79,9 +87,9 @@ final class RoomFileReader
     }
 
     /**
-     * @return Generator<int, list<string|null>>
+     * @return Generator<int, Cells>
      */
-    private function excel(string $path): Generator
+    private function excel(Template $template, string $path): Generator
     {
         $this->checkUnpackedSize($path);
         $reader = new Reader(new Options(SHOULD_PRESERVE_EMPTY_ROWS: true));
@@ -89,8 +97,8 @@ final class RoomFileReader
         try {
             $reader->open($path);
 
-            foreach ($this->roomSheet($reader)->getRowIterator() as $number => $row) {
-                yield $number => array_values(array_map(self::text(...), $row->cells));
+            foreach ($this->sheet($template, $reader)->getRowIterator() as $number => $row) {
+                yield $number => array_values(array_map(self::value(...), $row->cells));
             }
         } catch (OpenSpoutException) {
             throw self::problem('unreadable');
@@ -99,18 +107,18 @@ final class RoomFileReader
         }
     }
 
-    private function roomSheet(Reader $reader): Sheet
+    private function sheet(Template $template, Reader $reader): Sheet
     {
         $sheets = iterator_to_array($reader->getSheetIterator(), false);
 
         foreach ($sheets as $sheet) {
-            if (Str::lower(trim($sheet->getName())) === 'ruang') {
+            if (Str::lower(trim($sheet->getName())) === Str::lower($template->sheet)) {
                 return $sheet;
             }
         }
 
         // Someone may have made the same table in a file of their own.
-        return count($sheets) === 1 ? $sheets[0] : throw self::problem('no_sheet');
+        return count($sheets) === 1 ? $sheets[0] : throw self::problem('no_sheet', ['sheet' => $template->sheet]);
     }
 
     private function checkUnpackedSize(string $path): void
@@ -173,8 +181,7 @@ final class RoomFileReader
             ->firstOrFail();
     }
 
-    /** Null when Excel made a date of it, or when its formula is broken. */
-    private static function text(Cell $cell): ?string
+    private static function value(Cell $cell): string|DateTimeInterface|null
     {
         $value = $cell instanceof Cell\FormulaCell ? $cell->getComputedValue() : $cell->getValue();
 
@@ -183,25 +190,35 @@ final class RoomFileReader
             $value === null => '',
             is_bool($value) => $value ? 'TRUE' : 'FALSE',
             is_scalar($value) => trim((string) $value),
+            $value instanceof DateTimeInterface => $value,
             default => null,
         };
     }
 
     /**
-     * @param  list<string|null>  $cells  The first row
+     * Excel keeps a time as a part of its day zero, which is in 1899 or in
+     * 1904. Anything else is a real date, and no column has those.
+     */
+    private static function time(DateTimeInterface $cell, bool $isTime): ?string
+    {
+        return $isTime && (int) $cell->format('Y') < 1905 ? $cell->format('H:i') : null;
+    }
+
+    /**
+     * @param  Cells  $cells  The first row
      * @return array{array<string, int>, list<string>} Where each column of the template is, and the other headings
      */
-    private function columns(array $cells): array
+    private function columns(Template $template, array $cells): array
     {
-        $headings = array_map(fn (?string $cell): string => Text::clean($cell), $cells);
+        $headings = array_map(Text::clean(...), $cells);
         $names = array_map(fn (string $heading): string => str_replace(' ', '_', Str::lower($heading)), $headings);
 
-        $missing = array_diff(RoomFile::COLUMNS, $names);
+        $missing = array_diff($template->columns, $names);
         if ($missing !== []) {
             throw self::problem('columns_missing', ['columns' => implode(', ', $missing)]);
         }
 
-        $known = array_intersect($names, RoomFile::COLUMNS);
+        $known = array_intersect($names, $template->columns);
         $repeated = array_diff_key($known, array_unique($known));
         if ($repeated !== []) {
             throw self::problem('columns_repeated', ['columns' => implode(', ', array_unique($repeated))]);
@@ -217,11 +234,11 @@ final class RoomFileReader
     }
 
     /**
-     * @param  array<array-key, string|null>  $cells
+     * @param  array<array-key, string|DateTimeInterface|null>  $cells
      */
     private static function isEmpty(array $cells): bool
     {
-        return array_filter($cells, fn (?string $cell): bool => $cell !== '') === [];
+        return array_filter($cells, fn (string|DateTimeInterface|null $cell): bool => $cell !== '') === [];
     }
 
     /**
