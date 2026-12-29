@@ -78,7 +78,7 @@ class ScheduleImportController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('schedules.imported', ['name' => $schedule->name])]);
 
-        return to_route('schedules.import.show');
+        return to_route('schedules.show', $schedule);
     }
 
     public function destroy(Request $request): RedirectResponse

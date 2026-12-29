@@ -2,12 +2,15 @@
 
 use App\Academic\Enums\StepFree;
 use App\Academic\Models\Room;
+use App\Academic\Models\Term;
 use App\Enums\Role;
 use App\Gis\Enums\ShapeSource;
 use App\Gis\Models\Building;
 use App\Gis\Models\Campus;
 use App\Gis\Models\Zone;
 use App\Models\User;
+use App\Scheduling\Enums\AuditStatus;
+use App\Scheduling\Models\Schedule;
 
 beforeEach(function () {
     $this->campus = Campus::factory()->create(['code' => 'satu', 'name' => 'Kampus IPB Satu', 'sort_order' => 1]);
@@ -111,3 +114,28 @@ it('counts pairs of zones without a travel time, for people who can enter one', 
     expect(seenBy(Role::Scheduler, 'gaps.travel'))->toBe(['missing' => 2, 'outdated' => 2])
         ->and(seenBy(Role::RoomManager, 'gaps.travel'))->toBeNull();
 });
+
+it('starts with the three newest schedules, for people who manage them', function () {
+    $schedules = Schedule::factory()->for(Term::factory())->count(4)->create();
+    $newest = $schedules->last();
+    $newest->audits()->create(['status' => AuditStatus::Done, 'progress' => 100, 'finished_at' => now(), 'summary' => ['problems' => 48]]);
+
+    expect(array_column(seenBy(Role::Scheduler, 'schedules'), 'id'))->toBe($schedules->reverse()->take(3)->pluck('id')->all())
+        ->and(seenBy(Role::Scheduler, 'schedules.0'))->toBe([
+            'id' => $newest->id,
+            'name' => $newest->name,
+            'synthetic' => false,
+            'term' => $newest->term->name,
+            'classes' => 0,
+            'added_at' => $newest->created_at->toIso8601String(),
+            'added_by' => null,
+            'audit' => ['status' => 'done', 'progress' => 100, 'late' => false],
+            'problems' => 48,
+        ]);
+});
+
+it('shows no schedules to anyone else', function (Role $role) {
+    Schedule::factory()->create();
+
+    expect(seenBy($role, 'schedules'))->toBeNull();
+})->with([Role::Student, Role::Lecturer, Role::DepartmentAdmin, Role::RoomManager, Role::SuperAdmin]);

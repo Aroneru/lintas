@@ -1,3 +1,6 @@
+import type { RoomStatus, RoomType } from '@/rooms/types';
+import type { Trip } from '@/travel/types';
+
 /** A time that comes back every week. */
 export type WeeklyTime = {
     /** From 1 for Monday to 7 for Sunday. */
@@ -50,3 +53,95 @@ export type Unchecked = Record<
     'time' | 'room' | 'size' | 'groups' | 'lecturers',
     number
 >;
+
+/** What can be wrong, see App\Validation\Rule. */
+export type Rule =
+    | 'TRAVEL_TOO_SHORT'
+    | 'REGION_SAME_DAY'
+    | 'LONG_WALK'
+    | 'TRAVEL_UNKNOWN'
+    | 'LECTURER_OVERLAP'
+    | 'GROUP_OVERLAP'
+    | 'ROOM_OVERLAP'
+    | 'LECTURER_UNAVAILABLE'
+    | 'ROOM_BLOCKED'
+    | 'OUTSIDE_HOURS'
+    | 'BREAK_TIME'
+    | 'ROOM_TOO_SMALL'
+    | 'ROOM_WRONG_TYPE'
+    | 'ROOM_LACKS_FACILITY';
+
+/**
+ * Something that is wrong with a class, or with two together. Everything in it
+ * is as it was during the check, see App\Scheduling\AuditData.
+ */
+export type Problem = {
+    id: number;
+    rule: Rule;
+    /** "tight" is for trips that fit, but without the extra time. */
+    level: 'broken' | 'tight' | 'unknown';
+    /** Such as "1–7", or null for every week. */
+    weeks: string | null;
+    /** In minutes, for people who go from one class to the next. */
+    gap: number | null;
+    buffer: number | null;
+    shortfall: number | null;
+    /** The zones that they go between. */
+    way: [from: number, to: number] | null;
+    first: DescribedClass;
+    second: DescribedClass | null;
+    /** Who has the problem. */
+    groups: Group[];
+    /** Null for someone who is deleted by now. */
+    lecturers: (string | null)[];
+    /**
+     * What is in the way, such as a break, in minutes since midnight. For
+     * people on their way, the free time that they have.
+     */
+    period: [from: number, until: number] | null;
+    peak: boolean;
+    trip: Trip | null;
+    seats?: number;
+    room_type?: RoomType;
+    /** Types of rooms, or facilities. */
+    needs?: string[];
+    closed?: Exclude<RoomStatus, 'active'> | null;
+    break?: string | null;
+    longest_walk?: number;
+};
+
+/** How far the latest check is. Null if there was none yet. */
+export type AuditState = {
+    status: 'waiting' | 'running' | 'done' | 'failed';
+    /** In percent. */
+    progress: number;
+    /** Whether it takes longer than usual. */
+    late: boolean;
+} | null;
+
+/** What the latest finished check found. */
+export type AuditResult = {
+    at: string;
+    classes: number;
+    problems: number;
+    levels: Record<Problem['level'], number>;
+    unchecked: Unchecked;
+    /** Whether some problems aren't kept, because there are too many. */
+    capped: boolean;
+    /** Whether something has changed since. */
+    outdated: boolean;
+};
+
+export type Schedule = {
+    id: number;
+    name: string;
+    /** Invented for development, not a schedule of IPB. */
+    synthetic: boolean;
+    /** The name of its semester. */
+    term: string;
+    /** How many. */
+    classes: number;
+    added_at: string;
+    /** Null for a command, or when that account is gone. */
+    added_by: string | null;
+};

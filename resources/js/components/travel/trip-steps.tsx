@@ -23,22 +23,40 @@ export function TripSteps({
                     {tn('travel.count_minutes', minutes)}
                 </p>
             </div>
-            <ol className="text-sm">
-                {trip.parts.map((step, index) => (
-                    <Row
-                        key={index}
-                        kind={step.kind}
-                        text={inWords(step, destination)}
-                        minutes={step.minutes}
-                    />
-                ))}
-                <Row
-                    kind="buffer"
-                    text={t('travel.step_buffer')}
-                    minutes={buffer}
-                />
-            </ol>
+            <StepList
+                parts={trip.parts}
+                buffer={buffer}
+                destination={destination}
+            />
         </section>
+    );
+}
+
+export function StepList({
+    parts,
+    buffer,
+    destination,
+}: {
+    parts: Step[];
+    buffer: number;
+    destination: string;
+}) {
+    return (
+        <ol className="text-sm">
+            {parts.map((step, index) => (
+                <Row
+                    key={index}
+                    kind={step.kind}
+                    text={inWords(step, destination)}
+                    minutes={step.minutes}
+                />
+            ))}
+            <Row
+                kind="buffer"
+                text={t('travel.step_buffer')}
+                minutes={buffer}
+            />
+        </ol>
     );
 }
 

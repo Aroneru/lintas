@@ -20,11 +20,13 @@ import {
     ClassPlace,
     ClassTime,
 } from '@/components/schedules/class-parts';
+import { UncheckedList } from '@/components/schedules/unchecked-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { t, tn } from '@/lib/i18n';
+import { index } from '@/routes/schedules';
 import { show, template } from '@/routes/schedules/import';
 import type { DescribedClass, Unchecked } from '@/schedules/types';
 import { groupsInWords } from '@/schedules/words';
@@ -156,7 +158,7 @@ export default function ImportSchedule({
                                     term: file.term,
                                 })}
                             </p>
-                            <UncheckedList unchecked={file.unchecked} />
+                            <UncheckedList unchecked={file.unchecked} open />
                             <UnusedColumns columns={file.unused} />
                             <SimilarNames added={file.new} />
                             <SaveForm {...form} file={file} />
@@ -224,26 +226,6 @@ function SaveForm({
             )}
         </Form>
     );
-}
-
-/** Without a room or a group, some problems can't be found. */
-function UncheckedList({ unchecked }: { unchecked: Unchecked }) {
-    const missing = (
-        ['time', 'room', 'size', 'groups', 'lecturers'] as const
-    ).filter((what) => unchecked[what] > 0);
-
-    return missing.length > 0 ? (
-        <div className="space-y-1 text-sm">
-            <p>{t('schedules.unchecked')}</p>
-            <ul className="list-disc space-y-0.5 pl-5">
-                {missing.map((what) => (
-                    <li key={what}>
-                        {tn(`schedules.unchecked_${what}`, unchecked[what])}
-                    </li>
-                ))}
-            </ul>
-        </div>
-    ) : null;
 }
 
 /** Probably a typing mistake, but only people know. */
@@ -429,5 +411,8 @@ function Classes({ file }: { file: CheckedFile }) {
 }
 
 ImportSchedule.layout = () => ({
-    breadcrumbs: [{ title: t('schedules.import_title'), href: show() }],
+    breadcrumbs: [
+        { title: t('schedules.title'), href: index() },
+        { title: t('schedules.import_title'), href: show() },
+    ],
 });

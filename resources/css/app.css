@@ -169,6 +169,12 @@
     h3 {
         text-wrap: balance;
     }
+
+    /* Browsers only draw and animate it themselves without any border rule. */
+    progress {
+        border: revert;
+        accent-color: var(--primary);
+    }
 }
 
 /*

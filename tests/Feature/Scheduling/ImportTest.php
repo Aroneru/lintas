@@ -194,9 +194,10 @@ it('shows what is in a file, and saves it as a new schedule after confirming', f
         ->and(Course::count())->toBe(1)
         ->and(StudentGroup::count())->toBe(0);
 
-    saveSchedule('Vokasi, versi awal')->assertSessionHasNoErrors();
+    $saved = saveSchedule('Vokasi, versi awal')->assertSessionHasNoErrors();
 
     $schedule = Schedule::firstWhere('name', 'Vokasi, versi awal');
+    $saved->assertRedirect("/schedules/{$schedule->id}");
     [$lecture, $practical, $recitation] = $schedule->classes()->with(['course', 'groups.parent', 'lecturers', 'facilities'])->orderBy('id')->get();
     expect($schedule->term->is($this->term))->toBeTrue()
         ->and($schedule->creator->is($this->scheduler))->toBeTrue()

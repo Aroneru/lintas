@@ -11,26 +11,27 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
     return (
         <nav aria-label={t('common.breadcrumb')} className="min-w-0 py-1">
-            <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {/* All in one flow, so a long name wraps like any other text. */}
+            <ol className="text-sm break-words text-muted-foreground">
                 {items.map((item, index) => (
-                    <li key={index} className="flex min-w-0 items-center gap-2">
+                    <li key={index} className="inline">
                         {index > 0 && (
                             <ChevronRight
                                 aria-hidden
-                                className="size-3.5 shrink-0"
+                                className="mx-2 inline size-3.5 align-[-0.125em]"
                             />
                         )}
                         {index < items.length - 1 ? (
                             <Link
                                 href={item.href}
-                                className="hover:text-foreground"
+                                className="underline underline-offset-4 hover:text-foreground"
                             >
                                 {item.title}
                             </Link>
                         ) : (
                             <span
                                 aria-current="page"
-                                className="min-w-0 break-words text-foreground"
+                                className="text-foreground"
                             >
                                 {item.title}
                             </span>

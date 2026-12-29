@@ -10,7 +10,7 @@
 | `seed/building_names.csv` | Names for 122 buildings that OpenStreetMap has no name for. 120 are **invented**; Gedung CA and CB at Cilibende were named by the project owner. Lintas uses them only while OpenStreetMap has no name, and never over a name changed in Lintas | This project |
 | `seed/rooms_synthetic.csv` | 60 **invented** rooms for development | This project |
 | `seed/schedule_synthetic.csv` | An **invented** schedule with 306 classes for 36 classes of students and 60 lecturers, in the columns of the template. The programmes, courses and lecturers don't exist | This project |
-| `seed/schedule_problems.csv` | The 50 problems that were put into that schedule, with their minutes. "first" and "second" are lines of its file. A test checks that Lintas finds exactly these | This project |
+| `seed/schedule_problems.csv` | Every problem that was put into that schedule, with its minutes. "first" and "second" are lines of its file. A test checks that Lintas finds exactly these | This project |
 | `seed/schedule_lecturer_times.csv`, `seed/schedule_room_blocks.csv` | When some of those lecturers can't come, and when some of the rooms are closed | This project |
 | `seed/terms.csv`, `seed/holidays.csv` | The semester from IPB's academic calendar, with the days on which classes don't meet | Dates: IPB. The rest: this project |
 | `seed/pickup_points.csv` | Where a driver can stop at each campus, for calculating routes | Coordinates: ODbL 1.0, © OpenStreetMap contributors. The rest: this project |

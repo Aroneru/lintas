@@ -1,4 +1,5 @@
 import { t, tn } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { groupsInWords, timeInWords } from '@/schedules/words';
 import type { DescribedClass } from '@/schedules/types';
 
@@ -66,7 +67,10 @@ export function ClassPlace({
     online,
     room,
     place,
-}: Pick<DescribedClass, 'online' | 'room' | 'place'>) {
+    className,
+}: Pick<DescribedClass, 'online' | 'room' | 'place'> & {
+    className?: string;
+}) {
     if (online) {
         return <span>{t('schedules.online')}</span>;
     }
@@ -80,7 +84,7 @@ export function ClassPlace({
     }
 
     return (
-        <span className="min-w-0">
+        <span className={cn('min-w-0', className)}>
             {room === null ? (
                 t('schedules.field')
             ) : (

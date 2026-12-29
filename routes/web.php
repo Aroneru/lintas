@@ -12,6 +12,8 @@ use App\Http\Controllers\Map\ZoneController;
 use App\Http\Controllers\Rooms\RoomBlockController;
 use App\Http\Controllers\Rooms\RoomController;
 use App\Http\Controllers\Rooms\RoomImportController;
+use App\Http\Controllers\Schedules\AuditController;
+use App\Http\Controllers\Schedules\ScheduleController;
 use App\Http\Controllers\Schedules\ScheduleImportController;
 use App\Http\Controllers\Travel\TravelController;
 use App\Http\Controllers\Travel\TravelDataController;
@@ -25,7 +27,7 @@ use Inertia\Inertia;
 
 // Any other text isn't a number that the database can look up, so there is no
 // such page.
-Route::patterns(array_fill_keys(['block', 'building', 'from', 'override', 'room', 'run', 'to', 'user', 'zone'], '[0-9]{1,18}'));
+Route::patterns(array_fill_keys(['block', 'building', 'from', 'override', 'room', 'run', 'schedule', 'to', 'user', 'zone'], '[0-9]{1,18}'));
 
 Route::inertia('/', 'welcome')->name('home');
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
@@ -78,6 +80,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('/', 'destroy')->name('destroy');
             Route::get('template.{format}', 'template')->whereIn('format', ['xlsx', 'csv'])->name('template');
         });
+
+        $gone = function (): RedirectResponse {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('common.gone')]);
+
+            return to_route('schedules.index');
+        };
+
+        Route::get('/', [ScheduleController::class, 'index'])->name('index');
+        Route::get('{schedule}', [ScheduleController::class, 'show'])->name('show')->missing($gone);
+        Route::delete('{schedule}', [ScheduleController::class, 'destroy'])->name('destroy')->missing($gone);
+        Route::post('{schedule}/audits', [AuditController::class, 'store'])->name('audits.store')->missing($gone);
     });
 
     Route::prefix('travel')->name('travel.')->group(function () {

@@ -80,8 +80,8 @@ export const distance = (metres: number): string => {
         : t('map.km', { km: number(metres / 1000) });
 };
 
-/** Such as "Senin, Rabu dan Jumat". */
-export const list = (parts: string[]): string =>
+/** Such as "Senin, Rabu dan Jumat", or with "atau" as the last word. */
+export const list = (parts: string[], word = t('common.and')): string =>
     parts.length > 1
-        ? `${parts.slice(0, -1).join(', ')} ${t('common.and')} ${parts.at(-1)}`
+        ? `${parts.slice(0, -1).join(', ')} ${word} ${parts.at(-1)}`
         : parts.join('');
