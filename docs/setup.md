@@ -50,6 +50,7 @@ Start Docker, then run `composer dev`. It starts the database, the app at <http:
 | `port is already allocated` | Choose another `DB_PORT` or `APP_PORT` in `.env`. While routes are calculated, it can also be `OSRM_WALK_PORT` or `OSRM_RIDE_PORT` |
 | `OSRM didn't start. Is Docker running?` | Start Docker, wait until it's ready, then run the command again. If Docker was running, the lines below the message say what went wrong. The routes you already had stay as they are |
 | `Vite manifest not found` | Run `npm run build`, or keep `composer dev` running |
+| The check of a schedule keeps waiting | Nothing works through the queue. `composer dev` and the app in Docker bring a worker, and `php artisan queue:work` starts one by hand |
 | Pages stay empty, and the browser can't reach port 5173 | Vite stopped but left the file `public/hot` behind. Run `composer dev` again, or delete that file |
 | The map shows outlines but no background | The computer is offline, or the tile server doesn't answer. Everything else still works. `MAP_TILE_URL` chooses another server |
 | An email doesn't arrive | `MAIL_MAILER=log` only writes emails to `storage/logs/laravel.log` |

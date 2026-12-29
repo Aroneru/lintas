@@ -71,6 +71,30 @@ async function check(path, cookie, expected, advice) {
     }
 }
 
+/** The page of the invented schedule, as soon as its problems are there. */
+async function schedule(cookie) {
+    const name = 'Jadwal contoh (data sintetis)';
+    const list = await read('/schedules', cookie);
+    const link = list.match(/href="(\/schedules\/\d+)"[^>]*>Jadwal contoh/);
+
+    if (!link) {
+        throw new Error(
+            `${app}/schedules: "${name}" is missing, run "php artisan lintas:seed" first.`,
+        );
+    }
+
+    // A worker looks for them after the data was put in.
+    for (let seconds = 0; seconds < 60; seconds++) {
+        if (/\d+ masalah di \d+ kelas/.test(await read(link[1], cookie))) {
+            return link[1];
+        }
+
+        await new Promise((done) => setTimeout(done, 1000));
+    }
+
+    throw new Error(`${app}${link[1]}: nothing checks it, see "worker".`);
+}
+
 /** The page of a trip. Zones have other numbers in every database. */
 async function trip(from, to, cookie) {
     const places = await read('/travel', cookie);
@@ -112,6 +136,7 @@ tiles.listen(TILES[1], '127.0.0.1');
 const connection = slow4g(Object.fromEntries([APP, TILES]));
 
 const student = await logIn('mahasiswa@example.test', 'password');
+const scheduler = await logIn('penjadwal@example.test', 'password');
 await check(
     '/map/dramaga',
     student,
@@ -165,6 +190,7 @@ rmSync('.lighthouseci', { recursive: true, force: true });
 
 // The pages take turns, so that a slow moment of the computer doesn't fall
 // on all three runs of one page.
+const problems = await schedule(scheduler);
 const pages = [
     ['/login'],
     ['/dashboard', student],
@@ -172,6 +198,8 @@ const pages = [
     ['/map/dramaga', student],
     ['/travel', student],
     [await trip('FEM', 'Cilibende', student), student],
+    [problems, scheduler],
+    [`${problems}/moves`, scheduler],
 ];
 for (let round = 0; round < 3 && measured; round++) {
     for (const [path, cookie] of pages) {

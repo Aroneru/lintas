@@ -24,7 +24,7 @@ Three things follow for the import:
 
 Partly. IPB has a public room search called TLS that shows codes, capacity and facilities without a login [I25]. I read a few room pages through the search index to understand the codes, and didn't collect the list.
 
-I recommend asking IPB for an official export. Some TLS rooms are managed by IPB's information systems institute (LMITD), so that is a good place to start. See [ADR 0010](../decisions/0010-room-and-personal-data.md).
+An official export from IPB would be the best source. Some TLS rooms are managed by IPB's information systems institute (LMITD), so that is a good place to ask. See [ADR 0010](../decisions/0010-room-and-personal-data.md).
 
 ## The template
 

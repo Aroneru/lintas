@@ -146,7 +146,7 @@ Codes such as [I30] refer to [sources.md](sources.md). The third column follows 
 | No. | What it decides | What Lintas does | For |
 |---|---|---|---|
 | 1 | The time grid | 50 minutes per SKS of lecture and 100 per SKS of practical, as settings. So a two-unit class that starts at 08:00 ends at 09:40, as in PPKU's schedule [I23]. Classes start on the hour | 3 |
-| 2 | Breaks | Every day 12:00–13:00, Friday 11:30–13:00. No class runs through them. Schedulers and super admins can change every break or turn it off, and one button keeps only the one on Friday | 3 |
+| 2 | Breaks | Every day 12:00–13:00, Friday 11:30–13:00. No class runs through them. Schedulers and super admins can change every break or switch it off, for example the daily one to keep only Friday | 3 |
 | 3 | The hours on Saturday | The same hours and breaks as on weekdays | 3 |
 | 4 | Whether team teaching blocks every lecturer every week | Each lecturer of a class can have weeks of their own. Without them, a lecturer attends every week | 3 |
 | 5 | The travel mode that sets the hard limit | The faster of walking and ojol. Nobody may be late: IPB's guide wants students in the room before class starts [I30] | 3 |

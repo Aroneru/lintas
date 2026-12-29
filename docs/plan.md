@@ -1,6 +1,6 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestones 1 and 2 are finished. Milestone 3 is being built ([steps](plans/2026-12-25-milestone-3.md)), with the [answers](research/06-questions.md#answers-so-far) that came in on 2026-12-24.
+**Status:** approved on 2026-12-18. Milestones 1 and 2 are finished. Milestone 3 is ready to be tried ([steps](plans/2026-12-25-milestone-3.md)). It uses the [answers](research/06-questions.md#answers-so-far) that came in on 2026-12-24.
 **Date:** 2026-12-18
 
 Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. It is also a way to learn scheduling algorithms and GIS.
@@ -113,7 +113,7 @@ OSRM runs only while the travel matrix is calculated.
 |---|---|
 | `app/Gis` | Campus, building, gate and zone shapes, OpenStreetMap import |
 | `app/Travel` | Routes from OSRM, times that people measured or set, the travel matrix |
-| `app/Academic` | Terms, courses, groups, lecturers, rooms, import of rooms |
+| `app/Academic` | Semesters, courses, groups, lecturers, rooms, import of rooms |
 | `app/ChangeLog` | Who changed what |
 | `app/Validation` | The scheduling rules |
 | `app/Solver` | Sends problems to the solver, keeps results, runs the benchmark |
@@ -221,21 +221,27 @@ The validator checks every result before it is saved. Milestone 5 starts by meas
 
 ## 9. What people will see
 
-**An audit result** (invented data):
+**An audit result** (from the invented schedule):
 
 ```
-✕ Tidak mungkin tiba tepat waktu                          Aturan wajib
-  Kelompok A1, semester 3 · Senin
+APK A, semester 1   Senin
 
-  13.00–15.50   Praktikum Basis Data   SIN-CLB-A1.04, Cilibende
-  16.00–16.50   Statistika             SIN-BRN-A2.02, Baranangsiang
-
-  Jeda 10 menit · Perlu 21 menit · Kurang 11 menit
-  Tercepat dengan ojol: jalan ke Pintu 2 (2), menunggu (5), perjalanan (6),
-  jalan ke ruang (3), cadangan (5)
-
-  [Lihat di peta]   [Cari waktu lain]
+o 15.00–15.50   SIN-CLB-C1.01    Logika Informatika
+|               Cilibende        Responsi SIN-APK103, 37 mahasiswa
+|
+X Tidak mungkin, kurang 11 menit. Jeda 10 menit, perlu 21 menit.
+:   Mengapa 21 menit?
+:     Jalan ke Pintu 2, Jalan Kumbang                              2 menit
+:     Menunggu ojol                                                5 menit
+:     Naik ojol ke Pintu masuk utama, Jalan Andi Hakim Nasoetion   6 menit
+:     Jalan ke Baranangsiang                                       3 menit
+:     Waktu cadangan                                               5 menit
+|
+o 16.00–17.40   SIN-BRN-B1.01    Dasar Pemrograman
+                Baranangsiang    Kuliah SIN-APK101, 37 mahasiswa
 ```
+
+The line between the two classes is their way: solid during a class, dotted in between. The explanation is folded until someone asks for it, and leads to the route on the map. Each class has a button to change it. Suggestions for another time come with Milestone 4.
 
 Travel problems have two levels, each with its own icon and words:
 
@@ -246,8 +252,8 @@ Travel problems have two levels, each with its own icon and words:
 
 ```
 Kelas berikutnya · Senin 16.00
-Statistika
-SIN-BRN-A2.02, Kampus Baranangsiang
+Dasar Pemrograman
+SIN-BRN-B1.01, Kampus Baranangsiang
 Berangkat paling lambat 15.39 · perlu 21 menit dari Cilibende
 [Lihat rute]
 ```
