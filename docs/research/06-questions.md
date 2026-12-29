@@ -15,7 +15,6 @@ Three things make this less work:
 | 1, 12 | Apakah 50 menit per SKS kuliah dan 100 menit per SKS praktikum berlaku di semua fakultas? Peraturan Rektor menyebut 170 menit untuk praktikum. Berapa menit per SKS untuk responsi? |
 | 2 | Adakah aturan resmi untuk istirahat siang dan salat Jumat? Dari pukul berapa sampai pukul berapa? |
 | 3 | Pukul berapa kelas pertama dimulai dan kelas terakhir selesai pada hari Sabtu? |
-| 44 | Kelas "TPL A" terdiri dari kelompok "TPL A P1" dan "TPL A P2". Apakah keduanya bersama saat kuliah dan terpisah saat praktikum? |
 | 47 | Kapan semester genap 2026/2027 dimulai, dan kapan UTS dan UAS-nya? |
 | 51 | Bolehkah kuliah biasa memakai laboratorium? Apakah laboratorium perlu waktu untuk disiapkan di antara dua kelas? |
 
@@ -120,7 +119,7 @@ Each trip starts and ends at a classroom door, not at a gate, and is kept with i
 
 ## Answers so far
 
-"Sekolah Vokasi" stands for someone who knows the classes there and answered from experience on 2026-12-24.
+"Sekolah Vokasi" stands for someone who knows the classes there and answered from experience on 2026-12-24, or on the date that is given.
 
 | No. | Answer | From |
 |---|---|---|
@@ -133,6 +132,7 @@ Each trip starts and ends at a classroom door, not at a gate, and is kept with i
 | 10 | The campus can't be asked for a schedule file | Sekolah Vokasi |
 | 12 | Usually at least one SKS every week for each course | Sekolah Vokasi |
 | 44 | A class such as "TPL A" consists of the groups "TPL A P1" and "TPL A P2". A group usually stays together in all courses | Sekolah Vokasi |
+| 44 | Whether "TPL A P1" and "TPL A P2" are together or apart depends. Both happen, in lectures and in practicals | Sekolah Vokasi, 2026-12-30 |
 | 45 | Only the lecturer has to be there. Nobody teaches two classes at the same time: another lecturer takes the parallel class | Sekolah Vokasi |
 | 46 | Usually in one block | Sekolah Vokasi |
 | 47 | IPB publishes the dates on Instagram. In the odd semester 2026/2027, classes start on 18 August, UTS is on 7–20 October, classes go on from 21 October, and UAS is on 9–22 December. The holidays on 17 and 25 August are made up on 5 and 6 October [I36] | Sekolah Vokasi, with a picture of the calendar |
@@ -188,7 +188,7 @@ Codes such as [I30] refer to [sources.md](sources.md). The third column follows 
 | 41 | Real building names | Invented ones such as "Gedung Fiktif A" | Any time |
 | 42 | Where rides to and from Dramaga start | The spot on the map is a guess | Any time |
 | 43 | Walking times in Dramaga | People can walk through all buildings that touch | Any time |
-| 44 | How groups are stored, and when a group is double-booked | A practical group belongs to one class and stays the same in all courses. "TPL A P1" belongs to "TPL A" because its name starts with it | 3 |
+| 44 | How groups are stored, and when a group is double-booked | A practical group belongs to one class and stays the same in all courses. "TPL A P1" belongs to "TPL A" because its name starts with it. Each class names its groups, all of "TPL A" or only one half, whether it is a lecture or a practical | 3 |
 | 45 | When a lecturer is double-booked | As soon as two of their classes overlap. Assistants aren't entered | 3 |
 | 46 | How many blocks a course gets | One block a week. A course with two has two rows in the file | 3 |
 | 47 | The dates of a semester, and in which weeks a class meets | A semester has its own dates and holidays. A class meets in all 14 weeks [I30], or in the weeks that are entered for it | 3 |

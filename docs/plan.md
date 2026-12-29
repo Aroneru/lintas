@@ -1,6 +1,6 @@
 # Lintas: plan
 
-**Status:** approved on 2026-12-18. Milestones 1 and 2 are finished. Milestone 3 is ready to be tried ([steps](plans/2026-12-25-milestone-3.md)). It uses the [answers](research/06-questions.md#answers-so-far) that came in on 2026-12-24.
+**Status:** approved on 2026-12-18. Milestones 1 to 3 are finished. Milestone 3 uses the [answers](research/06-questions.md#answers-so-far) that came in on 2026-12-24.
 **Date:** 2026-12-18
 
 Lintas finds, explains, prevents and repairs class schedules that people can't physically follow between IPB University's campuses. It is a portfolio project and an independent prototype, not an IPB system. It is also a way to learn scheduling algorithms and GIS.
