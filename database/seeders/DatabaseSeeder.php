@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         if (app()->isProduction()) {
-            Artisan::call('lintas:seed', ['--no-rooms' => true], $this->command->getOutput());
+            Artisan::call('lintas:seed', ['--no-invented' => true], $this->command->getOutput());
 
             return;
         }

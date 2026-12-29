@@ -23,9 +23,8 @@ final class Bulk
         self::giveNumbers(array_values(array_filter($models, fn (Model $model): bool => ! $model->exists)));
 
         foreach ($models as $model) {
-            $model->setUpdatedAt($now = $model->freshTimestamp());
-            if (! $model->exists) {
-                $model->setCreatedAt($now);
+            if ($model->usesTimestamps()) {
+                $model->updateTimestamps();
             }
         }
 

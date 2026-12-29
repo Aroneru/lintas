@@ -1,0 +1,49 @@
+rule,level,first,second,groups,lecturers,weeks,gap,trip,buffer,short,note
+TRAVEL_TOO_SHORT,broken,16,3,APK A,,"1-7, 9-15",10,16,5,11,The example of the specification
+LECTURER_UNAVAILABLE,broken,20,,,Dosen Fiktif 04,"1-7, 9-15",,,,,A lecturer who can't come in the morning
+LECTURER_UNAVAILABLE,broken,89,,,Dosen Fiktif 17,"1-7, 9-15",,,,,A lecturer who can't come in the afternoon
+LECTURER_UNAVAILABLE,broken,187,,,Dosen Fiktif 36,1-7,,,,,One of two lecturers can't come at that time
+LECTURER_OVERLAP,broken,275,278,,Dosen Fiktif 54,"1-7, 9-15",,,,,One lecturer in two lectures
+LECTURER_OVERLAP,broken,249,252,,Dosen Fiktif 49,"1-7, 9-15",,,,,"One lecturer in two practicals, one hour apart"
+LECTURER_OVERLAP,broken,12,15,,Dosen Fiktif 03,9-15,,,,,"One lecturer in two lectures, for half of the semester"
+GROUP_OVERLAP,broken,23,29,APK B,,"1-7, 9-15",,,,,Two lectures for the same students
+GROUP_OVERLAP,broken,172,178,PGN B P2,,"1-7, 9-15",,,,,Half of the students have a practical during a lecture
+GROUP_OVERLAP,broken,78,70,AKU A P1,,ganjil,,,,,"The same, but every other week"
+ROOM_OVERLAP,broken,207,221,,,"1-7, 9-15",,,,,Two lectures in one room
+ROOM_OVERLAP,broken,177,164,,,"1-7, 9-15",,,,,"Two practicals in one room, one hour apart"
+ROOM_OVERLAP,broken,184,235,,,genap,,,,,In one room every other week
+ROOM_TOO_SMALL,broken,53,,,,"1-7, 9-15",,,,,Two classes of students in a room for one
+ROOM_TOO_SMALL,broken,287,,,,"1-7, 9-15",,,,,More students than chairs
+ROOM_WRONG_TYPE,broken,75,,,,"1-7, 9-15",,,,,A practical in a lecture room
+ROOM_WRONG_TYPE,broken,284,,,,"1-7, 9-15",,,,,A lecture in a computer room
+ROOM_TOO_SMALL,broken,87,,,,"1-7, 9-15",,,,,Two classes of students in a laboratory
+ROOM_WRONG_TYPE,broken,87,,,,"1-7, 9-15",,,,,Two classes of students in a laboratory
+ROOM_LACKS_FACILITY,broken,283,,,,genap,,,,,A practical without water
+ROOM_LACKS_FACILITY,broken,130,,,,genap,,,,,A practical without enough computers
+ROOM_BLOCKED,broken,150,,,,5,,,,,In a computer room that is closed for a week
+ROOM_BLOCKED,broken,134,,,,10-11,,,,,In a room that is closed for two weeks
+ROOM_BLOCKED,broken,119,,,,9,,,,,In a room that is needed for a conference
+OUTSIDE_HOURS,broken,303,,,,"1-7, 9-15",,,,,Too late in the evening
+OUTSIDE_HOURS,broken,142,,,,"1-7, 9-15",,,,,A lecture of three SKS that starts too late
+BREAK_TIME,broken,238,,,,"1-7, 9-15",,,,,Runs into the lunch break
+BREAK_TIME,broken,288,,,,"1-7, 9-15",,,,,In the middle of the lunch break
+BREAK_TIME,broken,85,,,,"1-7, 9-15",,,,,During the Friday prayer
+TRAVEL_TOO_SHORT,tight,80,74,AKU B,,"1-7, 9-15",20,18,5,3,"The trip fits, but without time to spare"
+TRAVEL_TOO_SHORT,tight,237,224,TAN A,,"1-7, 9-15",10,9,5,4,On foot between two campuses in ten minutes
+TRAVEL_TOO_SHORT,tight,54,66,AKU A,,"1-7, 9-15",20,16,5,1,"One minute short, because of the traffic after 15:30"
+TRAVEL_TOO_SHORT,broken,49,43,APK A,,"1-7, 9-15",20,56,5,41,From the city to Dramaga
+TRAVEL_TOO_SHORT,broken,173,185,PGN A,,"1-7, 9-15",20,53,5,38,From Dramaga to the city
+TRAVEL_TOO_SHORT,broken,120,108,WIS B,,"1-7, 9-15",10,15,2,7,Between two faculties in ten minutes
+TRAVEL_TOO_SHORT,broken,200,204,PGN B P1,,"1-7, 9-15",20,22,5,7,"Only half of the students, after a practical"
+TRAVEL_TOO_SHORT,tight,232,230,TAN A P2,Dosen Fiktif 45,genap,20,18,5,3,"The same, but every other week"
+TRAVEL_TOO_SHORT,broken,121,122,WIS A,,"1-7, 9-15",20,56,5,41,An online class takes the time for the trip
+TRAVEL_TOO_SHORT,broken,205,202,,Dosen Fiktif 39,"1-7, 9-15",10,14,5,9,Only the lecturer has to move
+TRAVEL_TOO_SHORT,broken,258,261,,Dosen Fiktif 51,"1-7, 9-15",20,51,5,36,A lecturer on the way to Dramaga
+TRAVEL_TOO_SHORT,broken,162,170,,Dosen Fiktif 33,9-15,20,55,5,40,A lecturer who teaches half of the semester
+REGION_SAME_DAY,broken,233,227,TAN B,,"1-7, 9-15",320,,,,Students in two cities on one day
+REGION_SAME_DAY,broken,305,306,,Dosen Fiktif 59,"1-7, 9-15",130,,,,A lecturer in two cities on one day
+LECTURER_OVERLAP,broken,298,301,,Dosen Fiktif 58,"1-7, 9-15",,,,,A lecturer in two cities at the same time
+REGION_SAME_DAY,broken,298,301,,Dosen Fiktif 58,"1-7, 9-15",,,,,A lecturer in two cities at the same time
+LONG_WALK,broken,59,68,AKU B P2,,"1-7, 9-15",200,21,2,0,A long walk with enough time
+TRAVEL_TOO_SHORT,broken,45,37,APK A P2,,"1-7, 9-15",20,21,2,3,A long walk in twenty minutes
+LONG_WALK,broken,45,37,APK A P2,,"1-7, 9-15",20,21,2,3,A long walk in twenty minutes

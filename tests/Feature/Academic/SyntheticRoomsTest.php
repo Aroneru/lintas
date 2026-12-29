@@ -16,6 +16,6 @@ it('loads 60 invented rooms in 15 buildings, all marked as invented', function (
     expect(Room::firstWhere('code', 'SIN-CLB-A1.01')->capacity)->toBe(1);
 
     $real = Room::factory()->create();
-    $this->artisan('lintas:seed', ['--no-rooms' => true])->assertSuccessful()->expectsOutputToContain('Removed 60 invented rooms');
+    $this->artisan('lintas:seed', ['--no-invented' => true])->assertSuccessful()->expectsOutputToContain('Removed 60 invented rooms');
     expect(Room::pluck('id')->all())->toBe([$real->id]);
 });
