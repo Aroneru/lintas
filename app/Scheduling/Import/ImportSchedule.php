@@ -3,6 +3,7 @@
 namespace App\Scheduling\Import;
 
 use App\Academic\Models\Term;
+use App\Academic\NameLock;
 use App\ChangeLog\ChangeLog;
 use App\Models\User;
 use App\Scheduling\Actions\SaveClasses;
@@ -31,7 +32,7 @@ final class ImportSchedule
     public function handle(Table $file, Term $term, string $name, string $seen, ?User $by = null): Schedule
     {
         return DB::transaction(function () use ($file, $term, $name, $seen, $by): Schedule {
-            FileNames::lock();
+            NameLock::take();
             $report = $this->check->handle($file, $term);
 
             if ($report->refused() !== [] || $report->fingerprint() !== $seen) {

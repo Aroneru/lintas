@@ -3,6 +3,7 @@
 namespace App\Scheduling\Import;
 
 use App\Academic\GroupNames;
+use App\Academic\LecturerNames;
 use App\Academic\Models\Course;
 use App\Academic\Models\Lecturer;
 use App\Academic\Models\StudentGroup;
@@ -10,7 +11,6 @@ use App\Academic\Models\Term;
 use App\Support\SimilarNames;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -19,44 +19,18 @@ use Illuminate\Support\Str;
  */
 final class FileNames
 {
-    /** Any fixed number works, as long as nothing else uses it. */
-    private const int LOCK = 7_200_502;
-
     /** @var array<array-key, Course> By their code in capitals */
     private array $courses;
 
     private GroupNames $groups;
 
-    /** @var list<Lecturer> */
-    private array $everyone;
-
-    /** @var array<array-key, non-empty-list<Lecturer>> By their code or name in capitals */
-    private array $lecturers;
+    private LecturerNames $lecturers;
 
     public function __construct(private readonly Term $term)
     {
         $this->courses = Course::orderBy('id')->get()->keyBy(fn (Course $course): string => Str::upper($course->code))->all();
-        $this->groups = new GroupNames(StudentGroup::where('term_id', $term->id)->orderBy('id')->get());
-        $this->everyone = array_values(Lecturer::orderBy('id')->get()->all());
-
-        $codes = $names = [];
-        foreach ($this->everyone as $lecturer) {
-            $names[Str::upper($lecturer->name)][] = $lecturer;
-            if ($lecturer->code !== null) {
-                $codes[Str::upper($lecturer->code)] = [$lecturer];
-            }
-        }
-        // There is only one of each code, so it counts before a name.
-        $this->lecturers = $codes + $names;
-    }
-
-    /**
-     * Lets one transaction at a time add names, so two people who use a new
-     * course at the same moment don't add it twice.
-     */
-    public static function lock(): void
-    {
-        DB::select('select pg_advisory_xact_lock(?)', [self::LOCK]);
+        $this->groups = GroupNames::known($term);
+        $this->lecturers = LecturerNames::known();
     }
 
     public function course(string $code): ?Course
@@ -75,7 +49,7 @@ final class FileNames
 
         if ($group === null) {
             $this->groups->add($group = new StudentGroup([
-                'term_id' => $this->term->id, 'semester' => $semester, 'name' => $name, 'parent_id' => null, 'size' => null,
+                'term_id' => $this->term->id, 'semester' => $semester, 'name' => $name, 'parent_id' => null,
             ]));
         }
 
@@ -88,14 +62,13 @@ final class FileNames
      */
     public function lecturers(string $text): array
     {
-        $key = Str::upper($text);
+        $found = $this->lecturers->find($text);
 
-        if (! isset($this->lecturers[$key])) {
-            $this->everyone[] = $new = new Lecturer(['code' => null, 'name' => $text]);
-            $this->lecturers[$key] = [$new];
+        if ($found === []) {
+            $this->lecturers->add($found[] = new Lecturer(['code' => null, 'name' => $text]));
         }
 
-        return $this->lecturers[$key];
+        return $found;
     }
 
     /**
@@ -112,7 +85,7 @@ final class FileNames
     public function added(): array
     {
         $courses = $this->describe($this->courses, fn (Course $course): string => $course->code);
-        $lecturers = $this->describe($this->everyone, fn (Lecturer $lecturer): string => $lecturer->name, people: true);
+        $lecturers = $this->describe($this->lecturers->all(), fn (Lecturer $lecturer): string => $lecturer->name, people: true);
         $groups = [];
         foreach (collect($this->groups->all())->sortBy('semester')->groupBy(fn (StudentGroup $group): string => (string) $group->semester) as $semester) {
             array_push($groups, ...$this->describe($semester, fn (StudentGroup $group): string => $group->name));

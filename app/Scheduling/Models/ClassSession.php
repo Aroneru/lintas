@@ -7,9 +7,12 @@ use App\Academic\Models\Facility;
 use App\Academic\Models\Lecturer;
 use App\Academic\Models\Room;
 use App\Academic\Models\StudentGroup;
+use App\ChangeLog\Recorded;
 use App\Gis\Models\Zone;
 use App\Scheduling\Enums\ClassKind;
 use App\Scheduling\Enums\Delivery;
+use App\Scheduling\WeekText;
+use App\Validation\Weeks;
 use Database\Factories\ClassSessionFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Collection;
@@ -46,7 +49,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Facility> $facilities
  */
 #[UseFactory(ClassSessionFactory::class)]
-class ClassSession extends Model
+class ClassSession extends Model implements Recorded
 {
     /** @use HasFactory<ClassSessionFactory> */
     use HasFactory;
@@ -101,5 +104,57 @@ class ClassSession extends Model
     public function facilities(): BelongsToMany
     {
         return $this->belongsToMany(Facility::class, 'class_session_facility')->orderBy('name');
+    }
+
+    /** Where the room or the field is, such as "Dramaga FEM". */
+    public function place(): ?string
+    {
+        return $this->room?->building->place() ?? $this->zone?->label();
+    }
+
+    /** Such as "1–7", or null if this class is there every week. */
+    public function weeksInWords(): ?string
+    {
+        return $this->weeks === Weeks::ALL ? null : WeekText::write($this->weeks);
+    }
+
+    /**
+     * The weeks of each lecturer by their id. Null for all weeks of the class.
+     *
+     * @return list<array{int, string|null}>
+     */
+    public function lecturerWeeks(): array
+    {
+        return array_values($this->lecturers->map(function (Lecturer $lecturer): array {
+            $weeks = $lecturer->getRelation('pivot')->weeks;
+
+            return [$lecturer->id, $weeks === null ? null : WeekText::write($weeks)];
+        })->all());
+    }
+
+    public function recordedRelations(): array
+    {
+        return ['course', 'groups', 'lecturers', 'facilities', 'room.building.campus', 'room.building.zone', 'zone.campus'];
+    }
+
+    public function recordedValues(): array
+    {
+        return [
+            'course' => $this->course->recordedName(),
+            ...$this->only(['kind', 'units']),
+            'groups' => $this->groups->map(fn (StudentGroup $group): array => [$group->name, $group->semester])->all(),
+            'size' => $this->size,
+            'lecturers' => $this->lecturerWeeks(),
+            'time' => ['day' => $this->day, 'start' => $this->start_minute, 'minutes' => $this->minutes],
+            'weeks' => $this->weeksInWords(),
+            'place' => ['online' => $this->delivery === Delivery::Online, 'room' => $this->room?->code, 'place' => $this->place()],
+            'room_types' => $this->room_types,
+            'facilities' => $this->facilities->pluck('name')->all(),
+        ];
+    }
+
+    public function recordedName(): string
+    {
+        return $this->course->recordedName();
     }
 }

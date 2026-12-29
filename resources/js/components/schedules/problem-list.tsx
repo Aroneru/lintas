@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { CircleHelp, CircleX, TriangleAlert } from 'lucide-react';
+import { CircleHelp, CircleX, Pencil, TriangleAlert } from 'lucide-react';
 import { ClassPlace } from '@/components/schedules/class-parts';
 import { StepList } from '@/components/travel/trip-steps';
 import { clock } from '@/lib/format';
 import { t, tn } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
+import { edit as editClass } from '@/routes/schedules/classes';
 import { show as showTravel } from '@/routes/travel';
 import {
     hasRoute,
@@ -13,7 +14,7 @@ import {
     subject,
     verdict,
 } from '@/schedules/problems';
-import type { DescribedClass, Problem } from '@/schedules/types';
+import type { Problem, ProblemClass } from '@/schedules/types';
 import { groupsInWords } from '@/schedules/words';
 import '../../../css/problems.css';
 
@@ -24,7 +25,14 @@ const ICONS = {
 } as const;
 
 /** Problems in the given order, with a heading above each kind. */
-export function ProblemList({ problems }: { problems: Problem[] }) {
+export function ProblemList({
+    schedule,
+    problems,
+}: {
+    /** The id of the schedule that they are in. */
+    schedule: number;
+    problems: Problem[];
+}) {
     const kinds = [...new Set(problems.map(({ rule }) => rule))];
 
     return (
@@ -38,7 +46,11 @@ export function ProblemList({ problems }: { problems: Problem[] }) {
                         {problems
                             .filter(({ rule }) => rule === kind)
                             .map((problem) => (
-                                <Item key={problem.id} problem={problem} />
+                                <Item
+                                    key={problem.id}
+                                    schedule={schedule}
+                                    problem={problem}
+                                />
                             ))}
                     </ul>
                 </section>
@@ -47,7 +59,7 @@ export function ProblemList({ problems }: { problems: Problem[] }) {
     );
 }
 
-function Item({ problem }: { problem: Problem }) {
+function Item({ schedule, problem }: { schedule: number; problem: Problem }) {
     const { first, second, weeks, level } = problem;
     const Icon = ICONS[level];
     const short = verdict(problem);
@@ -74,7 +86,7 @@ function Item({ problem }: { problem: Problem }) {
                 </p>
             </div>
             <ol className="journey text-sm">
-                <Stop session={first} about={about} />
+                <Stop schedule={schedule} session={first} about={about} />
                 <li className="journey-why space-y-1" data-level={level}>
                     <Icon aria-hidden />
                     <p>
@@ -85,7 +97,9 @@ function Item({ problem }: { problem: Problem }) {
                     </p>
                     <Way problem={problem} />
                 </li>
-                {second && <Stop session={second} about={about} />}
+                {second && (
+                    <Stop schedule={schedule} session={second} about={about} />
+                )}
             </ol>
         </li>
     );
@@ -93,18 +107,21 @@ function Item({ problem }: { problem: Problem }) {
 
 /** One of the classes, on the line of the journey. */
 function Stop({
+    schedule,
     session,
     about,
 }: {
-    session: DescribedClass;
+    schedule: number;
+    session: ProblemClass;
     /** What the line above the problem says already. */
     about: string;
 }) {
-    const { start, minutes, code, course, kind, size } = session;
+    const { id, start, minutes, code, course, kind, size } = session;
     const groups = groupsInWords(session.groups);
+    const name = `${t(`schedules.kind_${kind}`)} ${code}`;
 
     return (
-        <li className="journey-stop grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-0.5 @xl:grid-cols-[6.5rem_10rem_minmax(0,1fr)]">
+        <li className="journey-stop grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-0.5 pr-10 @xl:grid-cols-[6.5rem_10rem_minmax(0,1fr)]">
             <span className="font-medium tabular-nums">
                 {start === null
                     ? tn('travel.count_minutes', minutes)
@@ -118,7 +135,7 @@ function Stop({
                 {course}
                 <span className="block text-muted-foreground">
                     {[
-                        `${t(`schedules.kind_${kind}`)} ${code}`,
+                        name,
                         groups !== about && groups,
                         size !== null && tn('schedules.count_students', size),
                     ]
@@ -126,6 +143,17 @@ function Stop({
                         .join(', ')}
                 </span>
             </span>
+            {/* Someone may have deleted it since. */}
+            {id !== null && (
+                <Link
+                    href={editClass([schedule, id])}
+                    aria-label={t('classes.edit', { name })}
+                    title={t('classes.edit_this')}
+                    className="absolute top-0 right-0 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground pointer-coarse:-right-1.5 pointer-coarse:size-11"
+                >
+                    <Pencil aria-hidden className="size-4" />
+                </Link>
+            )}
         </li>
     );
 }

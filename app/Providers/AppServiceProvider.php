@@ -13,6 +13,7 @@ use App\Gis\Models\Gate;
 use App\Gis\Models\Zone;
 use App\Http\ErrorPage;
 use App\Models\User;
+use App\Scheduling\Models\ClassSession;
 use App\Scheduling\Models\Schedule;
 use App\Scheduling\Models\ScheduleRules;
 use App\Travel\Models\TravelOverride;
@@ -110,6 +111,7 @@ class AppServiceProvider extends ServiceProvider
             'student_group' => StudentGroup::class,
             'lecturer' => Lecturer::class,
             'schedule' => Schedule::class,
+            'class' => ClassSession::class,
             'schedule_rules' => ScheduleRules::class,
             'travel_run' => TravelRun::class,
             'travel_override' => TravelOverride::class,

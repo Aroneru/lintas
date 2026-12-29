@@ -23,7 +23,6 @@ return new class extends Migration
             $table->unsignedSmallInteger('semester')->nullable();
             $table->string('name');
             $table->foreignId('parent_id')->nullable()->index()->constrained('student_groups')->nullOnDelete();
-            $table->unsignedSmallInteger('size')->nullable();
             $table->timestamps();
         });
 

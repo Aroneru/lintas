@@ -29,3 +29,18 @@ export function timeInWords({
         ? null
         : `${t(`day.${day}` as MessageKey)}, ${clock(start)}–${clock(start + minutes)}`;
 }
+
+/** Such as "SIN-CLB-A1.01, Cilibende", or "Lapangan, Dramaga Faperta". */
+export function placeInWords({
+    online,
+    room,
+    place,
+}: Pick<DescribedClass, 'online' | 'room' | 'place'>): string {
+    if (online) {
+        return t('schedules.online');
+    }
+
+    return place === null
+        ? t('schedules.no_room')
+        : `${room ?? t('schedules.field')}, ${place}`;
+}

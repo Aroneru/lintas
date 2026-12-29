@@ -65,12 +65,30 @@ class ChangeLogController extends Controller
     private function names(Collection $entries): array
     {
         $subjects = $entries->groupBy('subject_type')->map->pluck('subject_id');
-        $lecturers = $subjects->get('lecturer');
+        // Classes also have the numbers of their lecturers.
+        $lecturers = new Collection($entries->pluck('attribute_changes.*.lecturers')->flatten(2)->pluck(0))
+            ->merge($subjects->get('lecturer'))
+            ->filter()
+            ->unique();
 
         return [
             'user' => User::whereKey($entries->pluck('causer_id')->merge($subjects->get('user'))->filter()->unique())->pluck('name', 'id'),
-            'lecturer' => $lecturers === null ? new Collection : Lecturer::whereKey($lecturers->unique())->pluck('name', 'id'),
+            'lecturer' => $lecturers->isEmpty() ? $lecturers : Lecturer::whereKey($lecturers)->pluck('name', 'id'),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  Collection<int, string>  $lecturers  Names by id
+     * @return array<string, mixed> With names instead of the numbers of lecturers, or null for those who are gone
+     */
+    private function withNames(array $values, Collection $lecturers): array
+    {
+        if (isset($values['lecturers'])) {
+            $values['lecturers'] = array_map(fn (array $lecturer): array => [$lecturers->get($lecturer[0]), $lecturer[1]], $values['lecturers']);
+        }
+
+        return $values;
     }
 
     /**
@@ -79,8 +97,8 @@ class ChangeLogController extends Controller
      */
     private function entry(Activity $entry, array $names): array
     {
-        $old = $entry->attribute_changes['old'] ?? [];
-        $new = $entry->attribute_changes['attributes'] ?? [];
+        $old = $this->withNames($entry->attribute_changes['old'] ?? [], $names['lecturer']);
+        $new = $this->withNames($entry->attribute_changes['attributes'] ?? [], $names['lecturer']);
         $changes = $old + $new;
 
         // The page only says that an outline changed. And the number of a
@@ -99,6 +117,8 @@ class ChangeLogController extends Controller
                 : $entry->properties['name'] ?? null,
             // How people travel, for times between zones.
             'mode' => $entry->properties['mode'] ?? null,
+            // The one that a class is in.
+            'schedule' => $entry->properties['schedule'] ?? null,
             'event' => $entry->event,
             'source' => $entry->properties['source'] ?? null,
             'by' => $entry->causer_id === null ? null : ['name' => $names['user']->get($entry->causer_id)],

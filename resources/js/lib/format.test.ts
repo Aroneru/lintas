@@ -5,6 +5,7 @@ import {
     area,
     clock,
     day,
+    days,
     distance,
     moment,
     number,
@@ -62,6 +63,10 @@ describe('format', () => {
 
         setMessages('en', en);
         expect(day('2026-08-18')).toBe('Aug 18, 2026');
+        expect(days('2026-10-05', '2026-10-17')).toBe(
+            'Oct 5, 2026 – Oct 17, 2026',
+        );
+        expect(days('2026-10-05', '2026-10-05')).toBe('Oct 5, 2026');
     });
 
     it('writes numbers exactly like the browser would', () => {

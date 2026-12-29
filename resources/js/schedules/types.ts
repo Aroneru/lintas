@@ -10,6 +10,16 @@ export type WeeklyTime = {
     until: string;
 };
 
+/** When a semester is, each such as "2026-08-18". */
+export type TermDates = {
+    /** The first day with classes. */
+    starts_on: string;
+    midterm_from: string;
+    midterm_until: string;
+    finals_from: string;
+    finals_until: string;
+};
+
 /** A part of the day without classes. */
 export type Break = {
     name: string;
@@ -20,7 +30,8 @@ export type Break = {
 };
 
 /** See App\Scheduling\Enums\ClassKind. */
-export type ClassKind = 'lecture' | 'practical' | 'recitation';
+export const CLASS_KINDS = ['lecture', 'practical', 'recitation'] as const;
+export type ClassKind = (typeof CLASS_KINDS)[number];
 
 /** Each year has a "TPL A" of its own. */
 export type Group = [name: string, semester: number | null];
@@ -45,14 +56,52 @@ export type DescribedClass = {
     place: string | null;
 };
 
-/**
- * How many classes don't say enough to find every problem, such as those
- * without a room.
- */
-export type Unchecked = Record<
-    'time' | 'room' | 'size' | 'groups' | 'lecturers',
-    number
->;
+/** A class in the list of a schedule. */
+export type ClassRow = DescribedClass & {
+    id: number;
+    lecturers: { name: string; weeks: string | null }[];
+    /** Such as "1–7", or null for every week. */
+    weeks: string | null;
+    /** How many the latest finished check found. Null if there was none yet. */
+    problems: number | null;
+};
+
+/** Where a class is, see App\Scheduling\Enums\Delivery. */
+export type Delivery = 'on_site' | 'online' | 'field';
+
+/** What the form for a class starts with. */
+export type ClassValues = {
+    id: number;
+    /** Of its course. */
+    code: string;
+    course: string;
+    kind: ClassKind;
+    units: number | null;
+    /** Null for the usual length of its units. */
+    minutes: number | null;
+    groups: string[];
+    size: number | null;
+    /** Empty weeks mean all weeks of the class. */
+    lecturers: { name: string; weeks: string }[];
+    day: number | null;
+    /** Such as "08:00". */
+    start: string | null;
+    weeks: string;
+    delivery: Delivery;
+    /** The code of its room. */
+    room: string | null;
+    zone_id: number | null;
+    room_types: RoomType[];
+    facilities: string[];
+    version: string;
+};
+
+/** What a check needs to find every problem, see App\Scheduling\ClassList. */
+export const NEEDED = ['time', 'room', 'size', 'groups', 'lecturers'] as const;
+export type Needed = (typeof NEEDED)[number];
+
+/** How many classes are without it. */
+export type Unchecked = Record<Needed, number>;
 
 /** What can be wrong, see App\Validation\Rule. */
 export type Rule =
@@ -71,6 +120,12 @@ export type Rule =
     | 'ROOM_WRONG_TYPE'
     | 'ROOM_LACKS_FACILITY';
 
+/** A class as it was during the check. */
+export type ProblemClass = DescribedClass & {
+    /** Null if someone has deleted the class since. */
+    id: number | null;
+};
+
 /**
  * Something that is wrong with a class, or with two together. Everything in it
  * is as it was during the check, see App\Scheduling\AuditData.
@@ -88,8 +143,8 @@ export type Problem = {
     shortfall: number | null;
     /** The zones that they go between. */
     way: [from: number, to: number] | null;
-    first: DescribedClass;
-    second: DescribedClass | null;
+    first: ProblemClass;
+    second: ProblemClass | null;
     /** Who has the problem. */
     groups: Group[];
     /** Null for someone who is deleted by now. */

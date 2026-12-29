@@ -8,9 +8,9 @@ arch('places know nothing about rooms, travel times or pages')
     ->expect('App\Gis')
     ->not->toUse(['App\Academic', 'App\Http', 'App\Scheduling', 'App\Travel']);
 
-arch('rooms know nothing about pages')
+arch('rooms, groups and lecturers know nothing about schedules, travel times or pages')
     ->expect('App\Academic')
-    ->not->toUse(['App\Http', 'App\Scheduling']);
+    ->not->toUse(['App\Http', 'App\Scheduling', 'App\Travel']);
 
 arch('travel times know nothing about rooms or pages')
     ->expect('App\Travel')

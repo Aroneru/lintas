@@ -129,7 +129,7 @@ export function OutlineField({
 
     return (
         <fieldset className="grid gap-3">
-            <legend className="mb-1 text-sm leading-none font-medium">
+            <legend className="mb-1 text-sm leading-tight font-medium">
                 {t('outline.title')}
             </legend>
 

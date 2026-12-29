@@ -28,6 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { t, tn } from '@/lib/i18n';
 import { index } from '@/routes/schedules';
 import { show, template } from '@/routes/schedules/import';
+import { create as createTerm } from '@/routes/terms';
 import type { DescribedClass, Unchecked } from '@/schedules/types';
 import { groupsInWords } from '@/schedules/words';
 
@@ -72,7 +73,7 @@ export default function ImportSchedule({
     terms: Term[];
     file: CheckedFile | null;
 }) {
-    const { errors } = usePage().props;
+    const { auth, errors } = usePage().props;
     const { heading, input, form } = useAnswer(file);
     const upload = (
         <UploadForm
@@ -112,7 +113,17 @@ export default function ImportSchedule({
 
             {file === null ? (
                 terms.length === 0 ? (
-                    <Notice>{t('schedules.import_no_terms')}</Notice>
+                    <Notice>
+                        {t('schedules.import_no_terms')}{' '}
+                        {auth.can.manageRules && (
+                            <Link
+                                href={createTerm()}
+                                className="underline underline-offset-4"
+                            >
+                                {t('terms.add')}
+                            </Link>
+                        )}
+                    </Notice>
                 ) : (
                     <Steps
                         template={(format) => template.url(format)}

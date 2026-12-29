@@ -21,7 +21,6 @@ use Illuminate\Support\Carbon;
  * @property int|null $semester How far these students are, such as 3
  * @property string $name
  * @property int|null $parent_id
- * @property int|null $size
  * @property Carbon $updated_at
  * @property-read Term $term
  * @property-read StudentGroup|null $parent
@@ -34,6 +33,14 @@ class StudentGroup extends Model implements Recorded
     use HasFactory;
 
     protected $guarded = [];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['semester' => 'integer'];
+    }
 
     /** @return BelongsTo<Term, $this> */
     public function term(): BelongsTo
@@ -68,7 +75,7 @@ class StudentGroup extends Model implements Recorded
 
     public function recordedValues(): array
     {
-        return [...$this->only(['name', 'semester', 'size']), 'parent' => $this->parent?->name];
+        return [...$this->only(['name', 'semester']), 'parent' => $this->parent?->name];
     }
 
     public function recordedName(): string

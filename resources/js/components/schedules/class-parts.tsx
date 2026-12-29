@@ -1,7 +1,7 @@
 import { t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { groupsInWords, timeInWords } from '@/schedules/words';
-import type { DescribedClass } from '@/schedules/types';
+import type { ClassRow, DescribedClass } from '@/schedules/types';
 
 /** Which class this is, for the first column of a table. */
 export function ClassName({
@@ -27,13 +27,36 @@ export function ClassGroups({
     size,
 }: Pick<DescribedClass, 'groups' | 'size'>) {
     return (
-        <span className="min-w-0 break-words">
+        <span className="block min-w-0 text-balance break-words">
             {groupsInWords(groups)}
             {size !== null && (
                 <span className="block text-muted-foreground">
                     {tn('schedules.count_students', size)}
                 </span>
             )}
+        </span>
+    );
+}
+
+/** Who teaches this class. */
+export function ClassLecturers({ lecturers }: Pick<ClassRow, 'lecturers'>) {
+    return lecturers.length === 0 ? (
+        <span className="text-muted-foreground">
+            {t('classes.no_lecturer')}
+        </span>
+    ) : (
+        <span className="min-w-0 break-words">
+            {lecturers.map(({ name, weeks }, index) => (
+                <span key={index} className="block">
+                    {name}
+                    {weeks !== null && (
+                        <span className="text-muted-foreground">
+                            {' '}
+                            ({t('schedules.only_weeks', { weeks })})
+                        </span>
+                    )}
+                </span>
+            ))}
         </span>
     );
 }

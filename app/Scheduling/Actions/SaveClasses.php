@@ -2,7 +2,7 @@
 
 namespace App\Scheduling\Actions;
 
-use App\Academic\Actions\AddGroups;
+use App\Academic\Actions\SaveGroups;
 use App\Academic\Models\Facility;
 use App\Models\User;
 use App\Scheduling\ClassData;
@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
 class SaveClasses
 {
     public function __construct(
-        private AddGroups $addGroups,
+        private SaveGroups $saveGroups,
         private StartAudit $startAudit,
     ) {}
 
@@ -79,7 +79,7 @@ class SaveClasses
 
         Bulk::save($this->unsaved($courses));
         Bulk::save($this->unsaved($lecturers));
-        $this->addGroups->handle($schedule->term, $this->unsaved($groups));
+        $this->saveGroups->handle($schedule->term, $this->unsaved($groups));
     }
 
     /**

@@ -15,7 +15,6 @@ use App\Scheduling\Enums\ClassKind;
 use App\Scheduling\Enums\Delivery;
 use App\Scheduling\Models\ScheduleRules;
 use App\Scheduling\WeekText;
-use App\Support\SimilarNames;
 use App\Support\Table\Table;
 use App\Support\Text;
 use App\Validation\Weeks;
@@ -222,12 +221,10 @@ final class ScheduleFileCheck
                 $cells->refuse('dosen', __('schedules.cell_lecturer_twice', ['name' => $name, 'count' => count($found)]));
             }
 
-            $number = spl_object_id($found[0]);
-            $before = $lecturers[$number] ?? [$found[0], 0];
-            $lecturers[$number] = [$found[0], $when === null || $before[1] === null ? null : $when | $before[1]];
+            $lecturers[] = [$found[0], $when];
         }
 
-        return array_values($lecturers);
+        return ClassData::eachOnce($lecturers);
     }
 
     /** @return array{string, int|null} */
@@ -333,7 +330,7 @@ final class ScheduleFileCheck
             return [Delivery::Field, null, $zone?->id];
         }
 
-        $similar = new SimilarNames($this->rooms->all())->find($text);
+        $similar = $this->rooms->similar($text);
         $cells->refuse('ruang', $similar === null
             ? __('schedules.cell_room', ['code' => $text])
             : __('schedules.cell_room_similar', ['code' => $text, 'similar' => $similar]));

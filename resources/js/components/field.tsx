@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Radio } from '@/components/ui/radio';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -71,6 +73,35 @@ export function Field({
     );
 }
 
+/** A field for a whole number, which doesn't need much room. */
+export function NumberField({
+    label,
+    hint,
+    error,
+    optional = false,
+    ...input
+}: {
+    label: string;
+    hint?: string;
+    error?: string;
+    optional?: boolean;
+} & Omit<ComponentProps<typeof Input>, 'type' | 'required' | 'className'>) {
+    return (
+        <Field label={label} hint={hint} error={error} optional={optional}>
+            {(control) => (
+                <Input
+                    {...control}
+                    type="number"
+                    required={!optional}
+                    autoComplete="off"
+                    {...input}
+                    className="max-w-32"
+                />
+            )}
+        </Field>
+    );
+}
+
 /** Several checkboxes that answer one question. */
 export function CheckboxGroup({
     label,
@@ -91,7 +122,7 @@ export function CheckboxGroup({
 
     return (
         <fieldset className="grid gap-1">
-            <legend className="mb-1 text-sm leading-none font-medium">
+            <legend className="mb-1 text-sm leading-tight font-medium">
                 {label}
             </legend>
             <div className={className}>
@@ -120,6 +151,47 @@ export function CheckboxGroup({
                 ))}
             </div>
             <InputError id={`${id}-error`} message={error} />
+        </fieldset>
+    );
+}
+
+/** A question with one answer out of a few, which are all in sight. */
+export function RadioGroup<Value extends string>({
+    label,
+    name,
+    options,
+    selected,
+    onChoose,
+}: {
+    label: string;
+    name: string;
+    options: { value: Value; label: string }[];
+    /** What the form starts with. */
+    selected: Value;
+    /** For parts of the form that depend on the answer. */
+    onChoose?: (value: Value) => void;
+}) {
+    return (
+        <fieldset role="radiogroup" className="grid gap-1">
+            <legend className="mb-1 text-sm leading-tight font-medium">
+                {label}
+            </legend>
+            <div className="flex flex-wrap gap-x-6">
+                {options.map(({ value, label }) => (
+                    <label
+                        key={value}
+                        className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm pointer-coarse:py-2.5"
+                    >
+                        <Radio
+                            name={name}
+                            value={value}
+                            defaultChecked={value === selected}
+                            onChange={() => onChoose?.(value)}
+                        />
+                        {label}
+                    </label>
+                ))}
+            </div>
         </fieldset>
     );
 }

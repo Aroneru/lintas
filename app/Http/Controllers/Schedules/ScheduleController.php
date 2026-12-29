@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Schedules;
 use App\ChangeLog\ChangeLog;
 use App\Http\Controllers\Controller;
 use App\Scheduling\AuditData;
+use App\Scheduling\ClassList;
 use App\Scheduling\Models\Schedule;
 use App\Scheduling\ScheduleData;
 use App\Support\Text;
@@ -26,11 +27,12 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function show(Request $request, Schedule $schedule, ScheduleData $schedules, AuditData $audits): Response|RedirectResponse
+    public function show(Request $request, Schedule $schedule, ScheduleData $schedules, AuditData $audits, ClassList $classes): Response|RedirectResponse
     {
         $search = Text::clean($request->query('search'));
         $kind = Rule::tryFrom(Text::clean($request->query('kind')));
-        $problems = $schedule->result === null ? null : $audits->problems($schedule->result, $kind, $search);
+        $class = $request->filled('class') ? $classes->one($schedule, $request->integer('class')) : null;
+        $problems = $schedule->result === null ? null : $audits->problems($schedule->result, $kind, $search, $class['id'] ?? null);
 
         // A new check can find fewer problems than there were.
         if ($problems !== null && $problems->isEmpty() && $problems->currentPage() > 1) {
@@ -41,7 +43,9 @@ class ScheduleController extends Controller
             'schedule' => $schedules->about($schedule),
             'audit' => $audits->state($schedule->latestAudit),
             'result' => $audits->result($schedule),
-            'kinds' => $audits->kinds($schedule->result, $kind, $search),
+            // Whose problems these are, or null for all of them.
+            'class' => $class,
+            'kinds' => $audits->kinds($schedule->result, $kind, $search, $class['id'] ?? null),
             'problems' => $problems,
             'filters' => ['search' => $search, 'kind' => $kind->value ?? ''],
         ]);

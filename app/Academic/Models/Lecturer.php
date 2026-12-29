@@ -34,7 +34,7 @@ class Lecturer extends Model implements Recorded
 
     public function recordedRelations(): array
     {
-        return ['times'];
+        return ['times.term:id,name'];
     }
 
     /**
@@ -43,7 +43,9 @@ class Lecturer extends Model implements Recorded
      */
     public function recordedValues(): array
     {
-        return ['times' => $this->times->map(fn (LecturerTime $time): array => $time->only(['day', 'from', 'until']))->all()];
+        return ['times' => $this->times->map(fn (LecturerTime $time): array => [
+            ...$time->only(['day', 'from', 'until']), 'term' => $time->term->name,
+        ])->all()];
     }
 
     public function recordedName(): null

@@ -72,11 +72,12 @@ class AuditData
      * How many problems of each kind there are, with the chosen kind also if
      * the search finds none of it.
      *
+     * @param  int|null  $class  Only the problems of this class
      * @return list<array{rule: Rule, count: int}>
      */
-    public function kinds(?Audit $result, ?Rule $chosen, string $search): array
+    public function kinds(?Audit $result, ?Rule $chosen, string $search, ?int $class = null): array
     {
-        $counts = $result === null ? [] : $this->found($result, $search)->toBase()
+        $counts = $result === null ? [] : $this->found($result, $search, $class)->toBase()
             ->groupBy('rule')->selectRaw('rule, count(*) as count')->pluck('count', 'rule')->all();
 
         $kinds = array_map(fn (Rule $rule): array => ['rule' => $rule, 'count' => $counts[$rule->value] ?? 0], self::ORDER);
@@ -87,11 +88,12 @@ class AuditData
     /**
      * The problems themselves, of one kind or of all.
      *
+     * @param  int|null  $class  Only the problems of this class
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function problems(Audit $result, ?Rule $kind, string $search): LengthAwarePaginator
+    public function problems(Audit $result, ?Rule $kind, string $search, ?int $class = null): LengthAwarePaginator
     {
-        return $this->page($this->found($result, $search)
+        return $this->page($this->found($result, $search, $class)
             ->when($kind, fn (Builder $query, Rule $kind) => $query->where('rule', $kind)));
     }
 
@@ -131,6 +133,9 @@ class AuditData
                 ? null
                 : [$violation->from_zone_id, $violation->to_zone_id],
             ...$violation->details,
+            // What someone can change now, unless the class is gone.
+            'first' => ['id' => $violation->first_class_id, ...$violation->details['first']],
+            'second' => $violation->details['second'] === null ? null : ['id' => $violation->second_class_id, ...$violation->details['second']],
             // Only numbers are stored, so these are the names of today.
             'lecturers' => array_map(fn (int $id): ?string => $lecturers[$id] ?? null, $violation->details['lecturers']),
         ];
@@ -142,7 +147,7 @@ class AuditData
      *
      * @return Builder<AuditViolation>
      */
-    private function found(Audit $result, string $search): Builder
+    private function found(Audit $result, string $search, ?int $class): Builder
     {
         $taught = DB::table('class_session_lecturer')
             ->join('lecturers', 'lecturers.id', '=', 'lecturer_id')
@@ -150,6 +155,7 @@ class AuditData
             ->select('class_session_id');
 
         return AuditViolation::where('audit_id', $result->id)
+            ->when($class, fn (Builder $query, int $class) => $query->whereAny(['first_class_id', 'second_class_id'], $class))
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->where('search', 'ilike', Text::containing($search))
                 ->orWhereIn('first_class_id', $taught)

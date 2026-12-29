@@ -45,6 +45,23 @@ final readonly class ClassData
         public int $weeks,
     ) {}
 
+    /**
+     * Someone who is there twice comes in the weeks of both.
+     *
+     * @param  list<array{Lecturer, int|null}>  $lecturers  With their weeks, or null for all weeks of the class
+     * @return list<array{Lecturer, int|null}>
+     */
+    public static function eachOnce(array $lecturers): array
+    {
+        $once = [];
+        foreach ($lecturers as [$lecturer, $weeks]) {
+            $before = $once[spl_object_id($lecturer)] ?? [$lecturer, 0];
+            $once[spl_object_id($lecturer)] = [$lecturer, $weeks === null || $before[1] === null ? null : $weeks | $before[1]];
+        }
+
+        return array_values($once);
+    }
+
     /** @return array<string, mixed> All of it as plain values, to compare two of them */
     public function values(): array
     {

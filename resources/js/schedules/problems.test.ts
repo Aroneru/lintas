@@ -9,11 +9,12 @@ import {
     subject,
     verdict,
 } from '@/schedules/problems';
-import type { DescribedClass, Problem } from '@/schedules/types';
+import type { Problem, ProblemClass } from '@/schedules/types';
 
 beforeEach(() => setMessages('id', id));
 
-const session = (values: Partial<DescribedClass> = {}): DescribedClass => ({
+const session = (values: Partial<ProblemClass> = {}): ProblemClass => ({
+    id: 1,
     code: 'MK101',
     course: 'Basis Data',
     kind: 'lecture',

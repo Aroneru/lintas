@@ -3,6 +3,7 @@
 namespace App\Academic;
 
 use App\Academic\Models\Room;
+use App\Support\SimilarNames;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -52,10 +53,10 @@ final class RoomCodes
         return $this->owners[Str::upper($code)]['id'] ?? null;
     }
 
-    /** @return list<string> Without the other codes */
-    public function all(): array
+    /** The code that people probably mean with one that no room has. */
+    public function similar(string $code): ?string
     {
-        return array_values(array_unique(array_column($this->owners, 'code')));
+        return new SimilarNames(array_column($this->owners, 'code'))->find($code);
     }
 
     /** Why a room can't have this code, or null if it can. */

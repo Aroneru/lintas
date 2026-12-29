@@ -91,7 +91,7 @@ export default function ScheduleMoves({
                                 ? t('moves.none')
                                 : tn('moves.count', count)}
                         </h2>
-                        <ResultLimits result={result} />
+                        <ResultLimits schedule={schedule.id} result={result} />
                         {undrawn > 0 && (
                             <Notice>
                                 {tn('moves.undrawn', undrawn)}{' '}
@@ -219,7 +219,10 @@ function Moves({
                                         <Map aria-hidden />
                                         {t('moves.on_map')}
                                     </Button>
-                                    <ProblemList problems={problems.data} />
+                                    <ProblemList
+                                        schedule={schedule}
+                                        problems={problems.data}
+                                    />
                                     <Pagination
                                         page={problems}
                                         visit={{

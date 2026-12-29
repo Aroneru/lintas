@@ -8,10 +8,17 @@ import type { AuditResult } from '@/schedules/types';
 const MOST_OF_A_KIND = 1000;
 
 /** Problems that the numbers of a result leave out. */
-export function ResultLimits({ result }: { result: AuditResult }) {
+export function ResultLimits({
+    schedule,
+    result,
+}: {
+    /** Its id. */
+    schedule: number;
+    result: AuditResult;
+}) {
     return (
         <>
-            <UncheckedList unchecked={result.unchecked} />
+            <UncheckedList unchecked={result.unchecked} schedule={schedule} />
             {result.capped && (
                 <Notice>
                     {t('problems.capped', { most: number(MOST_OF_A_KIND) })}

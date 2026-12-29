@@ -384,13 +384,13 @@ it('explains every mistake', function (array $values, array $messages) {
     'an end before the start' => [['jam_selesai' => '08:00'], ['jam_selesai' => 'Harus setelah jam mulai.']],
     'until after midnight' => [['jam_mulai' => '23:00'], ['jam_mulai' => 'Kelas ini selesai setelah tengah malam.']],
     'a room that is written in another way' => [['ruang' => 'CLB1.01'], ['ruang' => 'Tidak ada ruang CLB1.01. Mungkin maksud Anda CLB 1.01.']],
-    'a room that nobody knows' => [['ruang' => 'XYZ'], ['ruang' => 'Tidak ada ruang XYZ. Tambahkan dulu di halaman Ruang, atau kosongkan sel ini.']],
+    'a room that nobody knows' => [['ruang' => 'XYZ'], ['ruang' => 'Tidak ada ruang XYZ. Tambahkan dulu di halaman Ruang, atau kosongkan.']],
     'a field that nobody knows' => [['ruang' => 'lapangan: Bulan'], ['ruang' => 'Tidak ada "Bulan" di peta. Tulis kampus dan zonanya, misalnya "lapangan: Cilibende".']],
     'a field without a place' => [['ruang' => 'lapangan'], ['ruang' => 'Tidak ada "" di peta. Tulis kampus dan zonanya, misalnya "lapangan: Cilibende".']],
     'a week without classes' => [['minggu' => '1-16'], ['minggu' => 'Tulis minggu kalender, misalnya 1-7, 9-15. Minggu 8 adalah UTS. Kosongkan kalau setiap minggu.']],
     'weeks of a lecturer without classes' => [['dosen' => 'Ani Contoh (1-14)'], ['dosen' => 'Minggu untuk Ani Contoh tidak jelas. Tulis minggu kalender, misalnya (1-7). Minggu 8 adalah UTS.']],
-    'a lecturer who never comes' => [['dosen' => 'Ani Contoh (9-15)', 'minggu' => '1-7'], ['dosen' => 'Tidak ada kelas ini di minggu untuk Ani Contoh.']],
-    'two lecturers with this name' => [['dosen' => 'budi contoh'], ['dosen' => 'Ada 2 dosen bernama budi contoh. Tulis kodenya.']],
+    'a lecturer who never comes' => [['dosen' => 'Ani Contoh (9-15)', 'minggu' => '1-7'], ['dosen' => 'Minggu untuk Ani Contoh di luar minggu kelas ini.']],
+    'two lecturers with this name' => [['dosen' => 'budi contoh'], ['dosen' => 'Nama budi contoh dipakai 2 dosen. Tulis kodenya.']],
 ]);
 
 it('compares the lines of a file with each other', function () {

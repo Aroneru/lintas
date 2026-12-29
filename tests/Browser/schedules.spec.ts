@@ -1,30 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './app';
+import { expect, tabTo, test } from './app';
+import { scheduleFile } from './schedule-file';
 
-const COLUMNS =
-    'kode_mk,nama_mk,jenis,sks,semester,kelompok,peserta,dosen,hari,jam_mulai,jam_selesai,ruang,jenis_ruang,fasilitas,minggu';
-
-/** Uploads a file with these rows, as someone who made it in Excel. */
-async function upload(page: Page, name: string, rows: string[]) {
-    await page.getByLabel('File jadwal').setInputFiles({
-        name,
-        mimeType: 'text/csv',
-        buffer: Buffer.from([COLUMNS, ...rows].join('\n')),
-    });
+async function upload(page: Page, name: string, classes: string[]) {
+    await page
+        .getByLabel('File jadwal')
+        .setInputFiles(scheduleFile(name, classes));
     await page.getByRole('button', { name: 'Periksa file' }).click();
-}
-
-/** Presses Tab until this has the focus, as someone without a mouse would. */
-async function tabTo(page: Page, target: Locator) {
-    for (let presses = 0; presses < 100; presses++) {
-        if (await target.evaluate((it) => it === document.activeElement)) {
-            return;
-        }
-
-        await page.keyboard.press('Tab');
-    }
-
-    throw new Error(`Tab never got to ${String(target)}`);
 }
 
 /** Such as 41, 20 and 61 from "kurang 41 menit. Jeda 20 menit, perlu 61". */
@@ -42,7 +24,7 @@ test.describe('as a scheduler', () => {
 
         await page.goto('/schedules/import');
         await expect(page.getByLabel('Semester')).toHaveValue(/\d+/);
-        await upload(page, 'Uji.csv', [
+        await upload(page, 'Uji', [
             lecture,
             'UJI101,,praktikum,1,3,UJI A P1,20,Budi Contoh,besok,13:00,,,,,',
         ]);
@@ -63,7 +45,7 @@ test.describe('as a scheduler', () => {
             0,
         );
 
-        await upload(page, 'Uji lagi.csv', [
+        await upload(page, 'Uji lagi', [
             lecture,
             'UJI101,,praktikum,1,3,UJI A P1,20,Budi Contoh,Selasa,13:00,,,,,1-7',
         ]);
@@ -103,17 +85,14 @@ test.describe('as a scheduler', () => {
         await expect(page).toHaveURL('/schedules/import');
 
         // Choosing a file is up to the computer itself.
-        await page.getByLabel('File jadwal').setInputFiles({
-            name: 'Terlalu jauh.csv',
-            mimeType: 'text/csv',
-            buffer: Buffer.from(
-                [
-                    COLUMNS,
+        await page
+            .getByLabel('File jadwal')
+            .setInputFiles(
+                scheduleFile('Terlalu jauh', [
                     'UJI201,Uji Cilibende,kuliah,2,3,UJI B,30,Cici Contoh,Kamis,08:00,,SIN-CLB-C2.02,,,',
                     'UJI202,Uji Dramaga,kuliah,2,3,UJI B,30,Dodi Contoh,Kamis,10:00,,SIN-DRM-A1.04,,,',
-                ].join('\n'),
-            ),
-        });
+                ]),
+            );
         await tabTo(page, page.getByRole('button', { name: 'Periksa file' }));
         await page.keyboard.press('Enter');
         await expect(
@@ -359,8 +338,10 @@ test.describe('in English, on a dark phone', () => {
         await page.getByRole('button', { name: 'Log in', exact: true }).tap();
         await page.waitForURL('/dashboard');
 
+        // The dashboard only shows the newest three, and other tests add some.
+        await page.getByRole('link', { name: 'All schedules' }).tap();
         await page
-            .getByRole('table', { name: 'Latest schedules' })
+            .getByRole('table', { name: 'Schedules' })
             .getByRole('link', { name: 'Jadwal contoh (data sintetis)' })
             .tap();
         await expect(page).toHaveURL('/schedules/1');

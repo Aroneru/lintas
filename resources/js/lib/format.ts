@@ -53,6 +53,10 @@ export function period(from: string, until: string): string {
 export const day = (date: string): string =>
     jakarta(`${date}T12:00:00+07:00`)[0];
 
+/** From one date until another, such as "5 Okt 2026 – 17 Okt 2026". */
+export const days = (from: string, until: string): string =>
+    from === until ? day(from) : `${day(from)} – ${day(until)}`;
+
 /** A time of the day: "15:50" or minutes since midnight, as "15.50". */
 export function clock(at: string | number): string {
     const time =

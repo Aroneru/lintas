@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { CircleCheck, Search } from 'lucide-react';
 import { Field } from '@/components/field';
 import { Pagination } from '@/components/pagination';
+import { ChosenClass } from '@/components/schedules/chosen-class';
 import { KindFilter } from '@/components/schedules/kind-filter';
 import { ProblemList } from '@/components/schedules/problem-list';
 import { ResultLimits } from '@/components/schedules/result-limits';
@@ -15,6 +16,7 @@ import { levelsInWords, resultInWords } from '@/schedules/audits';
 import type {
     AuditResult,
     AuditState,
+    ClassRow,
     Problem,
     Rule,
     Schedule,
@@ -26,6 +28,8 @@ type Props = {
     audit: AuditState;
     /** Null until a check has finished. */
     result: AuditResult | null;
+    /** Whose problems these are, or null for all classes. */
+    class: ClassRow | null;
     /** With this search, in the order in which they are shown. */
     kinds: { rule: Rule; count: number }[];
     problems: Paginated<Problem> | null;
@@ -34,12 +38,13 @@ type Props = {
 };
 
 /** What is new here when a check is done. */
-const CHANGES = ['kinds', 'problems'];
+const CHANGES = ['class', 'kinds', 'problems'];
 
 export default function ShowSchedule({
     schedule,
     audit,
     result,
+    class: chosen,
     kinds,
     problems,
     filters,
@@ -52,7 +57,21 @@ export default function ShowSchedule({
             title={t('problems.title')}
             refresh={CHANGES}
         >
-            {result && (
+            {chosen && (
+                <section aria-labelledby="class" className="space-y-5">
+                    <ChosenClass schedule={schedule.id} chosen={chosen} />
+                    {problems && (
+                        <>
+                            <ProblemList
+                                schedule={schedule.id}
+                                problems={problems.data}
+                            />
+                            <Pagination page={problems} />
+                        </>
+                    )}
+                </section>
+            )}
+            {!chosen && result && (
                 <section aria-labelledby="result" className="space-y-5">
                     <div className="space-y-3">
                         <div>
@@ -72,7 +91,7 @@ export default function ShowSchedule({
                                 {levelsInWords(result)}
                             </p>
                         </div>
-                        <ResultLimits result={result} />
+                        <ResultLimits schedule={schedule.id} result={result} />
                     </div>
                     {result.problems > 0 && problems && (
                         <Problems
@@ -161,7 +180,7 @@ function Problems({
                         </Link>
                     )}
                 </div>
-                <ProblemList problems={problems.data} />
+                <ProblemList schedule={schedule.id} problems={problems.data} />
                 <Pagination page={problems} />
             </div>
         </div>

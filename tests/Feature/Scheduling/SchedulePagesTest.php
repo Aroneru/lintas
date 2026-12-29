@@ -106,9 +106,9 @@ describe('the page of a schedule', function () {
     it('says who has a problem, with which classes, where, and the minutes', function () {
         $group = $this->world->group('TPL A');
         $lecturer = Lecturer::factory()->create(['name' => 'Ani Contoh']);
-        foreach ($this->world->example($group) as $class) {
-            $class->lecturers()->attach($lecturer);
-        }
+        [$first, $second] = $this->world->example($group);
+        $first->lecturers()->attach($lecturer);
+        $second->lecturers()->attach($lecturer);
         $this->world->check();
 
         expect(onSchedulePage('problems.data'))->toEqual([[
@@ -121,11 +121,11 @@ describe('the page of a schedule', function () {
             'shortfall' => 15,
             'way' => [$this->world->cilibende->id, $this->world->baranangsiang->id],
             'first' => [
-                'code' => 'MK101', 'course' => 'Basis Data', 'kind' => 'recitation', 'groups' => [['TPL A', 3]], 'size' => 38,
+                'id' => $first->id, 'code' => 'MK101', 'course' => 'Basis Data', 'kind' => 'recitation', 'groups' => [['TPL A', 3]], 'size' => 38,
                 'day' => 1, 'start' => 900, 'minutes' => 50, 'online' => false, 'room' => 'CLB 1.01', 'place' => 'Cilibende',
             ],
             'second' => [
-                'code' => 'MK102', 'course' => 'Statistika', 'kind' => 'lecture', 'groups' => [['TPL A', 3]], 'size' => null,
+                'id' => $second->id, 'code' => 'MK102', 'course' => 'Statistika', 'kind' => 'lecture', 'groups' => [['TPL A', 3]], 'size' => null,
                 'day' => 1, 'start' => 960, 'minutes' => 100, 'online' => false, 'room' => 'BRN 2.02', 'place' => 'Baranangsiang',
             ],
             'groups' => [['TPL A', 3]],

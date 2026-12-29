@@ -103,14 +103,14 @@ it('still makes sense when the person or the room is gone', function () {
 it('names a lecturer only as long as the lecturer is there', function () {
     $lecturer = Lecturer::factory()->create(['code' => 'D01', 'name' => 'Ani Contoh']);
     ChangeLog::record($lecturer, fn () => $lecturer->times()->create([
-        'term_id' => Term::factory()->create()->id, 'day' => 1, 'from' => '08:00', 'until' => '10:00',
+        'term_id' => Term::factory()->create(['name' => 'Gasal 2026/2027'])->id, 'day' => 1, 'from' => '08:00', 'until' => '10:00',
     ]));
 
     [$entry] = entries();
     expect($entry)->toMatchArray([
         'kind' => 'lecturer',
         'name' => 'Ani Contoh',
-        'changes' => [['field' => 'times', 'old' => [], 'new' => [['day' => 1, 'from' => '08:00', 'until' => '10:00']]]],
+        'changes' => [['field' => 'times', 'old' => [], 'new' => [['day' => 1, 'from' => '08:00', 'until' => '10:00', 'term' => 'Gasal 2026/2027']]]],
     ])
         ->and(Activity::sole()->toJson())->not->toContain('Ani', 'D01');
 
@@ -154,7 +154,7 @@ it('finds entries by kind and by person', function () {
     expect($page->inertiaProps('filters'))->toBe(['kind' => 'room', 'person' => ''])
         ->and($page->inertiaProps('kinds'))->toBe([
             'user', 'campus', 'zone', 'building', 'room', 'term', 'course', 'student_group', 'lecturer',
-            'schedule', 'schedule_rules', 'travel_run', 'travel_override', 'travel_settings',
+            'schedule', 'class', 'schedule_rules', 'travel_run', 'travel_override', 'travel_settings',
         ])
         ->and($page->inertiaProps('people'))->toBe([
             ['id' => $this->manager->id, 'name' => 'Pengelola Contoh'],

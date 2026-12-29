@@ -5,9 +5,17 @@ import { t, tn } from '@/lib/i18n';
 import type { MessageKey } from '@/lib/i18n';
 import type { Role } from '@/types';
 import { roomFields } from '@/rooms/fields';
+import type { RoomType } from '@/rooms/types';
 import { daysInWords, hours } from '@/travel/peak-hours';
 import type { PeakHours } from '@/travel/types';
-import type { Break, WeeklyTime } from '@/schedules/types';
+import type {
+    Break,
+    ClassKind,
+    DescribedClass,
+    Group,
+    WeeklyTime,
+} from '@/schedules/types';
+import { groupsInWords, placeInWords, timeInWords } from '@/schedules/words';
 
 /** Everything that the change log keeps, see App\ChangeLog\Recorded. */
 export type Kind =
@@ -20,6 +28,7 @@ export type Kind =
     | 'student_group'
     | 'lecturer'
     | 'schedule'
+    | 'class'
     | 'schedule_rules'
     | 'travel_run'
     | 'travel_override'
@@ -66,20 +75,61 @@ export const fields: Record<Kind, Record<string, Field>> = {
         name: field('groups.name', asIs),
         semester: field('groups.semester', number),
         parent: field('groups.parent', asIs),
-        size: field('groups.size', number),
     },
     lecturer: {
-        times: field('lecturers.times', (times: WeeklyTime[]) =>
-            times.map(
-                (time) =>
-                    `${t(`day.${time.day}` as MessageKey)} ${hours(time)}`,
-            ),
+        times: field(
+            'lecturers.times',
+            (times: (WeeklyTime & { term: string })[]) =>
+                times.map(
+                    (time) =>
+                        `${t(`day.${time.day}` as MessageKey)} ${hours(time)} (${time.term})`,
+                ),
         ),
     },
     schedule: {
         name: field('schedules.name', asIs),
         term: field('schedules.term', asIs),
         classes: field('schedules.classes', number),
+    },
+    class: {
+        course: field('schedules.course', asIs),
+        kind: field('classes.kind', (kind: ClassKind) =>
+            t(`schedules.kind_${kind}`),
+        ),
+        units: field('classes.units', number),
+        groups: field('schedules.groups', (groups: Group[]) =>
+            groups.map((group) => groupsInWords([group])),
+        ),
+        size: field('classes.size', number),
+        lecturers: field(
+            'schedules.lecturer',
+            // Without a name for someone who is deleted by now.
+            (lecturers: [name: string | null, weeks: string | null][]) =>
+                lecturers.map(([name, weeks]) =>
+                    [
+                        name ?? t('lecturers.deleted'),
+                        weeks !== null &&
+                            `(${t('schedules.only_weeks', { weeks })})`,
+                    ]
+                        .filter(Boolean)
+                        .join(' '),
+                ),
+        ),
+        time: field(
+            'schedules.time',
+            (time: Pick<DescribedClass, 'day' | 'start' | 'minutes'>) =>
+                timeInWords(time) ??
+                `${t('schedules.no_time')}, ${inMinutes(time.minutes)}`,
+        ),
+        weeks: field('classes.weeks', asIs),
+        place: field('schedules.place', placeInWords),
+        room_types: field('classes.room_types', (types: RoomType[]) =>
+            types.map((type) => t(`rooms.type_${type}`)),
+        ),
+        facilities: field(
+            'classes.needed_facilities',
+            (names: string[]) => names,
+        ),
     },
     schedule_rules: {
         days: field('rules.days', (days: number[]) =>

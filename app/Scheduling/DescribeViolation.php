@@ -98,7 +98,7 @@ final class DescribeViolation
             'minutes' => $class->minutes,
             'online' => $session->online,
             'room' => $class->room?->code,
-            'place' => $class->room?->building->place() ?? $class->zone?->label(),
+            'place' => $class->place(),
         ];
     }
 
