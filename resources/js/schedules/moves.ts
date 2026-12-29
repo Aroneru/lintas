@@ -11,6 +11,10 @@ export const countOf = ({ levels }: MoveLine): number =>
 export const worstLevel = ({ levels }: MoveLine): Problem['level'] =>
     LEVELS.find((level) => levels[level] > 0) ?? 'unknown';
 
+/** In pixels. Twice as many moves are two pixels more. */
+export const widthOf = (line: MoveLine): number =>
+    Math.round(Math.min(3 + 2 * Math.log2(countOf(line)), 11) * 10) / 10;
+
 /** How a line of this width looks: solid, dashed or dotted. */
 export function lookOf(
     level: Problem['level'],

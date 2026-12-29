@@ -93,6 +93,32 @@ test('a line or its number on the map opens its row', async ({ page }) => {
     await expect(row).toBeInViewport();
 });
 
+test.describe('when the code of the map cannot load', () => {
+    test.use({ expectedError: /ERR_FAILED/ });
+
+    test('a drawing of the lines and the list stay', async ({ page }) => {
+        await page.route(/\/moves-map-[\w-]+\.js$/, (route) => route.abort());
+        await page.goto('/schedules/1/moves');
+
+        await expect(
+            page.getByText(
+                'Peta tidak bisa dimuat. Semua perpindahan tetap ada di daftar.',
+            ),
+        ).toBeVisible();
+        const drawing = page.locator('main img[src^="data:image/svg+xml"]');
+        await expect(drawing).toBeVisible();
+        // A picture that a browser can't read has no size.
+        expect(
+            await drawing.evaluate(
+                (it) => (it as HTMLImageElement).naturalWidth,
+            ),
+        ).toBeGreaterThan(600);
+
+        await rowOf(page, 'Gunung Gede – Baranangsiang').press('Enter');
+        await expect(page.getByRole('heading', { level: 4 })).toHaveCount(4);
+    });
+});
+
 test.describe('on a phone', () => {
     test.use({
         viewport: { width: 360, height: 740 },

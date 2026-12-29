@@ -211,6 +211,26 @@ describe('MovesMap', () => {
         expect(element.querySelector('.move-chosen')).toBeNull();
     });
 
+    it('measures all labels at once', () => {
+        // After a change, the first question about a size makes a phone work
+        // out the whole page again.
+        const there = new Set<number>();
+        vi.spyOn(
+            HTMLElement.prototype,
+            'offsetWidth',
+            'get',
+        ).mockImplementation(() => {
+            there.add(element.querySelectorAll('.map-label').length);
+
+            return 20;
+        });
+
+        open(toCity, inCity);
+
+        // Leaflet asks once before that. Then three names and two numbers.
+        expect([...there]).toEqual([0, 5]);
+    });
+
     it('leaves out what has no room, until someone comes closer', () => {
         pretendSize(110, 22);
         const map = open(

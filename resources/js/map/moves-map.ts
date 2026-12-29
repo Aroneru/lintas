@@ -1,12 +1,12 @@
 import L from 'leaflet';
 import { t } from '@/lib/i18n';
-import { arc, bends } from '@/map/arcs';
 import type { Point } from '@/map/arcs';
 import { arrange } from '@/map/arrange';
 import { label, text } from '@/map/base-map';
 import type { MapOptions } from '@/map/base-map';
+import { isRing, nearby, waysOf } from '@/map/move-ways';
 import { PageMap } from '@/map/page-map';
-import { countOf, lookOf, worstLevel } from '@/schedules/moves';
+import { countOf, lookOf, widthOf, worstLevel } from '@/schedules/moves';
 import type { MoveLine, MovePlace } from '@/schedules/types';
 import '../../css/moves.css';
 
@@ -28,13 +28,13 @@ type Drawn = {
     paths: L.Path[];
 };
 
+type Size = { width: number; height: number };
+
 /** Something to read that moves aside for others. */
-type Reading = {
+type Reading = Size & {
     marker: L.Marker;
-    width: number;
-    height: number;
     /** Where it can be at the current zoom, the best spot first. */
-    spots: () => Point[];
+    spots: (size: Size) => Point[];
     /** The lines that it belongs to. */
     keys: string[];
 };
@@ -83,8 +83,13 @@ export class MovesMap extends PageMap {
         this.readings.clearLayers();
         this.toRead = [];
         this.chosen = null;
-        this.drawn = this.waysOf(lines).map((way, index) =>
-            this.path(lines[index], way, onChoose),
+        this.drawn = waysOf(lines, (at) => this.map.project(at, ZOOM)).map(
+            (way, index) =>
+                this.path(
+                    lines[index],
+                    way.map(({ x, y }) => this.map.unproject([x, y], ZOOM)),
+                    onChoose,
+                ),
         );
 
         // All of one kind before the next, so no line has a gap where the
@@ -121,32 +126,11 @@ export class MovesMap extends PageMap {
     }
 
     showAll(animate = !this.still): void {
-        const near = this.drawn.filter(({ line }) => !line.far);
-        const ways = (near.length > 0 ? near : this.drawn).flatMap(
-            ({ way }) => way,
-        );
+        const ways = nearby(this.drawn).flatMap(({ way }) => way);
 
         if (ways.length > 0) {
             this.moveTo(L.latLngBounds(ways), animate);
         }
-    }
-
-    private waysOf(lines: MoveLine[]): L.LatLng[][] {
-        const ends = lines.map(({ between }): [Point, Point] => {
-            const [from, to] = between.map(({ at }) =>
-                this.map.project(at, ZOOM),
-            );
-
-            return [from, to];
-        });
-
-        return bends(ends).map((bend, index) =>
-            isRing(lines[index])
-                ? [L.latLng(lines[index].between[0].at)]
-                : arc(ends[index], bend).map(({ x, y }) =>
-                      this.map.unproject([x, y], ZOOM),
-                  ),
-        );
     }
 
     private path(
@@ -155,8 +139,7 @@ export class MovesMap extends PageMap {
         onChoose: (key: string) => void,
     ): Drawn {
         const level = worstLevel(line);
-        // Twice as many moves are two pixels more.
-        const weight = Math.min(3 + 2 * Math.log2(countOf(line)), 11);
+        const weight = widthOf(line);
         const { dashes, cap } = lookOf(level, weight);
         const draw = (options: L.PathOptions): L.Path =>
             isRing(line)
@@ -222,16 +205,27 @@ export class MovesMap extends PageMap {
             ...this.drawn.map((drawn) => this.count(drawn, onChoose)),
             ...all.filter((name) => !isCampus(name)),
         ];
+        this.measure();
+    }
+
+    /**
+     * All at once. Each time after something was added, the browser would have
+     * to work out the whole page again to answer how large something is.
+     */
+    private measure(): void {
+        for (const reading of this.toRead) {
+            const element = reading.marker.getElement()!
+                .firstElementChild as HTMLElement;
+            reading.width = element.offsetWidth;
+            reading.height = element.offsetHeight;
+        }
     }
 
     private name({ short, at }: MovePlace, key: string): Reading {
-        const size = this.add(label(short, at));
-        const { width, height } = size;
-
         return {
-            ...size,
+            ...this.add(label(short, at)),
             keys: [key],
-            spots: () => {
+            spots: ({ width, height }) => {
                 const { x, y } = this.map.latLngToLayerPoint(at);
                 const up = height / 2 + DOT + 5;
                 const aside = width / 2 + DOT + 5;
@@ -289,18 +283,9 @@ export class MovesMap extends PageMap {
         };
     }
 
-    /** Puts something on the map, and measures it there. */
-    private add(
-        marker: L.Marker,
-    ): Pick<Reading, 'marker' | 'width' | 'height'> {
-        marker.addTo(this.readings);
-        const element = marker.getElement()!.firstElementChild as HTMLElement;
-
-        return {
-            marker,
-            width: element.offsetWidth,
-            height: element.offsetHeight,
-        };
+    /** Puts something on the map. How large it is there comes later. */
+    private add(marker: L.Marker): Size & { marker: L.Marker } {
+        return { marker: marker.addTo(this.readings), width: 0, height: 0 };
     }
 
     /**
@@ -326,7 +311,7 @@ export class MovesMap extends PageMap {
             readings.map(({ width, height, spots }) => ({
                 width,
                 height,
-                spots: spots(),
+                spots: spots({ width, height }),
             })),
             dots,
         ).forEach((spot, index) => {
@@ -357,6 +342,3 @@ export class MovesMap extends PageMap {
         }
     }
 }
-
-const isRing = ({ between: [one, other] }: MoveLine): boolean =>
-    one.name === other.name;

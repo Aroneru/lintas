@@ -1,7 +1,15 @@
+import type { Page } from '@playwright/test';
 import { expect, tabTo, test } from './app';
 import { importSchedule } from './schedule-file';
 
 test.use({ person: 'penjadwal' });
+
+/**
+ * Types a time in the morning. Some computers count to 12 and also want an "a"
+ * for "AM". The others ignore it.
+ */
+const typeMorning = (page: Page, time: string) =>
+    page.keyboard.type(`${time}a`);
 
 test('the keyboard alone adds a class, corrects it and deletes it', async ({
     page,
@@ -36,7 +44,7 @@ test('the keyboard alone adds a class, corrects it and deletes it', async ({
     await tabTo(page, page.getByLabel('Hari'));
     await keyboard.type('Senin');
     await tabTo(page, page.getByLabel('Jam mulai'));
-    await keyboard.type('0900');
+    await typeMorning(page, '0900');
     await expect(
         page.getByText('Selesai 10.40, setelah 100 menit'),
     ).toBeVisible();
@@ -60,7 +68,7 @@ test('the keyboard alone adds a class, corrects it and deletes it', async ({
     await tabTo(page, change);
     await keyboard.press('Enter');
     await tabTo(page, page.getByLabel('Jam mulai'));
-    await keyboard.type('1000');
+    await typeMorning(page, '1000');
     await tabTo(page, save);
     await keyboard.press('Enter');
     await expect(problems).toHaveText('Tidak ada masalah');

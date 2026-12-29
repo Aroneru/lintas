@@ -26,6 +26,11 @@ type Props<M extends PageMap> = {
         failed: string;
         tilesFailed: string;
     };
+    /**
+     * A drawing of what the map is about, for until it is ready. It also stays
+     * when the map can't load. The address of a picture.
+     */
+    preview?: string;
     /** Its height. The place is kept free, so nothing moves when it loads. */
     className: string;
 };
@@ -37,6 +42,7 @@ export function MapArea<M extends PageMap>({
     map,
     onReady,
     texts,
+    preview,
     className,
 }: Props<M>) {
     const id = useId();
@@ -124,9 +130,19 @@ export function MapArea<M extends PageMap>({
                         </div>
                     </div>
                 ) : (
-                    <p className="absolute top-2.5 left-2.5 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground">
-                        {failed ? texts.failed : t('map.loading')}
-                    </p>
+                    <>
+                        {preview && (
+                            // The dark theme turns it around, like the tiles.
+                            <img
+                                src={preview}
+                                alt=""
+                                className="absolute inset-0 size-full dark:hue-rotate-180 dark:invert"
+                            />
+                        )}
+                        <p className="absolute top-2.5 left-2.5 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground">
+                            {failed ? texts.failed : t('map.loading')}
+                        </p>
+                    </>
                 )}
             </div>
             <p className="hidden text-sm text-muted-foreground pointer-coarse:block">

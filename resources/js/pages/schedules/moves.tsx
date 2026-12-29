@@ -10,6 +10,7 @@ import { SchedulePage } from '@/components/schedules/schedule-page';
 import { Button } from '@/components/ui/button';
 import { t, tn } from '@/lib/i18n';
 import type { MovesMap } from '@/map/moves-map';
+import { movesPreview } from '@/map/moves-preview';
 import type { Tiles } from '@/map/types';
 import { index, moves as movesRoute, show } from '@/routes/schedules';
 import {
@@ -155,6 +156,7 @@ function Moves({
                     tiles={tiles}
                     map={map}
                     onReady={setMap}
+                    preview={map ? undefined : movesPreview(moves)}
                     texts={{
                         label: t('moves.map'),
                         hint: t('moves.keyboard_hint'),
